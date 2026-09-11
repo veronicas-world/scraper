@@ -14,6 +14,9 @@ output/
 data/
 *.json
 !scrapers/config/*.json
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
 
 # Node
 node_modules/
