@@ -1,0 +1,211 @@
+# University reference data for student identity detection and location matching
+# Format: university name -> {aliases, cities, email_domains}
+
+universities:
+  - name: "Massachusetts Institute of Technology"
+    aliases: ["MIT", "M.I.T."]
+    cities: ["Cambridge, MA", "Cambridge"]
+    email_domains: ["mit.edu"]
+  - name: "Stanford University"
+    aliases: ["Stanford"]
+    cities: ["Stanford, CA", "Stanford"]
+    email_domains: ["stanford.edu"]
+  - name: "Harvard University"
+    aliases: ["Harvard"]
+    cities: ["Cambridge, MA", "Cambridge"]
+    email_domains: ["harvard.edu", "college.harvard.edu"]
+  - name: "University of California, Berkeley"
+    aliases: ["UC Berkeley", "Berkeley", "Cal"]
+    cities: ["Berkeley, CA", "Berkeley"]
+    email_domains: ["berkeley.edu"]
+  - name: "Carnegie Mellon University"
+    aliases: ["CMU", "Carnegie Mellon"]
+    cities: ["Pittsburgh, PA", "Pittsburgh"]
+    email_domains: ["cmu.edu", "andrew.cmu.edu"]
+  - name: "University of Illinois Urbana-Champaign"
+    aliases: ["UIUC", "Illinois", "U of I"]
+    cities: ["Urbana, IL", "Champaign, IL", "Champaign", "Urbana"]
+    email_domains: ["illinois.edu"]
+  - name: "University of Michigan"
+    aliases: ["UMich", "Michigan"]
+    cities: ["Ann Arbor, MI", "Ann Arbor"]
+    email_domains: ["umich.edu"]
+  - name: "Georgia Institute of Technology"
+    aliases: ["Georgia Tech", "GT"]
+    cities: ["Atlanta, GA", "Atlanta"]
+    email_domains: ["gatech.edu"]
+  - name: "University of Texas at Austin"
+    aliases: ["UT Austin", "UTA", "Texas"]
+    cities: ["Austin, TX", "Austin"]
+    email_domains: ["utexas.edu"]
+  - name: "California Institute of Technology"
+    aliases: ["Caltech", "CalTech"]
+    cities: ["Pasadena, CA", "Pasadena"]
+    email_domains: ["caltech.edu"]
+  - name: "Princeton University"
+    aliases: ["Princeton"]
+    cities: ["Princeton, NJ", "Princeton"]
+    email_domains: ["princeton.edu"]
+  - name: "Cornell University"
+    aliases: ["Cornell"]
+    cities: ["Ithaca, NY", "Ithaca"]
+    email_domains: ["cornell.edu"]
+  - name: "Columbia University"
+    aliases: ["Columbia"]
+    cities: ["New York, NY", "New York"]
+    email_domains: ["columbia.edu"]
+  - name: "Georgetown University"
+    aliases: ["Georgetown"]
+    cities: ["Washington, DC", "Washington"]
+    email_domains: ["georgetown.edu"]
+  - name: "University of Pennsylvania"
+    aliases: ["UPenn", "Penn", "Pennsylvania"]
+    cities: ["Philadelphia, PA", "Philadelphia"]
+    email_domains: ["upenn.edu"]
+  - name: "Yale University"
+    aliases: ["Yale"]
+    cities: ["New Haven, CT", "New Haven"]
+    email_domains: ["yale.edu"]
+  - name: "University of Chicago"
+    aliases: ["UChicago", "Chicago"]
+    cities: ["Chicago, IL", "Chicago"]
+    email_domains: ["uchicago.edu"]
+  - name: "Northwestern University"
+    aliases: ["Northwestern"]
+    cities: ["Evanston, IL", "Evanston"]
+    email_domains: ["northwestern.edu"]
+  - name: "Johns Hopkins University"
+    aliases: ["Johns Hopkins", "JHU"]
+    cities: ["Baltimore, MD", "Baltimore"]
+    email_domains: ["jhu.edu"]
+  - name: "University of California, Los Angeles"
+    aliases: ["UCLA"]
+    cities: ["Los Angeles, CA", "Los Angeles"]
+    email_domains: ["ucla.edu"]
+  - name: "University of California, San Diego"
+    aliases: ["UCSD"]
+    cities: ["San Diego, CA", "San Diego"]
+    email_domains: ["ucsd.edu"]
+  - name: "University of Washington"
+    aliases: ["UW", "Washington"]
+    cities: ["Seattle, WA", "Seattle"]
+    email_domains: ["uw.edu", "washington.edu"]
+  - name: "New York University"
+    aliases: ["NYU"]
+    cities: ["New York, NY", "New York"]
+    email_domains: ["nyu.edu"]
+  - name: "University of Southern California"
+    aliases: ["USC"]
+    cities: ["Los Angeles, CA", "Los Angeles"]
+    email_domains: ["usc.edu"]
+  - name: "Purdue University"
+    aliases: ["Purdue"]
+    cities: ["West Lafayette, IN", "West Lafayette"]
+    email_domains: ["purdue.edu"]
+  - name: "Duke University"
+    aliases: ["Duke"]
+    cities: ["Durham, NC", "Durham"]
+    email_domains: ["duke.edu"]
+  - name: "University of Wisconsin-Madison"
+    aliases: ["UW Madison", "Wisconsin"]
+    cities: ["Madison, WI", "Madison"]
+    email_domains: ["wisc.edu"]
+  - name: "Boston University"
+    aliases: ["BU"]
+    cities: ["Boston, MA", "Boston"]
+    email_domains: ["bu.edu"]
+  - name: "Northeastern University"
+    aliases: ["NEU", "Northeastern"]
+    cities: ["Boston, MA", "Boston"]
+    email_domains: ["northeastern.edu"]
+  - name: "University of Maryland"
+    aliases: ["UMD", "Maryland"]
+    cities: ["College Park, MD", "College Park"]
+    email_domains: ["umd.edu"]
+  - name: "Virginia Tech"
+    aliases: ["VT"]
+    cities: ["Blacksburg, VA", "Blacksburg"]
+    email_domains: ["vt.edu"]
+  - name: "Rice University"
+    aliases: ["Rice"]
+    cities: ["Houston, TX", "Houston"]
+    email_domains: ["rice.edu"]
+  - name: "Brown University"
+    aliases: ["Brown"]
+    cities: ["Providence, RI", "Providence"]
+    email_domains: ["brown.edu"]
+  - name: "Dartmouth College"
+    aliases: ["Dartmouth"]
+    cities: ["Hanover, NH", "Hanover"]
+    email_domains: ["dartmouth.edu"]
+  - name: "Vanderbilt University"
+    aliases: ["Vanderbilt"]
+    cities: ["Nashville, TN", "Nashville"]
+    email_domains: ["vanderbilt.edu"]
+  - name: "Washington University in St. Louis"
+    aliases: ["WashU", "WUSTL"]
+    cities: ["St. Louis, MO", "St. Louis"]
+    email_domains: ["wustl.edu"]
+  - name: "University of Florida"
+    aliases: ["UF", "Florida"]
+    cities: ["Gainesville, FL", "Gainesville"]
+    email_domains: ["ufl.edu"]
+  - name: "Arizona State University"
+    aliases: ["ASU"]
+    cities: ["Tempe, AZ", "Tempe"]
+    email_domains: ["asu.edu"]
+  - name: "University of Colorado Boulder"
+    aliases: ["CU Boulder", "Colorado"]
+    cities: ["Boulder, CO", "Boulder"]
+    email_domains: ["colorado.edu"]
+  - name: "University of Waterloo"
+    aliases: ["Waterloo"]
+    cities: ["Waterloo, ON", "Waterloo"]
+    email_domains: ["uwaterloo.ca"]
+  - name: "University of Toronto"
+    aliases: ["UofT", "Toronto"]
+    cities: ["Toronto, ON", "Toronto"]
+    email_domains: ["utoronto.ca"]
+
+# Generic .edu email domains that indicate student status
+generic_edu_domains:
+  - ".edu"
+  - ".ac.uk"
+  - ".ac.jp"
+  - ".ac.kr"
+  - ".edu.au"
+  - ".edu.ca"
+  - ".edu.sg"
+  - ".ethz.ch"
+  - ".epfl.ch"
+  - ".tum.de"
+  - ".uni-muenchen.de"
+
+# Bio keywords that indicate student status
+# NOTE: Avoid ambiguous terms like "senior" (matches "senior engineer"),
+# "junior", "intern at", "fellow at" — these cause false positives.
+# Use specific phrases instead.
+student_bio_keywords:
+  # Strong, unambiguous indicators
+  - "student at"
+  - "undergrad"
+  - "undergraduate"
+  - "graduate student"
+  - "grad student"
+  - "phd candidate"
+  - "phd student"
+  - "masters student"
+  - "ms student"
+  - "studying at"
+  - "class of"
+  - "cs student"
+  - "computer science student"
+  - "engineering student"
+  - "college freshman"
+  - "college sophomore"
+  - "college junior"
+  - "college senior"
+  - "university student"
+  # Moderate indicators — research/teaching roles typically held by students
+  - "research assistant"
+  - "teaching assistant"

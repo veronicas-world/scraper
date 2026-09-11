@@ -1,0 +1,186 @@
+"""Supabase storage client.
+
+Handles upserting builders, projects, sources, and outreach records
+into the Supabase Postgres database.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+
+class SupabaseStorage:
+    """Store and retrieve builder data from Supabase."""
+
+    def __init__(self):
+        self.url = os.environ.get("SUPABASE_URL", "")
+        self.key = os.environ.get("SUPABASE_KEY", "")
+        self._client = None
+
+        if not self.url or not self.key:
+            logger.warning(
+                "SUPABASE_URL or SUPABASE_KEY not set — "
+                "data will not be persisted. Set them in .env"
+            )
+        else:
+            self._init_client()
+
+    def _init_client(self):
+        """Initialize the Supabase client."""
+        try:
+            from supabase import create_client
+
+            self._client = create_client(self.url, self.key)
+            logger.info("Supabase client initialized")
+        except Exception as e:
+            logger.error(f"Failed to initialize Supabase client: {e}")
+            self._client = None
+
+    @property
+    def is_connected(self) -> bool:
+        return self._client is not None
+
+    def upsert_builder(self, builder_data: dict[str, Any]) -> str | None:
+        """Upsert a builder record. Returns the builder ID."""
+        if not self._client:
+            logger.debug("Supabase not connected, skipping upsert")
+            return None
+
+        try:
+            # Check if builder already exists (by github_username or email)
+            existing = None
+            if builder_data.get("github_username"):
+                result = self._client.table("builders").select("id").eq(
+                    "github_username", builder_data["github_username"]
+                ).execute()
+                existing = result.data[0] if result.data else None
+
+            if not existing and builder_data.get("email"):
+                result = self._client.table("builders").select("id").eq(
+                    "email", builder_data["email"]
+                ).execute()
+                existing = result.data[0] if result.data else None
+
+            if existing:
+                # Update existing record
+                builder_id = existing["id"]
+                self._client.table("builders").update(
+                    {**builder_data, "updated_at": "now()"}
+                ).eq("id", builder_id).execute()
+                logger.debug(f"Updated builder {builder_id}")
+            else:
+                # Insert new record
+                result = self._client.table("builders").insert(builder_data).execute()
+                builder_id = result.data[0]["id"] if result.data else None
+                logger.debug(f"Inserted builder {builder_id}")
+
+            return builder_id
+
+        except Exception as e:
+            logger.error(f"Failed to upsert builder: {e}")
+            return None
+
+    def upsert_project(self, project_data: dict[str, Any]) -> str | None:
+        """Upsert a project record. Returns the project ID."""
+        if not self._client:
+            return None
+
+        try:
+            # Check if project exists by URL
+            existing = None
+            if project_data.get("url"):
+                result = self._client.table("projects").select("id").eq(
+                    "url", project_data["url"]
+                ).execute()
+                existing = result.data[0] if result.data else None
+
+            if existing:
+                project_id = existing["id"]
+                self._client.table("projects").update(project_data).eq(
+                    "id", project_id
+                ).execute()
+            else:
+                result = self._client.table("projects").insert(project_data).execute()
+                project_id = result.data[0]["id"] if result.data else None
+
+            return project_id
+        except Exception as e:
+            logger.error(f"Failed to upsert project: {e}")
+            return None
+
+    def upsert_source(self, source_data: dict[str, Any]) -> str | None:
+        """Upsert a source record."""
+        if not self._client:
+            return None
+
+        try:
+            result = self._client.table("sources").insert(source_data).execute()
+            return result.data[0]["id"] if result.data else None
+        except Exception as e:
+            logger.debug(f"Source upsert (may be expected for dedup): {e}")
+            return None
+
+    def store_builder_full(
+        self,
+        builder_data: dict[str, Any],
+        projects: list[dict[str, Any]],
+        sources: list[dict[str, Any]],
+    ) -> str | None:
+        """Store a complete builder profile with related projects and sources."""
+        builder_id = self.upsert_builder(builder_data)
+        if not builder_id:
+            return None
+
+        # Store projects
+        for project in projects:
+            project["builder_id"] = builder_id
+            self.upsert_project(project)
+
+        # Store sources
+        for source in sources:
+            source["builder_id"] = builder_id
+            self.upsert_source(source)
+
+        return builder_id
+
+    def insert_snapshot(self, snapshot_data: dict[str, Any]) -> str | None:
+        """Append a point-in-time builder snapshot for momentum tracking."""
+        if not self._client:
+            return None
+
+        try:
+            result = self._client.table("builder_snapshots").insert(snapshot_data).execute()
+            snapshot_id = result.data[0]["id"] if result.data else None
+            logger.debug(f"Inserted builder snapshot {snapshot_id}")
+            return snapshot_id
+        except Exception as e:
+            logger.error(f"Failed to insert builder snapshot: {e}")
+            return None
+
+    def get_builders(
+        self, limit: int = 100, offset: int = 0, min_score: float = 0, tags: list[str] | None = None
+    ) -> list[dict[str, Any]]:
+        """Query builders from the database."""
+        if not self._client:
+            return []
+
+        try:
+            query = self._client.table("builders").select("*").gte(
+                "builder_score", min_score
+            )
+
+            if tags:
+                # Filter by tags (Postgres array contains)
+                for tag in tags:
+                    query = query.contains("tags", [tag])
+
+            query = query.order("builder_score", desc=True).range(offset, offset + limit - 1)
+            result = query.execute()
+            return result.data
+        except Exception as e:
+            logger.error(f"Failed to query builders: {e}")
+            return []

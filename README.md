@@ -1,0 +1,183 @@
+# Student Builder Discovery Platform
+
+A Python-powered scraping platform that discovers, enriches, scores, and tracks top student builders (grad and undergrad) across multiple sources, with a web dashboard for prospecting.
+
+Built for two use cases:
+1. **Factory.ai Guild recruiting** — finding top student builders for the guild program
+2. **Dorm Room Fund investment scouting** — sourcing the next generation of student founders
+
+## Quick Start
+
+### 1. Set up the database (Supabase)
+
+1. Create a new project at [supabase.com](https://supabase.com) (or use an existing one)
+2. Open the SQL Editor in the Supabase dashboard
+3. Copy and paste the contents of `schema.sql` and run it
+4. Go to Settings > API to get your project URL and anon key
+
+For an existing deployment, run `migrations/001_harmonic_profile_history.sql`
+instead, then rerun the scraper to populate profile evidence and snapshots.
+
+### 2. Configure environment variables
+
+```bash
+cp .env.example .env
+# Edit .env with your GITHUB_TOKEN and Supabase credentials
+```
+
+Get a GitHub token at: https://github.com/settings/tokens (needs `public_repo` and `read:user` scopes)
+
+### 3. Install Python dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the scraper
+
+```bash
+# Run all collectors (Devpost + GitHub)
+python -m scrapers.main
+
+# Run specific collectors only
+python -m scrapers.main --sources devpost
+python -m scrapers.main --sources github
+
+# Dry run (scrape but don't store to Supabase)
+python -m scrapers.main --dry-run --export output/builders.json
+```
+
+### 5. Set up the web dashboard
+
+```bash
+cd web
+cp .env.local.example .env.local
+# Edit .env.local with your Supabase URL and anon key
+
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 to see the dashboard.
+
+### 6. Deploy to Vercel
+
+1. Push this repo to GitHub
+2. Go to [vercel.com](https://vercel.com) and import the repo
+3. Set the root directory to `web/`
+4. Add environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_KEY`)
+5. Deploy
+
+### 7. Set up automated scraping (GitHub Actions)
+
+1. In your GitHub repo, go to Settings > Secrets and Variables > Actions
+2. Add the following secrets:
+   - `SUPABASE_URL` — your Supabase project URL
+   - `SUPABASE_KEY` — your Supabase anon key
+   - `SEMANTIC_SCHOLAR_API_KEY` — optional key for higher Semantic Scholar limits
+   - `GITHUB_TOKEN` is automatically provided by GitHub Actions
+3. The scraper runs automatically every day at 6:00 AM UTC
+4. You can also trigger it manually from the Actions tab
+
+## Architecture
+
+```
+student-builder-discovery/
+├── scrapers/                   # Python scraping backend
+│   ├── collectors/             # Source-specific scrapers
+│   │   ├── base.py             # Base collector interface
+│   │   ├── devpost.py          # Devpost hackathon scraper
+│   │   └── github_users.py     # GitHub user search + profile enrichment
+│   ├── identity/               # Student identity detection + merging
+│   │   ├── student_detector.py # Detect student status from bios, emails, locations
+│   │   └── identity_merger.py  # Merge records across platforms into unified profiles
+│   ├── enrichment/             # Profile enrichment
+│   │   ├── github_enricher.py  # Deep-dive GitHub repos for quality signals
+│   │   └── project_scorer.py   # Score individual projects
+│   ├── scoring/                # Builder scoring engine
+│   │   ├── builder_scorer.py   # Calculate unified 0-100 builder score
+│   │   └── tagger.py           # Apply guild_candidate / investment_candidate tags
+│   ├── storage/                # Database layer
+│   │   └── supabase_client.py  # Upsert/query builders and projects in Supabase
+│   ├── config/                 # YAML configuration
+│   │   ├── sources.yaml        # Which sources to scrape and how
+│   │   ├── scoring.yaml        # Scoring weights and tag thresholds
+│   │   └── universities.yaml   # University reference data for student detection
+│   └── main.py                 # Orchestrator: collect → merge → enrich → score → store
+├── .github/workflows/
+│   └── scrape.yml              # Daily cron job for automated scraping
+├── web/                        # Next.js web dashboard
+│   ├── app/                    # App router pages
+│   │   ├── page.tsx            # Leaderboard (main dashboard)
+│   │   ├── builders/[id]/      # Builder profile pages
+│   │   └── outreach/           # Outreach tracker
+│   ├── components/             # React components
+│   └── lib/supabase.ts         # Supabase client + TypeScript types
+├── schema.sql                  # Database schema (run in Supabase SQL editor)
+├── requirements.txt            # Python dependencies
+└── .env.example                # Environment variable template
+```
+
+## Data Sources
+
+### Currently implemented:
+- **Devpost** — scrapes project submissions via JSON API, extracts team members, tech stacks, winner status, descriptions
+- **GitHub Search** — searches for users by location, language, bio keywords, followers; enriches with full GraphQL profile data (repos, stars, commits, languages)
+
+### Planned (Phase 3):
+- ETHGlobal hackathon showcase scraper
+- MLH event + project gallery scraper
+- YC companies + Startup School
+- arXiv research papers (for grad student discovery)
+- Twitter/X bios
+- University pitch competition results
+- Student club/organization scraping
+
+## Customization
+
+### University list
+Edit `scrapers/config/universities.yaml` to add/remove universities. You can:
+- Add your existing prospecting list (undergrad schools)
+- Add grad student ecosystems (research universities, labs)
+- Add university email domains for .edu detection
+- Add campus cities for location-based matching
+
+### Hackathon targets
+Edit `scrapers/config/sources.yaml` to:
+- Add specific Devpost hackathon URLs
+- Add school/company-specific hackathons
+- Adjust the `days_back` and `max_pages` for Devpost scraping
+
+### Scoring weights
+Edit `scrapers/config/scoring.yaml` to:
+- Adjust the weight of each score component
+- Change tag thresholds (min score for guild/investment candidates)
+- Add/remove required signals for each tag
+- Modify tech stack target lists
+
+## How Scoring Works
+
+Each builder gets a **unified score (0-100)** from 7 weighted components:
+
+| Component | Weight | What it measures |
+|-----------|--------|-----------------|
+| GitHub activity | 20% | Contribution frequency, repo count, recency |
+| Project quality | 20% | Stars, forks, README quality, originality |
+| Hackathon performance | 20% | Wins, prizes, number of hackathons |
+| Tech stack relevance | 15% | Alignment with target stacks (AI/ML, full-stack, etc.) |
+| Student verification | 10% | Confidence of student status |
+| Online presence | 10% | Twitter, papers, product launches |
+| Network signals | 5% | Cross-platform presence, team collaborations |
+
+**Tags** are applied automatically:
+- `guild_candidate` — high GitHub activity + relevant tech stack + verified student
+- `investment_candidate` — has projects + hackathon wins + team formation
+- `both` — meets criteria for both
+
+## Based on prior work
+
+This project builds on approaches from:
+- [jayrav13/devpost-scraper](https://github.com/jayrav13/devpost-scraper) — Devpost JSON API scraping approach
+- [sodalabsio/github_scrape](https://github.com/sodalabsio/github_scrape) — GitHub user search by location via GraphQL
+- [Apify hackathon-winner-repo-extractor](https://apify.com/gabrielaxy/hackathon-winner-repo-extractor) — reference for multi-platform hackathon extraction
+- [Dorm Room Fund's sourcing methodology](https://blog.dormroomfund.com/post/how-we-source-finding-founders) — informs the scoring and tag logic

@@ -1,0 +1,73 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f7f4ec;
+  --bg-warm: #fcfaf4;
+  --ink: #15110d;
+  --ink-2: #2c261f;
+  --ink-3: #3a342b;
+  --sepia: #6b6155;
+  --sepia-2: #9a9082;
+  --sepia-3: #a89d8c;
+  --faint: #c0b5a1;
+  --line: rgba(21, 17, 13, 0.14);
+  --line-soft: rgba(21, 17, 13, 0.12);
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  margin: 0;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-warm);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--faint);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--sepia-2);
+}
+
+/* Label style — uppercase, letter-spaced */
+.label-mono {
+  font-family: "Times New Roman", Times, serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Inline link style from her site */
+.inline-link {
+  border-bottom: 1px solid rgba(21, 17, 13, 0.4);
+  transition: border-color 0.2s;
+}
+.inline-link:hover {
+  border-bottom-color: var(--ink);
+}
+
+/* Row link hover — subtle left padding shift */
+.row-link {
+  transition: padding-left 0.3s;
+}
+.row-link:hover {
+  padding-left: 10px;
+}

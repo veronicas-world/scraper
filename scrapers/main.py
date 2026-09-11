@@ -1,0 +1,376 @@
+"""Main orchestrator for the student builder discovery platform.
+
+Runs all collectors, merges identities, enriches with GitHub data,
+scores builders, applies tags, and stores results in Supabase.
+
+Usage:
+    python -m scrapers.main                    # Run all collectors
+    python -m scrapers.main --sources devpost  # Run specific collectors only
+    python -m scrapers.main --dry-run          # Scrape but don't store
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import sys
+from datetime import datetime
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Load .env file before any other imports that need env vars
+load_dotenv()
+from typing import Any
+
+import yaml
+
+from scrapers.collectors.base import RawRecord
+from scrapers.collectors.devpost import DevpostCollector
+from scrapers.collectors.github_users import GitHubUserCollector
+from scrapers.collectors.arxiv import ArxivCollector
+from scrapers.collectors.semantic_scholar import SemanticScholarCollector
+from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
+from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
+from scrapers.identity.student_detector import StudentDetector, StudentVerification
+from scrapers.scoring.builder_scorer import BuilderScorer, BuilderScore
+from scrapers.scoring.tagger import Tagger
+from scrapers.storage.supabase_client import SupabaseStorage
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger("student-builder-discovery")
+
+CONFIG_DIR = Path(__file__).parent / "config"
+
+
+def load_config() -> dict[str, Any]:
+    """Load all YAML config files."""
+    config: dict[str, Any] = {}
+    for yaml_file in ["sources.yaml", "scoring.yaml", "universities.yaml"]:
+        path = CONFIG_DIR / yaml_file
+        if path.exists():
+            with open(path) as f:
+                loaded = yaml.safe_load(f)
+                config.update(loaded)
+    return config
+
+
+async def run_collectors(
+    config: dict[str, Any], sources: list[str] | None = None
+) -> list[RawRecord]:
+    """Run the specified collectors and return raw records."""
+    all_records: list[RawRecord] = []
+
+    collectors_map = {
+        "devpost": DevpostCollector,
+        "github": GitHubUserCollector,
+        "arxiv": ArxivCollector,
+        "semantic_scholar": SemanticScholarCollector,
+    }
+
+    active_sources = sources or list(collectors_map.keys())
+
+    for source_name in active_sources:
+        collector_class = collectors_map.get(source_name)
+        if not collector_class:
+            logger.warning(f"Unknown source: {source_name}")
+            continue
+
+        logger.info(f"--- Running {source_name} collector ---")
+        try:
+            collector = collector_class(config)
+            records = await collector.collect()
+            all_records.extend(records)
+            logger.info(f"{source_name}: {len(records)} records collected")
+        except Exception as e:
+            logger.error(f"{source_name} collector failed: {e}", exc_info=True)
+
+    return all_records
+
+
+def process_records(
+    records: list[RawRecord], config: dict[str, Any]
+) -> list[tuple[UnifiedBuilder, BuilderScore, StudentVerification, list[str], list[str], GitHubEnrichment]]:
+    """Process raw records through the full pipeline:
+    identity merge -> student detection -> GitHub enrichment -> scoring -> tagging.
+    """
+    logger.info(f"Processing {len(records)} raw records...")
+
+    # Step 1: Merge identities across sources
+    merger = IdentityMerger()
+    builders = merger.merge(records)
+    logger.info(f"Merged into {len(builders)} unique builders")
+
+    # Step 2: Student identity detection
+    detector = StudentDetector()
+
+    # Step 3: GitHub enrichment
+    enricher = GitHubEnricher()
+
+    # Step 4: Scoring
+    scorer = BuilderScorer()
+
+    # Step 5: Tagging
+    tag_config = config.get("tags", {})
+    tagger = Tagger(tag_config)
+
+    results: list[
+        tuple[
+            UnifiedBuilder,
+            BuilderScore,
+            StudentVerification,
+            list[str],
+            list[str],
+            GitHubEnrichment,
+        ]
+    ] = []
+
+    for builder in builders:
+        # Detect student status
+        # Use the best raw record for detection (prefer the one with most bio info)
+        best_record = max(builder.raw_records, key=lambda r: len(r.bio or ""))
+        student_verif = detector.detect(best_record)
+
+        # Update builder with student info
+        builder.university = student_verif.university
+        builder.student_confidence = student_verif.confidence
+        builder.student_signals = student_verif.signals
+
+        # Enrich with GitHub data
+        enrichment = enricher.enrich(builder)
+
+        # Score the builder
+        score = scorer.score(builder, enrichment, student_verif)
+
+        # Apply tags
+        tags = tagger.tag(builder, score, enrichment, student_verif)
+        highlights = tagger.highlights(builder, enrichment, student_verif)
+
+        results.append((builder, score, student_verif, tags, highlights, enrichment))
+
+    # Sort by score (highest first)
+    results.sort(key=lambda x: x[1].total_score, reverse=True)
+
+    logger.info(
+        f"Processing complete. Top builder score: {results[0][1].total_score:.1f}"
+        if results
+        else "No builders to score"
+    )
+
+    return results
+
+
+def store_results(
+    results: list[
+        tuple[
+            UnifiedBuilder,
+            BuilderScore,
+            StudentVerification,
+            list[str],
+            list[str],
+            GitHubEnrichment,
+        ]
+    ],
+    storage: SupabaseStorage,
+) -> int:
+    """Store processed results in Supabase. Returns count of stored builders."""
+    if not storage.is_connected:
+        logger.warning("Supabase not connected — results will not be stored")
+        return 0
+
+    stored = 0
+    for builder, score, student_verif, tags, highlights, enrichment in results:
+        builder_data = {
+            "name": builder.name,
+            "github_username": builder.github_username,
+            "email": builder.email,
+            "twitter_handle": builder.twitter_handle,
+            "linkedin_url": builder.linkedin_url,
+            "bio": builder.bio,
+            "location": builder.location,
+            "university": builder.university,
+            "student_status": "verified" if student_verif.is_student else "unverified",
+            "student_confidence": student_verif.confidence,
+            "student_signals": student_verif.signals,
+            "highlights": highlights,
+            "builder_score": round(score.total_score, 1),
+            "component_scores": score.component_scores,
+            "component_details": score.component_details,
+            "tags": tags,
+            "github_followers": builder.github_followers,
+            "github_following": builder.github_following,
+            "github_total_repos": builder.github_total_repos,
+            "github_total_commits": builder.github_total_commits,
+            "github_total_prs": builder.github_total_prs,
+            "source_platforms": builder.source_platforms,
+            "website_url": builder.website_url,
+        }
+
+        # Build project data
+        projects_data = []
+        for p in builder.projects:
+            projects_data.append({
+                "name": p.get("name"),
+                "description": p.get("description"),
+                "url": p.get("url"),
+                "repo_url": p.get("repo_url"),
+                "tech_stack": p.get("tech_stack", []),
+                "is_winner": p.get("is_winner", False),
+                "prize": p.get("prize"),
+                "hackathon_name": p.get("source_event"),
+            })
+
+        # Build source data
+        sources_data = []
+        for platform, url in zip(builder.source_platforms, builder.source_urls):
+            sources_data.append({
+                "platform": platform,
+                "url": url,
+                "scraped_at": datetime.now().isoformat(),
+            })
+
+        builder_id = storage.store_builder_full(builder_data, projects_data, sources_data)
+        if builder_id:
+            storage.insert_snapshot({
+                "builder_id": builder_id,
+                "builder_score": round(score.total_score, 1),
+                "component_scores": score.component_scores,
+                "component_details": score.component_details,
+                "tags": tags,
+                "student_confidence": student_verif.confidence,
+                "student_signals": student_verif.signals,
+                "github_followers": builder.github_followers,
+                "github_total_repos": builder.github_total_repos,
+                "github_total_commits": builder.github_total_commits,
+                "github_total_prs": builder.github_total_prs,
+                "commits_last_90d": enrichment.commits_last_90d,
+                "total_stars": enrichment.total_stars,
+                "total_forks": enrichment.total_forks,
+                "source_platforms": builder.source_platforms,
+            })
+            stored += 1
+
+    logger.info(f"Stored {stored}/{len(results)} builders in Supabase")
+    return stored
+
+
+def export_results(
+    results: list[
+        tuple[
+            UnifiedBuilder,
+            BuilderScore,
+            StudentVerification,
+            list[str],
+            list[str],
+            GitHubEnrichment,
+        ]
+    ],
+    output_path: Path,
+) -> None:
+    """Export results to a JSON file (fallback when Supabase isn't configured)."""
+    output: list[dict[str, Any]] = []
+    for builder, score, student_verif, tags, highlights, enrichment in results:
+        output.append({
+            "name": builder.name,
+            "github_username": builder.github_username,
+            "email": builder.email,
+            "university": builder.university,
+            "student_confidence": student_verif.confidence,
+            "builder_score": round(score.total_score, 1),
+            "tags": tags,
+            "highlights": highlights,
+            "component_scores": score.component_scores,
+            "component_details": score.component_details,
+            "projects": builder.projects,
+            "source_platforms": builder.source_platforms,
+            "github_followers": builder.github_followers,
+            "github_total_repos": builder.github_total_repos,
+            "github_total_commits": builder.github_total_commits,
+            "commits_last_90d": enrichment.commits_last_90d,
+        })
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as f:
+        json.dump(output, f, indent=2, default=str)
+    logger.info(f"Exported {len(output)} builders to {output_path}")
+
+
+async def main():
+    parser = argparse.ArgumentParser(
+        description="Student Builder Discovery Platform"
+    )
+    parser.add_argument(
+        "--sources",
+        nargs="+",
+        help="Specific sources to run (e.g. devpost github)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Scrape and process but don't store in Supabase",
+    )
+    parser.add_argument(
+        "--export",
+        type=str,
+        default=None,
+        help="Export results to a JSON file path",
+    )
+    args = parser.parse_args()
+
+    logger.info("=== Student Builder Discovery Platform ===")
+    logger.info(f"Started at: {datetime.now().isoformat()}")
+
+    # Load configuration
+    config = load_config()
+    logger.info(f"Loaded config from {CONFIG_DIR}")
+
+    # Run collectors
+    records = await run_collectors(config, args.sources)
+    logger.info(f"Total raw records collected: {len(records)}")
+
+    if not records:
+        logger.warning("No records collected. Exiting.")
+        return
+
+    # Process through the pipeline
+    results = process_records(records, config)
+
+    if not results:
+        logger.warning("No builders after processing. Exiting.")
+        return
+
+    # Log top builders
+    logger.info("\n=== Top 10 Builders ===")
+    for i, (builder, score, verif, tags, _, _) in enumerate(results[:10], 1):
+        name = builder.name or builder.github_username or "Unknown"
+        uni = verif.university or "Unknown"
+        logger.info(
+            f"  {i}. {name} ({uni}) — Score: {score.total_score:.1f} — Tags: {tags}"
+        )
+
+    # Store or export results
+    if not args.dry_run:
+        storage = SupabaseStorage()
+        if storage.is_connected:
+            store_results(results, storage)
+        else:
+            logger.warning("Supabase not connected, falling back to JSON export")
+            export_path = Path(args.export or "output/builders.json")
+            export_results(results, export_path)
+    else:
+        logger.info("Dry run — not storing results")
+        if args.export:
+            export_results(results, Path(args.export))
+
+    logger.info(f"\nCompleted at: {datetime.now().isoformat()}")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

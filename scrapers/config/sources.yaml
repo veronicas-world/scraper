@@ -1,0 +1,328 @@
+# Source configuration — customize which hackathons, GitHub queries, and events to target
+
+devpost:
+  # Scrape all recent projects (paginated via /software/search)
+  scrape_all_recent: true
+  # Also scrape specific hackathons by URL slug
+  specific_hackathons:
+    # Add specific hackathon URLs to target
+    # - https://hackathon-name.devpost.com
+  # Only scrape projects from the last N days
+  days_back: 180
+  # Max pages to scrape (each page ~48 projects)
+  max_pages: 50
+
+ethglobal:
+  # ETHGlobal event slugs to scrape showcase pages for
+  events:
+    - bangkok
+    - newyork
+    - sanfrancisco
+    - singapore
+    - prague
+  # Scrape all events from the showcase page
+  scrape_all_events: true
+
+mlh:
+  # Scrape MLH project gallery
+  scrape_project_gallery: true
+  # Scrape upcoming + past event listings
+  scrape_events: true
+  seasons:
+    - 2025
+    - 2026
+
+github:
+  # Search queries for finding student developers via GitHub User Search API
+  # Valid user-search qualifiers: bio keywords, location:, language:, followers:, created:, repos:, type:user
+  # NOTE: "pushed:" and "stars:" are repo-only qualifiers — do NOT use them here.
+  search_queries:
+    # Bio keyword + language (finds students who code in target languages)
+    - '"student at" language:python followers:>3'
+    - '"student at" language:typescript followers:>3'
+    - '"student at" language:javascript followers:>3'
+    - 'undergrad language:python followers:>3'
+    - 'undergrad language:typescript followers:>3'
+    - '"PhD candidate" language:python followers:>3'
+    - '"PhD candidate" language:javascript followers:>3'
+    - '"grad student" language:python followers:>3'
+    - '"masters student" language:python followers:>3'
+    - '"computer science student" language:python followers:>3'
+    - '"cs student" language:python followers:>3'
+    # Bio keyword + location near top tech universities
+    - '"student at" location:Cambridge followers:>3'
+    - '"student at" location:Stanford followers:>3'
+    - '"student at" location:Berkeley followers:>3'
+    - '"student at" location:"Ann Arbor" followers:>3'
+    - '"student at" location:Ithaca followers:>3'
+    - '"student at" location:Pittsburgh followers:>3'
+    - '"student at" location:Champaign followers:>3'
+    - '"student at" location:"New Haven" followers:>3'
+    - '"student at" location:Princeton followers:>3'
+    - '"student at" location:Evanston followers:>3'
+    - '"student at" location:"San Diego" followers:>3'
+    - '"student at" location:Seattle followers:>3'
+    - '"student at" location:Atlanta followers:>3'
+    # Location-based with followers (broad net near university cities)
+    - 'undergrad location:Cambridge followers:>10'
+    - 'undergrad location:Berkeley followers:>10'
+    - 'undergrad location:Stanford followers:>10'
+    - 'undergrad location:"Ann Arbor" followers:>10'
+    - 'undergrad location:Pittsburgh followers:>10'
+    - 'undergrad location:Seattle followers:>10'
+    - 'undergrad location:Boston followers:>5'
+    - 'undergrad location:"New York" followers:>10'
+  # Max results per query (GitHub API caps at 1000)
+  max_results_per_query: 100
+
+yc:
+  # Scrape YC companies directory
+  scrape_companies: true
+  # Filter to recent batches (student founders often in recent batches)
+  recent_batches:
+    - W25
+    - S25
+    - W26
+  # Also check Startup School participants
+  scrape_startup_school: false  # Not publicly scrapeable, set true if you have access
+
+arxiv:
+  # arXiv categories to search for student research
+  categories:
+    - cs.AI
+    - cs.ML
+    - cs.CL
+    - cs.HC
+    - cs.SE
+    - cs.CV
+    - cs.LG
+    - cs.RO
+    - cs.CR
+    - cs.DB
+    - stat.ML
+  # Max results per category
+  max_results: 100
+  # Max results per lab query (lower since we have many labs)
+  max_lab_results: 25
+  # Only papers from last N days
+  days_back: 365
+  # University lab / research group names to search for in abstracts
+  # Covers all 41 target universities + top international CS/AI programs
+  lab_queries:
+    # --- MIT (already well-covered, keep) ---
+    - "MIT CSAIL"
+    - "MIT-IBM Watson AI Lab"
+    - "MIT EECS"
+    # --- Stanford ---
+    - "Stanford AI Lab"
+    - "Stanford NLP"
+    - "Stanford CRFM"
+    - "Stanford Institute for Human-Centered AI"
+    - "Stanford Vision Lab"
+    # --- Harvard ---
+    - "Harvard SEAS"
+    - "Harvard CRCS"
+    - "Harvard John A. Paulson"
+    # --- UC Berkeley ---
+    - "BAIR Berkeley"
+    - "Berkeley RISELab"
+    - "Berkeley Sky Computing"
+    - "Berkeley EECS"
+    # --- Carnegie Mellon ---
+    - "CMU Language Technologies"
+    - "CMU Robotics Institute"
+    - "Carnegie Mellon Machine Learning"
+    - "CMU Human-Computer Interaction"
+    - "CMU School of Computer Science"
+    # --- UIUC ---
+    - "UIUC AI"
+    - "Illinois Computer Science"
+    - "University of Illinois CS"
+    # --- University of Michigan ---
+    - "Michigan AI Lab"
+    - "Michigan Robotics"
+    - "University of Michigan Computer Science"
+    # --- Georgia Tech ---
+    - "Georgia Tech ML"
+    - "Georgia Tech IRIM"
+    - "Georgia Tech College of Computing"
+    - "Georgia Tech Robotics"
+    # --- UT Austin ---
+    - "UT Austin NLP"
+    - "University of Texas Austin Computer Science"
+    - "Texas Robotics"
+    # --- Caltech ---
+    - "Caltech CMS"
+    - "Caltech Computing"
+    # --- Princeton ---
+    - "Princeton NLP"
+    - "Princeton Computer Science"
+    - "Princeton AI"
+    # --- Cornell ---
+    - "Cornell Tech"
+    - "Cornell CIS"
+    - "Cornell NLP"
+    - "Cornell Computer Science"
+    # --- Columbia ---
+    - "Columbia NLP"
+    - "Columbia Machine Learning"
+    - "Columbia Computer Science"
+    - "Columbia Robotics"
+    # --- Georgetown ---
+    - "Georgetown Computer Science"
+    - "Georgetown Data Science"
+    # --- UPenn ---
+    - "Penn GRASP"
+    - "Penn NLP"
+    - "Penn MindCORE"
+    - "Penn Engineering"
+    - "University of Pennsylvania Computer Science"
+    # --- Yale ---
+    - "Yale Computer Science"
+    - "Yale AI Lab"
+    - "Yale Robotics"
+    # --- UChicago ---
+    - "University of Chicago Computer Science"
+    - "UChicago Data Science"
+    - "UChicago Toyota Technological Institute"
+    # --- Northwestern ---
+    - "Northwestern Computer Science"
+    - "Northwestern Machine Learning"
+    # --- Johns Hopkins ---
+    - "Johns Hopkins CLSP"
+    - "Johns Hopkins Computer Science"
+    - "JHU Malone Center"
+    # --- UCLA ---
+    - "UCLA NLP"
+    - "UCLA Vision Lab"
+    - "UCLA Computer Science"
+    # --- UCSD ---
+    - "UCSD AI"
+    - "UCSD NLP"
+    - "UCSD Computer Science"
+    # --- University of Washington ---
+    - "UW NLP"
+    - "UW Allen School"
+    - "University of Washington Computer Science"
+    - "UW Robotics"
+    # --- NYU ---
+    - "NYU Center for Data Science"
+    - "NYU NLP"
+    - "NYU Courant"
+    - "NYU Machine Learning"
+    # --- USC ---
+    - "USC ISI"
+    - "USC NLP"
+    - "USC Computer Science"
+    - "USC Robotics"
+    # --- Purdue ---
+    - "Purdue Computer Science"
+    - "Purdue Machine Learning"
+    # --- Duke ---
+    - "Duke Computer Science"
+    - "Duke Machine Learning"
+    - "Duke Robotics"
+    # --- UW-Madison ---
+    - "Wisconsin Computer Science"
+    - "University of Wisconsin Madison Computer Sciences"
+    # --- Boston University ---
+    - "Boston University Computer Science"
+    - "BU NLP"
+    # --- Northeastern ---
+    - "Northeastern Khoury"
+    - "Northeastern Computer Science"
+    - "Northeastern NLP"
+    # --- University of Maryland ---
+    - "UMD Computer Science"
+    - "UMIACS"
+    - "University of Maryland NLP"
+    # --- Virginia Tech ---
+    - "Virginia Tech Computer Science"
+    - "Virginia Tech Machine Learning"
+    # --- Rice ---
+    - "Rice Computer Science"
+    - "Rice D2K"
+    # --- Brown ---
+    - "Brown Computer Science"
+    - "Brown NLP"
+    # --- Dartmouth ---
+    - "Dartmouth Computer Science"
+    # --- Vanderbilt ---
+    - "Vanderbilt Computer Science"
+    # --- WashU ---
+    - "Washington University St Louis Computer Science"
+    - "WashU Computer Science"
+    # --- University of Florida ---
+    - "University of Florida Computer Science"
+    - "Florida Machine Learning"
+    # --- Arizona State ---
+    - "ASU Computer Science"
+    - "ASU Artificial Intelligence"
+    # --- CU Boulder ---
+    - "CU Boulder Computer Science"
+    - "University of Colorado Boulder Computer Science"
+    # --- Waterloo ---
+    - "Waterloo Computer Science"
+    - "Waterloo AI"
+    # --- Toronto ---
+    - "Toronto Vector Institute"
+    - "University of Toronto Computer Science"
+    - "Toronto NLP"
+
+semantic_scholar:
+  # Semantic Scholar Academic Graph API (free, no auth required)
+  # Has author affiliations — much better university coverage than arXiv
+  # Request an API key at: https://www.semanticscholar.org/product/api#api-key-form
+  # Set it as SEMANTIC_SCHOLAR_API_KEY in .env for higher rate limits
+  paper_queries:
+    - "machine learning"
+    - "deep learning"
+    - "natural language processing"
+    - "computer vision"
+    - "reinforcement learning"
+    - "large language models"
+    - "robotics manipulation"
+    - "graph neural networks"
+    - "diffusion models"
+    - "AI safety alignment"
+    - "human-computer interaction"
+    - "software engineering AI"
+    - "systems machine learning"
+    - "federated learning"
+    - "multimodal learning"
+  max_results_per_query: 100
+  year_range: "2024-2026"
+
+twitter:
+  # Search bios for student + building keywords
+  # Note: Requires either Twitter API or Nitter instance
+  enabled: false
+  search_keywords:
+    - "student at"
+    - "building at"
+    - "undergrad builder"
+    - "PhD student"
+  # Nitter instance URL (for scraping without API)
+  nitter_instance: "https://nitter.net"
+
+pitch_comps:
+  # University pitch competition results pages to scrape
+  competitions:
+    - name: "Rice Business Plan Competition"
+      url: "https://rbpc.rice.edu/past-results"
+    - name: "Inc.U Competition (Penn State)"
+      url: "https://invent.psu.edu/programs/inc-u-competition/"
+  # Also scrape university entrepreneurship center pages
+  university_entrepreneurship_centers:
+    - name: "MIT $100K"
+      url: "https://www.mit100k.org/"
+    - name: "Harvard iLab"
+      url: "https://innovationlabs.harvard.edu/"
+
+student_clubs:
+  # GitHub organizations for university hackathon clubs
+  github_orgs:
+    - "mit-hackathon"  # Example — add real orgs
+    - "stanford-osl"
+  # University entrepreneurship club websites to scrape for member rosters
+  club_websites: []

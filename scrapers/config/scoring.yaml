@@ -1,0 +1,112 @@
+# Scoring configuration — tune the weights and tag thresholds
+
+# Weighted components of the unified builder score (must sum to 100)
+# NOTE: hackathon_performance reduced from 20 to 10 since Devpost scraping
+# is not yet active. Will increase back to 20 once Devpost data is available.
+weights:
+  github_activity: 25      # Contribution frequency, repo count, recency
+  project_quality: 15      # Stars, forks, README quality, originality
+  hackathon_performance: 10 # Wins, prizes, number of hackathons (currently 0 for all)
+  tech_stack_relevance: 15  # Alignment with target stacks
+  student_verification: 15  # Confidence of student status (up from 10 — manually verified prospects deserve credit)
+  online_presence: 15       # Twitter, papers, product launches, manual curation (up from 10)
+  network_signals: 5        # Connections to other top builders, org memberships
+
+# Sub-scoring for GitHub activity
+github_activity:
+  min_commits_90d: 10       # Commits in last 90 days for full score
+  repo_count_bonus: 5       # Extra points per repo (capped at repos_over)
+  repos_threshold: 10       # Max repos for bonus calculation
+  followers_weight: 0.5     # Points per follower (capped)
+  followers_cap: 50         # Max points from followers
+  recency_bonus: 5          # Bonus if pushed in last 7 days
+
+# Sub-scoring for project quality
+project_quality:
+  star_thresholds:
+    - { stars: 100, points: 10 }
+    - { stars: 50, points: 7 }
+    - { stars: 20, points: 5 }
+    - { stars: 10, points: 3 }
+    - { stars: 1, points: 1 }
+  readme_bonus: 3           # Points for having a README
+  readme_length_bonus: 2   # Points for README > 500 chars
+  fork_count_weight: 0.2   # Points per fork (capped)
+  fork_cap: 5
+
+# Sub-scoring for hackathon performance
+hackathon_performance:
+  participation_points: 2     # Points per hackathon entered
+  win_points: 8               # Points per win/prize
+  max_hackathons_scored: 10   # Cap on number of hackathons scored
+  grand_prize_bonus: 5        # Extra for grand prize / best in show
+
+# Sub-scoring for tech stack relevance
+tech_stack_relevance:
+  # Target stacks for Factory.ai Guild
+  guild_stacks:
+    - python
+    - typescript
+    - javascript
+    - react
+    - nextjs
+    - "machine-learning"
+    - "ai"
+    - rust
+    - go
+  # Target stacks for investment potential (broader)
+  investment_stacks:
+    - python
+    - typescript
+    - javascript
+    - react
+    - "machine-learning"
+    - "ai"
+    - blockchain
+    - solidity
+    - swift
+    - kotlin
+    - rust
+    - go
+  points_per_matching_stack: 2
+  max_stack_points: 15
+
+# Sub-scoring for student verification
+student_verification:
+  bio_match_points: 4       # "student at X" in bio
+  edu_email_points: 4       # .edu email detected
+  university_location_points: 2  # Location matches known university city
+  github_student_pack_points: 3  # GitHub Student Developer Pack member
+
+# Sub-scoring for online presence
+online_presence:
+  twitter_followers_weight: 0.02
+  twitter_cap: 4
+  paper_publication_points: 3  # Per published paper (capped)
+  max_paper_points: 6
+  product_launch_points: 3     # Per Product Hunt / Show HN launch
+  max_launch_points: 6
+
+# Sub-scoring for network signals
+network_signals:
+  org_member_points: 1     # Per university hackathon org membership
+  max_org_points: 3
+  connection_points: 0.5   # Per connection to other top-scoring builders
+  max_connection_points: 5
+
+# Tag thresholds
+tags:
+  guild_candidate:
+    min_score: 40
+    required_signals:
+      # Must have at least 2 of these
+      - github_active         # 10+ commits in last 90 days
+      - relevant_stack        # Has at least 1 guild stack technology
+      - verified_student      # Student status confidence > 50%
+  investment_candidate:
+    min_score: 45
+    required_signals:
+      # Must have at least 2 of these
+      - has_project           # Has at least 1 project with a repo URL
+      - hackathon_winner      # Has won at least 1 hackathon
+      - has_team              # Has worked on a project with 2+ members
