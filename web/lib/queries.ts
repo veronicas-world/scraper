@@ -1,0 +1,282 @@
+import { unstable_cache } from "next/cache";
+import { supabase, Builder } from "./supabase";
+
+export interface BuilderFilters {
+  tag?: string;
+  university?: string;
+  min_score?: string;
+  search?: string;
+  source?: string;
+  student_status?: string;
+  sort?: string;
+  page?: string;
+}
+
+export const SORT_FIELDS: Record<string, string> = {
+  score: "builder_score",
+  updated: "updated_at",
+  followers: "github_followers",
+  repos: "github_total_repos",
+  commits: "github_total_commits",
+};
+
+export const SOURCE_LABELS: Record<string, string> = {
+  github: "GitHub",
+  arxiv: "arXiv",
+  semantic_scholar: "Semantic Scholar",
+  devpost: "Devpost",
+  manual_prospect: "Prospecting",
+};
+
+// Aggregate RPCs scan the whole 40k-row builders table, so they are cached
+// server-side; without this a cold request can exceed the Supabase timeout.
+const AGGREGATE_TTL = 300;
+
+/* ---------------------------------- rows --------------------------------- */
+
+export async function fetchBuilders(
+  filters: BuilderFilters,
+  pageSize = 50
+): Promise<{ builders: Builder[]; count: number; page: number }> {
+  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  const offset = (page - 1) * pageSize;
+
+  let query = supabase
+    .from("builders")
+    .select("*", { count: "exact" })
+    .range(offset, offset + pageSize - 1)
+    .order(SORT_FIELDS[filters.sort || "score"] || "builder_score", {
+      ascending: false,
+    });
+
+  if (filters.tag === "both") {
+    query = query.contains("tags", ["guild_candidate", "investment_candidate"]);
+  } else if (filters.tag) {
+    query = query.contains("tags", [filters.tag]);
+  }
+  if (filters.min_score) {
+    query = query.gte("builder_score", parseFloat(filters.min_score));
+  }
+  if (filters.university) {
+    query = query.ilike("university", `%${filters.university}%`);
+  }
+  if (filters.search) {
+    query = query.or(
+      `name.ilike.%${filters.search}%,github_username.ilike.%${filters.search}%,university.ilike.%${filters.search}%`
+    );
+  }
+  if (filters.source) {
+    query = query.contains("source_platforms", [filters.source]);
+  }
+  if (filters.student_status) {
+    query = query.eq("student_status", filters.student_status);
+  }
+
+  try {
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { builders: (data || []) as Builder[], count: count || 0, page };
+  } catch (e) {
+    console.error("Failed to fetch builders:", e);
+    return { builders: [], count: 0, page };
+  }
+}
+
+export const fetchTopBuilders = unstable_cache(
+  async (tag: string | null, limit = 6): Promise<Builder[]> => {
+    try {
+      let query = supabase
+        .from("builders")
+        .select("*")
+        .order("builder_score", { ascending: false })
+        .limit(limit);
+      if (tag) query = query.contains("tags", [tag]);
+      const { data, error } = await query;
+      if (error) throw error;
+      return (data || []) as Builder[];
+    } catch (e) {
+      console.error("Failed to fetch top builders:", e);
+      return [];
+    }
+  },
+  ["top-builders"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+/* -------------------------------- overview ------------------------------- */
+
+export interface Overview {
+  total: number;
+  guild: number;
+  investment: number;
+  both: number;
+  verified: number;
+  highScore: number;
+}
+
+const EMPTY_OVERVIEW: Overview = {
+  total: 0,
+  guild: 0,
+  investment: 0,
+  both: 0,
+  verified: 0,
+  highScore: 0,
+};
+
+// One RPC instead of six exact-count queries: counting 40k+ rows per filter
+// separately exceeded the Supabase statement timeout.
+export const fetchOverview = unstable_cache(
+  async (): Promise<Overview> => {
+    try {
+      const { data, error } = await supabase.rpc("get_overview");
+      if (error) throw error;
+      const row = (data || [])[0];
+      if (!row) return EMPTY_OVERVIEW;
+      return {
+        total: Number(row.total),
+        guild: Number(row.guild),
+        investment: Number(row.investment),
+        both: Number(row.both_programs),
+        verified: Number(row.verified),
+        highScore: Number(row.high_score),
+      };
+    } catch (e) {
+      console.error("Failed to fetch overview:", e);
+      return EMPTY_OVERVIEW;
+    }
+  },
+  ["overview"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+/* --------------------------------- schools ------------------------------- */
+
+export interface SchoolStat {
+  university: string;
+  builders: number;
+  avg_score: number;
+  top_score: number;
+  guild: number;
+  investment: number;
+  verified: number;
+}
+
+export const fetchSchoolStats = unstable_cache(
+  async (limit = 40): Promise<SchoolStat[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_school_stats", {
+        limit_count: limit,
+      });
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        university: String(row.university),
+        builders: Number(row.builders),
+        avg_score: Number(row.avg_score),
+        top_score: Number(row.top_score),
+        guild: Number(row.guild),
+        investment: Number(row.investment),
+        verified: Number(row.verified),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch school stats:", e);
+      return [];
+    }
+  },
+  ["school-stats"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+/* ------------------------------ distributions ---------------------------- */
+
+export interface ScoreBucket {
+  bucket: string;
+  low: number;
+  builders: number;
+}
+
+export const fetchScoreDistribution = unstable_cache(
+  async (): Promise<ScoreBucket[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_score_distribution");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        bucket: String(row.bucket),
+        low: Number(row.low),
+        builders: Number(row.builders),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch score distribution:", e);
+      return [];
+    }
+  },
+  ["score-distribution"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export interface SourceCount {
+  platform: string;
+  builders: number;
+}
+
+export const fetchSourceCounts = unstable_cache(
+  async (): Promise<SourceCount[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_source_counts");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        platform: String(row.platform),
+        builders: Number(row.builders),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch source counts:", e);
+      return [];
+    }
+  },
+  ["source-counts"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+/* -------------------------------- outreach ------------------------------- */
+
+export interface FunnelRow {
+  context: string;
+  status: string;
+  records: number;
+}
+
+export const fetchOutreachFunnel = unstable_cache(
+  async (): Promise<FunnelRow[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_outreach_funnel");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        context: String(row.context),
+        status: String(row.status),
+        records: Number(row.records),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch outreach funnel:", e);
+      return [];
+    }
+  },
+  ["outreach-funnel"],
+  { revalidate: 60 }
+);
+
+/* --------------------------------- helpers ------------------------------- */
+
+export function buildQueryString(
+  filters: BuilderFilters,
+  overrides: Partial<BuilderFilters> = {}
+): string {
+  const merged = { ...filters, ...overrides };
+  const params = new URLSearchParams();
+  (Object.keys(merged) as (keyof BuilderFilters)[]).forEach((key) => {
+    const value = merged[key];
+    if (value && !(key === "page" && value === "1")) {
+      params.set(key, String(value));
+    }
+  });
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}

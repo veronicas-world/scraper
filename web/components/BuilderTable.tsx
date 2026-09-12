@@ -1,120 +1,116 @@
-"use client";
-
 import Link from "next/link";
 import { Builder } from "@/lib/supabase";
+import { EmptyState, TagBadges } from "@/components/ui";
 
-export function BuilderTable({ builders }: { builders: Builder[] }) {
+export function BuilderTable({
+  builders,
+  rankOffset = 0,
+  showRank = true,
+}: {
+  builders: Builder[];
+  rankOffset?: number;
+  showRank?: boolean;
+}) {
   if (builders.length === 0) {
     return (
-      <div className="text-center" style={{ padding: "80px 0" }}>
-        <p className="text-sepia" style={{ fontSize: "18px", fontWeight: 300 }}>
-          No builders found.
-        </p>
-        <p className="text-sepia-2" style={{ fontSize: "14px", marginTop: "8px" }}>
-          Try adjusting your filters or search query.
-        </p>
-      </div>
+      <EmptyState
+        title="No builders match these filters."
+        hint="Try widening the score range or clearing the search term."
+      />
     );
   }
 
   return (
-    <div style={{ borderTop: "1px solid var(--line)" }}>
-      <table className="w-full" style={{ borderCollapse: "collapse" }}>
+    <div style={{ overflowX: "auto" }}>
+      <table className="dtable">
         <thead>
-          <tr style={{ borderBottom: "1px solid var(--line)" }}>
-            {["#", "Builder", "University", "Score", "Tags", "GitHub", "Sources"].map((h) => (
-              <th
-                key={h}
-                className="label-mono text-sepia"
-                style={{
-                  textAlign: "left",
-                  padding: "14px 12px",
-                  fontWeight: 500,
-                  fontSize: "10.5px",
-                  letterSpacing: "0.12em",
-                }}
-              >
-                {h}
-              </th>
-            ))}
+          <tr>
+            {showRank && <th style={{ width: "56px" }}>#</th>}
+            <th>Builder</th>
+            <th>University</th>
+            <th style={{ width: "90px" }}>Score</th>
+            <th>Programs</th>
+            <th>Evidence</th>
+            <th>GitHub</th>
+            <th>Sources</th>
           </tr>
         </thead>
         <tbody>
           {builders.map((builder, idx) => (
-            <tr
-              key={builder.id}
-              className="row-link"
-              style={{ borderBottom: "1px solid var(--line-soft)" }}
-            >
-              <td className="text-sepia-2" style={{ padding: "18px 12px", fontSize: "13px", fontWeight: 300 }}>
-                {idx + 1}
-              </td>
-              <td style={{ padding: "18px 12px" }}>
+            <tr key={builder.id}>
+              {showRank && (
+                <td className="rank">{rankOffset + idx + 1}</td>
+              )}
+              <td>
                 <Link
                   href={`/builders/${builder.id}`}
-                  className="text-ink hover:text-ink transition-colors"
-                  style={{ fontSize: "15px", fontWeight: 400, borderBottom: "1px solid transparent" }}
+                  className="inline-link"
+                  style={{ fontSize: "14.5px", fontWeight: 400 }}
                 >
                   {builder.name || builder.github_username || "Unknown"}
                 </Link>
                 {builder.github_username && (
-                  <div className="text-sepia-2" style={{ fontSize: "12px", marginTop: "2px" }}>
-                    {builder.github_username}
+                  <div
+                    style={{
+                      fontSize: "11.5px",
+                      marginTop: "3px",
+                      color: "var(--sepia-2)",
+                    }}
+                  >
+                    @{builder.github_username}
                   </div>
                 )}
               </td>
-              <td className="text-ink-3" style={{ padding: "18px 12px", fontSize: "14px", fontWeight: 300 }}>
+              <td style={{ color: "var(--ink-3)" }}>
                 {builder.university ? (
-                  builder.university.length > 30 ? builder.university.slice(0, 30) + "…" : builder.university
+                  builder.university.length > 34 ? (
+                    builder.university.slice(0, 34) + "…"
+                  ) : (
+                    builder.university
+                  )
                 ) : (
-                  <span className="text-sepia-3">—</span>
+                  <span style={{ color: "var(--sepia-3)" }}>—</span>
                 )}
               </td>
-              <td style={{ padding: "18px 12px" }}>
-                <span className="text-ink" style={{ fontSize: "18px", fontWeight: 400 }}>
+              <td>
+                <span
+                  className="num"
+                  style={{ fontSize: "17px", fontWeight: 400 }}
+                >
                   {builder.builder_score.toFixed(1)}
                 </span>
               </td>
-              <td style={{ padding: "18px 12px" }}>
-                <div className="flex flex-wrap gap-1">
-                  {builder.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="label-mono"
-                      style={{
-                        border: "1px solid var(--line)",
-                        borderRadius: "100px",
-                        padding: "3px 10px",
-                        fontSize: "9.5px",
-                        color: "var(--sepia)",
-                      }}
-                    >
-                      {tag === "guild_candidate" ? "Guild" : tag === "investment_candidate" ? "Invest" : tag}
-                    </span>
-                  ))}
-                </div>
-                {(builder.highlights || []).length > 0 && (
-                  <div className="text-sepia-2" style={{ fontSize: "10px", marginTop: "7px", lineHeight: 1.4 }}>
-                    {builder.highlights.slice(0, 2).join(" · ")}
-                  </div>
-                )}
+              <td>
+                <TagBadges tags={builder.tags || []} />
               </td>
-              <td className="text-sepia" style={{ padding: "18px 12px", fontSize: "13px", fontWeight: 300 }}>
-                {builder.github_followers > 0 ? (
-                  <span>{builder.github_followers.toLocaleString()} followers</span>
+              <td
+                style={{
+                  fontSize: "11.5px",
+                  color: "var(--sepia)",
+                  lineHeight: 1.5,
+                  maxWidth: "220px",
+                }}
+              >
+                {(builder.highlights || []).length > 0 ? (
+                  builder.highlights.slice(0, 2).join(" · ")
                 ) : (
-                  <span className="text-sepia-3">—</span>
+                  <span style={{ color: "var(--sepia-3)" }}>—</span>
                 )}
               </td>
-              <td style={{ padding: "18px 12px" }}>
+              <td style={{ color: "var(--sepia)", fontSize: "13px" }}>
+                {builder.github_followers > 0 ? (
+                  <span className="num">
+                    {builder.github_followers.toLocaleString()} followers
+                  </span>
+                ) : (
+                  <span style={{ color: "var(--sepia-3)" }}>—</span>
+                )}
+              </td>
+              <td>
                 <div className="flex flex-wrap gap-1">
-                  {builder.source_platforms.map((src) => (
-                    <span
-                      key={src}
-                      className="label-mono text-sepia-2"
-                      style={{ fontSize: "9.5px" }}
-                    >
-                      {src}
+                  {(builder.source_platforms || []).map((src) => (
+                    <span key={src} className="badge">
+                      {src.replace(/_/g, " ")}
                     </span>
                   ))}
                 </div>

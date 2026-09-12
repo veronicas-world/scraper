@@ -1,0 +1,133 @@
+import Link from "next/link";
+import { BuilderFilters } from "@/lib/queries";
+
+export function FilterBar({
+  action,
+  filters,
+  matches,
+}: {
+  action: string;
+  filters: BuilderFilters;
+  matches: number;
+}) {
+  const hasFilters = Boolean(
+    filters.tag ||
+      filters.university ||
+      filters.min_score ||
+      filters.search ||
+      filters.source ||
+      filters.student_status ||
+      filters.sort
+  );
+
+  return (
+    <section className="panel" style={{ marginBottom: "16px" }}>
+      <div className="panel-head">
+        <p className="label-mono" style={{ fontSize: "10.5px" }}>
+          Filters
+        </p>
+        <span className="num" style={{ fontSize: "11.5px", color: "var(--sepia-2)" }}>
+          {matches.toLocaleString()} matches
+        </span>
+      </div>
+      <div className="panel-body">
+        <form
+          action={action}
+          method="GET"
+          className="grid grid-cols-1 md:grid-cols-12 gap-2"
+        >
+          {filters.tag && (
+            <input type="hidden" name="tag" value={filters.tag} />
+          )}
+          <div className="md:col-span-4">
+            <input
+              type="text"
+              name="search"
+              defaultValue={filters.search || ""}
+              placeholder="Name, university, or GitHub"
+              className="field"
+              aria-label="Search term"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <input
+              type="text"
+              name="university"
+              defaultValue={filters.university || ""}
+              placeholder="University"
+              className="field"
+              aria-label="University"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="student_status"
+              defaultValue={filters.student_status || ""}
+              className="field"
+              aria-label="Student status"
+            >
+              <option value="">All students</option>
+              <option value="verified">Verified</option>
+              <option value="unverified">Unverified</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="source"
+              defaultValue={filters.source || ""}
+              className="field"
+              aria-label="Source platform"
+            >
+              <option value="">All sources</option>
+              <option value="github">GitHub</option>
+              <option value="arxiv">arXiv</option>
+              <option value="semantic_scholar">Semantic Scholar</option>
+              <option value="devpost">Devpost</option>
+              <option value="manual_prospect">Prospecting</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="min_score"
+              defaultValue={filters.min_score || ""}
+              className="field"
+              aria-label="Minimum score"
+            >
+              <option value="">Any score</option>
+              <option value="20">Score 20+</option>
+              <option value="30">Score 30+</option>
+              <option value="40">Score 40+</option>
+              <option value="50">Score 50+</option>
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <select
+              name="sort"
+              defaultValue={filters.sort || ""}
+              className="field"
+              aria-label="Sort order"
+            >
+              <option value="">Sort by score</option>
+              <option value="updated">Recently updated</option>
+              <option value="followers">GitHub followers</option>
+              <option value="repos">GitHub repos</option>
+              <option value="commits">GitHub commits</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <button type="submit" className="btn btn-primary w-full">
+              Apply
+            </button>
+          </div>
+          {hasFilters && (
+            <div className="md:col-span-2">
+              <Link href={action} className="btn w-full">
+                Clear
+              </Link>
+            </div>
+          )}
+        </form>
+      </div>
+    </section>
+  );
+}

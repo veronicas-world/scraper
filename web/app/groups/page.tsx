@@ -1,124 +1,197 @@
+import Link from "next/link";
 import { supabase } from "@/lib/supabase";
-import { clsx } from "clsx";
+import {
+  ChipRow,
+  EmptyState,
+  MetricTile,
+  PageHead,
+  Panel,
+} from "@/components/ui";
 
-export const dynamic = "force-dynamic";
 export const revalidate = 60;
+export const dynamic = "force-dynamic";
+
+interface StudentGroup {
+  id: string;
+  university: string;
+  group_name: string;
+  contact_email: string | null;
+  description: string | null;
+  group_type: string;
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  hackathon: "Hackathons",
+  ai_ml: "AI/ML",
+  entrepreneurship: "Entrepreneurship",
+  robotics: "Robotics",
+  blockchain: "Blockchain",
+  product: "Product",
+  software_dev: "Software Dev",
+  cs_club: "CS Clubs",
+  other: "Other",
+};
 
 export default async function GroupsPage({
   searchParams,
 }: {
   searchParams: { university?: string; type?: string };
 }) {
-  let groups: any[] = [];
-  let universities: string[] = [];
+  let groups: StudentGroup[] = [];
 
   try {
-    let query = supabase.from("student_groups").select("*").order("university").order("group_name");
+    let query = supabase
+      .from("student_groups")
+      .select("*")
+      .order("university")
+      .order("group_name")
+      .limit(500);
     if (searchParams.university) {
       query = query.ilike("university", `%${searchParams.university}%`);
     }
     if (searchParams.type) {
       query = query.eq("group_type", searchParams.type);
     }
-    const { data, error } = await query.limit(400);
+    const { data, error } = await query;
     if (error) throw error;
-    groups = data || [];
-
-    const { data: uniData } = await supabase
-      .from("student_groups")
-      .select("university")
-      .order("university");
-    universities = Array.from(new Set((uniData || []).map((d: any) => d.university)));
+    groups = (data || []) as StudentGroup[];
   } catch (e) {
     console.error("Failed to fetch student groups:", e);
   }
 
-  const byUniversity: Record<string, any[]> = {};
-  groups.forEach((g) => {
-    if (!byUniversity[g.university]) byUniversity[g.university] = [];
-    byUniversity[g.university].push(g);
+  const byUniversity: Record<string, StudentGroup[]> = {};
+  groups.forEach((group) => {
+    if (!byUniversity[group.university]) byUniversity[group.university] = [];
+    byUniversity[group.university].push(group);
   });
 
-  const typeLabels: Record<string, string> = {
-    hackathon: "Hackathons", ai_ml: "AI/ML", entrepreneurship: "Entrepreneurship",
-    robotics: "Robotics", blockchain: "Blockchain", product: "Product",
-    software_dev: "Software Dev", cs_club: "CS Clubs", other: "Other",
-  };
+  const withEmail = groups.filter((g) => g.contact_email).length;
+
+  const typeChips = [
+    {
+      label: "All types",
+      href: searchParams.university
+        ? `/groups?university=${encodeURIComponent(searchParams.university)}`
+        : "/groups",
+      active: !searchParams.type,
+    },
+    ...Object.entries(TYPE_LABELS)
+      .map(([type, label]) => {
+        const count = groups.filter((g) => g.group_type === type).length;
+        return { type, label, count };
+      })
+      .filter((entry) => entry.count > 0 || searchParams.type === entry.type)
+      .map((entry) => ({
+        label: `${entry.label} ${entry.count}`,
+        href: `/groups?type=${entry.type}${
+          searchParams.university
+            ? `&university=${encodeURIComponent(searchParams.university)}`
+            : ""
+        }`,
+        active: searchParams.type === entry.type,
+      })),
+  ];
 
   return (
-    <div className="space-y-10">
-      <div style={{ borderBottom: "1px solid var(--line)", paddingBottom: "40px" }}>
-        <p className="label-mono text-sepia" style={{ marginBottom: "12px" }}>Discovery Platform</p>
-        <h1 className="text-ink" style={{ fontWeight: 300, fontSize: "clamp(30px, 4.6vw, 52px)", lineHeight: 1.05, letterSpacing: "-0.02em", margin: 0 }}>
-          Student Groups
-        </h1>
-        <p className="text-sepia" style={{ fontSize: "17px", fontWeight: 300, lineHeight: 1.62, marginTop: "16px" }}>
-          {groups.length} organizations across {Object.keys(byUniversity).length} universities with contact emails.
-        </p>
+    <div>
+      <PageHead
+        eyebrow="Discover"
+        title="Student Groups"
+        description="Campus organizations with contact emails, grouped by university. The fastest way to reach a whole cohort instead of one builder at a time."
+        actions={
+          searchParams.university ? (
+            <Link href="/groups" className="btn">
+              Clear school filter
+            </Link>
+          ) : undefined
+        }
+      />
+
+      <div className="metric-grid">
+        <MetricTile label="Groups listed" value={groups.length} />
+        <MetricTile
+          label="Universities"
+          value={Object.keys(byUniversity).length}
+        />
+        <MetricTile
+          label="With contact email"
+          value={withEmail}
+          sub={
+            groups.length > 0
+              ? `${Math.round((withEmail / groups.length) * 100)}% reachable`
+              : undefined
+          }
+        />
       </div>
 
-      {/* Type filters */}
-      <div className="flex flex-wrap gap-2">
-        <a href="/groups" className="label-mono" style={{
-          cursor: "pointer", border: "1px solid rgba(21,17,13,0.22)", borderRadius: "100px",
-          padding: "7px 16px", fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase",
-          color: !searchParams.type ? "var(--bg)" : "var(--sepia)",
-          background: !searchParams.type ? "var(--ink)" : "transparent",
-          borderColor: !searchParams.type ? "var(--ink)" : "rgba(21,17,13,0.22)",
-        }}>All Types</a>
-        {Object.entries(typeLabels).map(([type, label]) => {
-          const count = groups.filter((g) => g.group_type === type).length;
-          if (count === 0) return null;
-          const active = searchParams.type === type;
-          return (
-            <a key={type} href={`/groups?type=${type}`} className="label-mono" style={{
-              cursor: "pointer", border: "1px solid rgba(21,17,13,0.22)", borderRadius: "100px",
-              padding: "7px 16px", fontSize: "11px", letterSpacing: "0.1em", textTransform: "uppercase",
-              color: active ? "var(--bg)" : "var(--sepia)",
-              background: active ? "var(--ink)" : "transparent",
-              borderColor: active ? "var(--ink)" : "rgba(21,17,13,0.22)",
-            }}>{label} ({count})</a>
-          );
-        })}
+      <div style={{ margin: "20px 0 16px" }}>
+        <ChipRow chips={typeChips} />
       </div>
 
-      {/* Groups by university */}
-      <div className="space-y-8">
-        {Object.entries(byUniversity).map(([university, uniGroups]) => (
-          <div key={university}>
-            <div className="flex items-baseline justify-between" style={{ borderTop: "1px solid var(--line)", paddingTop: "16px" }}>
-              <h3 className="text-ink" style={{ fontSize: "20px", fontWeight: 400 }}>{university}</h3>
-              <span className="label-mono text-sepia-2" style={{ fontSize: "11px" }}>{uniGroups.length}</span>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-              {uniGroups.map((group) => (
-                <div key={group.id} className="row-link" style={{
-                  border: "1px solid var(--line-soft)", borderRadius: "4px", padding: "14px 16px",
-                }}>
-                  <div className="text-ink" style={{ fontSize: "14px", fontWeight: 400 }}>{group.group_name}</div>
-                  {group.description && (
-                    <p className="text-sepia" style={{ fontSize: "12px", fontWeight: 300, lineHeight: 1.5, marginTop: "6px" }}>
-                      {group.description.slice(0, 80)}{group.description.length > 80 ? "…" : ""}
+      {groups.length === 0 ? (
+        <div className="panel">
+          <EmptyState
+            title="No student groups found."
+            hint="Adjust the filters or seed the student_groups table."
+          />
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {Object.entries(byUniversity).map(([university, uniGroups]) => (
+            <Panel
+              key={university}
+              title={university}
+              meta={`${uniGroups.length} groups`}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+                {uniGroups.map((group) => (
+                  <div
+                    key={group.id}
+                    style={{
+                      border: "1px solid var(--line-soft)",
+                      borderRadius: "6px",
+                      padding: "14px 16px",
+                      background: "var(--bg)",
+                    }}
+                  >
+                    <p style={{ fontSize: "14.5px", margin: 0 }}>
+                      {group.group_name}
                     </p>
-                  )}
-                  <div className="flex items-center justify-between mt-3">
-                    <span className="label-mono text-sepia-2" style={{ fontSize: "9.5px" }}>{typeLabels[group.group_type] || group.group_type}</span>
-                    {group.contact_email && (
-                      <a href={`mailto:${group.contact_email}`} className="inline-link text-ink-2" style={{ fontSize: "12px" }}>
-                        {group.contact_email.length > 28 ? group.contact_email.slice(0, 28) + "…" : group.contact_email}
-                      </a>
+                    {group.description && (
+                      <p
+                        style={{
+                          fontSize: "12px",
+                          lineHeight: 1.5,
+                          color: "var(--sepia)",
+                          marginTop: "6px",
+                        }}
+                      >
+                        {group.description.slice(0, 90)}
+                        {group.description.length > 90 ? "…" : ""}
+                      </p>
                     )}
+                    <div
+                      className="flex items-center justify-between gap-2"
+                      style={{ marginTop: "12px" }}
+                    >
+                      <span className="badge">
+                        {TYPE_LABELS[group.group_type] || group.group_type}
+                      </span>
+                      {group.contact_email && (
+                        <a
+                          href={`mailto:${group.contact_email}`}
+                          className="inline-link"
+                          style={{ fontSize: "11.5px" }}
+                        >
+                          Email
+                        </a>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {groups.length === 0 && (
-        <div className="text-center" style={{ padding: "80px 0" }}>
-          <p className="text-sepia" style={{ fontSize: "18px" }}>No student groups found.</p>
+                ))}
+              </div>
+            </Panel>
+          ))}
         </div>
       )}
     </div>

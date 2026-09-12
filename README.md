@@ -15,8 +15,15 @@ Built for two use cases:
 3. Copy and paste the contents of `schema.sql` and run it
 4. Go to Settings > API to get your project URL and anon key
 
-For an existing deployment, run `migrations/001_harmonic_profile_history.sql`
-instead, then rerun the scraper to populate profile evidence and snapshots.
+For an existing deployment, run the migrations in order instead:
+
+| Migration | Adds |
+| --- | --- |
+| `migrations/001_harmonic_profile_history.sql` | Profile evidence columns and the `builder_snapshots` history table |
+| `migrations/002_dashboard_aggregates.sql` | School, score-distribution, source, and outreach-funnel rollups |
+| `migrations/003_overview_rollup.sql` | Single-pass overview counts plus supporting indexes |
+
+Then rerun the scraper to populate profile evidence and snapshots.
 
 ### 2. Configure environment variables
 
@@ -108,11 +115,19 @@ student-builder-discovery/
 │   └── scrape.yml              # Daily cron job for automated scraping
 ├── web/                        # Next.js web dashboard
 │   ├── app/                    # App router pages
-│   │   ├── page.tsx            # Leaderboard (main dashboard)
-│   │   ├── builders/[id]/      # Builder profile pages
-│   │   └── outreach/           # Outreach tracker
-│   ├── components/             # React components
-│   └── lib/supabase.ts         # Supabase client + TypeScript types
+│   │   ├── page.tsx            # Home dashboard (landing overview)
+│   │   ├── search/             # Advanced search with saved searches
+│   │   ├── leaderboard/        # Scoring leaderboard
+│   │   ├── schools/            # University rollup
+│   │   ├── groups/             # Student groups by campus
+│   │   ├── pipeline/           # Guild vs Dorm Room Fund comparison
+│   │   ├── outreach/           # Outreach tracker
+│   │   └── builders/[id]/      # Builder profile pages
+│   ├── components/             # React components (Rail, TopBar, ui, tables)
+│   └── lib/
+│       ├── supabase.ts         # Supabase client + TypeScript types
+│       └── queries.ts          # Cached aggregate/rollup queries
+├── migrations/                 # Additive SQL migrations for live deployments
 ├── schema.sql                  # Database schema (run in Supabase SQL editor)
 ├── requirements.txt            # Python dependencies
 └── .env.example                # Environment variable template

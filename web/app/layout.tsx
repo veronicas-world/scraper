@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Sidebar } from "@/components/Sidebar";
+import { Rail } from "@/components/Rail";
+import { TopBar } from "@/components/TopBar";
 
 export const metadata: Metadata = {
   title: "Student Builder Discovery",
-  description: "Track and discover top student builders for Factory.ai Guild and Dorm Room Fund",
+  description:
+    "Discover, score, and track top student builders for Guild recruiting and Dorm Room Fund scouting",
 };
 
 export default function RootLayout({
@@ -15,13 +17,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <Sidebar />
-        <main
-          className="relative z-10"
-          style={{ maxWidth: "1180px", margin: "0 auto", padding: "48px 40px 80px" }}
-        >
-          {children}
-        </main>
+        <div className="shell">
+          <Rail />
+          <div className="content">
+            <TopBar />
+            <main className="page">{children}</main>
+          </div>
+        </div>
       </body>
     </html>
   );

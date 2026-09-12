@@ -1,286 +1,260 @@
-import { supabase, Builder } from "@/lib/supabase";
-import { BuilderTable } from "@/components/BuilderTable";
-import { Stats } from "@/components/Stats";
-import { clsx } from "clsx";
+import Link from "next/link";
+import { Builder } from "@/lib/supabase";
+import {
+  fetchOutreachFunnel,
+  fetchOverview,
+  fetchSchoolStats,
+  fetchScoreDistribution,
+  fetchSourceCounts,
+  fetchTopBuilders,
+  SOURCE_LABELS,
+} from "@/lib/queries";
+import {
+  BarRow,
+  EmptyState,
+  MetricTile,
+  PageHead,
+  Panel,
+  TagBadges,
+} from "@/components/ui";
 
-export const revalidate = 60;
-export const dynamic = "force-dynamic";
+export const revalidate = 300;
 
-const PAGE_SIZE = 50;
-
-export default async function DashboardPage({
-  searchParams,
+function BuilderRows({
+  builders,
+  accent,
 }: {
-  searchParams: {
-    tag?: string;
-    university?: string;
-    min_score?: string;
-    search?: string;
-    page?: string;
-    source?: string;
-    student_status?: string;
-    sort?: string;
-  };
+  builders: Builder[];
+  accent: "guild" | "drf";
 }) {
-  let builders: Builder[] = [];
-  let stats = {
-    total: 0,
-    guild: 0,
-    investment: 0,
-    verified: 0,
-    topUniversities: [] as { name: string; count: number }[],
-  };
-
-  const page = parseInt(searchParams.page || "1", 10);
-  const offset = (page - 1) * PAGE_SIZE;
-  let filteredCount = stats.total;
-
-  try {
-    const { count: totalCount } = await supabase
-      .from("builders")
-      .select("*", { count: "exact", head: true });
-    stats.total = totalCount || 0;
-
-    const { count: guildCount } = await supabase
-      .from("builders")
-      .select("*", { count: "exact", head: true })
-      .contains("tags", ["guild_candidate"]);
-    stats.guild = guildCount || 0;
-
-    const { count: investCount } = await supabase
-      .from("builders")
-      .select("*", { count: "exact", head: true })
-      .contains("tags", ["investment_candidate"]);
-    stats.investment = investCount || 0;
-
-    const { count: verifiedCount } = await supabase
-      .from("builders")
-      .select("*", { count: "exact", head: true })
-      .eq("student_status", "verified");
-    stats.verified = verifiedCount || 0;
-
-    // Top universities — use RPC function for accurate counts across all records
-    const { data: uniData } = await supabase.rpc("get_top_universities", { limit_count: 10 });
-    if (uniData) {
-      stats.topUniversities = uniData.map((row: any) => ({
-        name: row.university,
-        count: Number(row.count),
-      }));
-    }
-
-    let query = supabase
-      .from("builders")
-      .select("*", { count: "exact" })
-      .range(offset, offset + PAGE_SIZE - 1);
-
-    const sortField =
-      searchParams.sort === "followers"
-        ? "github_followers"
-        : searchParams.sort === "repos"
-          ? "github_total_repos"
-          : searchParams.sort === "updated"
-            ? "updated_at"
-            : "builder_score";
-    query = query.order(sortField, { ascending: false });
-
-    if (searchParams.tag) {
-      query = query.contains("tags", [searchParams.tag]);
-    }
-    if (searchParams.min_score) {
-      query = query.gte("builder_score", parseFloat(searchParams.min_score));
-    }
-    if (searchParams.university) {
-      query = query.ilike("university", `%${searchParams.university}%`);
-    }
-    if (searchParams.search) {
-      query = query.or(
-        `name.ilike.%${searchParams.search}%,github_username.ilike.%${searchParams.search}%,university.ilike.%${searchParams.search}%`
-      );
-    }
-    if (searchParams.source) {
-      query = query.contains("source_platforms", [searchParams.source]);
-    }
-    if (searchParams.student_status) {
-      query = query.eq("student_status", searchParams.student_status);
-    }
-
-    const { data, error, count } = await query;
-    if (error) throw error;
-    filteredCount = count || 0;
-    builders = (data || []) as Builder[];
-  } catch (e) {
-    console.error("Failed to fetch builders:", e);
+  if (builders.length === 0) {
+    return <EmptyState title="No candidates scored yet." />;
   }
-
-  const buildUrl = (newPage: number) => {
-    const params = new URLSearchParams();
-    if (searchParams.tag) params.set("tag", searchParams.tag);
-    if (searchParams.university) params.set("university", searchParams.university);
-    if (searchParams.min_score) params.set("min_score", searchParams.min_score);
-    if (searchParams.search) params.set("search", searchParams.search);
-    if (searchParams.source) params.set("source", searchParams.source);
-    if (searchParams.student_status) params.set("student_status", searchParams.student_status);
-    if (searchParams.sort) params.set("sort", searchParams.sort);
-    if (newPage > 1) params.set("page", String(newPage));
-    const qs = params.toString();
-    return qs ? `/?${qs}` : "/";
-  };
-
-  const hasFilters = searchParams.tag || searchParams.university || searchParams.min_score || searchParams.search || searchParams.source || searchParams.student_status || searchParams.sort;
-  const totalPages = Math.ceil(filteredCount / PAGE_SIZE);
-
   return (
-    <div className="space-y-10">
-      {/* Header */}
-      <div style={{ borderBottom: "1px solid var(--line)", paddingBottom: "40px" }}>
-        <p className="label-mono text-sepia" style={{ marginBottom: "12px" }}>
-          Discovery Platform
-        </p>
-        <h1
-          className="text-ink"
+    <div>
+      {builders.map((builder, idx) => (
+        <Link
+          key={builder.id}
+          href={`/builders/${builder.id}`}
+          className="row-link"
           style={{
-            fontWeight: 300,
-            fontSize: "clamp(30px, 4.6vw, 52px)",
-            lineHeight: 1.05,
-            letterSpacing: "-0.02em",
-            margin: 0,
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: "16px",
+            padding: "12px 18px",
+            borderBottom:
+              idx === builders.length - 1
+                ? "none"
+                : "1px solid var(--line-soft)",
           }}
         >
-          Builder Leaderboard
-        </h1>
-        <p className="text-sepia" style={{ fontSize: "17px", fontWeight: 300, lineHeight: 1.62, marginTop: "16px", maxWidth: "680px" }}>
-          {stats.total.toLocaleString()} builders discovered across arXiv, GitHub, and prospecting data.
-          Tracking top student researchers for Guild recruiting and Dorm Room Fund investment scouting.
-        </p>
-      </div>
-
-      <Stats stats={stats} />
-
-      {/* Saved-search style segments */}
-      <div className="flex flex-wrap gap-2">
-        {[
-          { label: "All", href: "/", active: !searchParams.tag && !searchParams.source },
-          { label: "Guild", href: "/?tag=guild_candidate", active: searchParams.tag === "guild_candidate" },
-          { label: "Investment", href: "/?tag=investment_candidate", active: searchParams.tag === "investment_candidate" },
-          { label: "Both", href: "/?tag=both", active: searchParams.tag === "both" },
-          { label: "GitHub", href: "/?source=github", active: searchParams.source === "github" },
-          { label: "arXiv", href: "/?source=arxiv", active: searchParams.source === "arxiv" },
-        ].map((chip) => (
-          <a
-            key={chip.label}
-            href={chip.href}
-            className={clsx("label-mono transition-all")}
-            style={{
-              cursor: "pointer",
-              border: "1px solid rgba(21,17,13,0.22)",
-              borderRadius: "100px",
-              padding: "7px 16px",
-              fontSize: "11px",
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              color: chip.active ? "var(--bg)" : "var(--sepia)",
-              background: chip.active ? "var(--ink)" : "transparent",
-              borderColor: chip.active ? "var(--ink)" : "rgba(21,17,13,0.22)",
-            }}
-          >
-            {chip.label}
-          </a>
-        ))}
-      </div>
-
-      {/* Search and facets */}
-      <div style={{ borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)", padding: "18px 0" }}>
-        <div className="flex items-center justify-between mb-3">
-          <p className="label-mono text-sepia" style={{ fontSize: "10px" }}>Find a builder</p>
-          <span className="text-sepia-2" style={{ fontSize: "12px" }}>
-            {filteredCount.toLocaleString()} matches
-          </span>
-        </div>
-        <form className="grid grid-cols-1 md:grid-cols-12 gap-2" action="/" method="GET">
-          {searchParams.tag && <input type="hidden" name="tag" value={searchParams.tag} />}
-          <input
-            type="text"
-            name="search"
-            defaultValue={searchParams.search || ""}
-            placeholder="Search by name, university, or GitHub username"
-            className="md:col-span-6 bg-bg-secondary text-ink"
-            style={{
-              fontSize: "15px",
-              fontWeight: 300,
-              borderRadius: "4px",
-              padding: "10px 16px",
-              border: "1px solid var(--line)",
-              outline: "none",
-              fontFamily: '"Times New Roman", Times, serif',
-            }}
-          />
-          <select name="student_status" defaultValue={searchParams.student_status || ""} className="md:col-span-2 text-ink" style={{ border: "1px solid var(--line)", borderRadius: "4px", padding: "10px 12px", background: "var(--bg-warm)", fontFamily: '"Times New Roman", Times, serif' }}>
-            <option value="">All students</option>
-            <option value="verified">Verified</option>
-            <option value="unverified">Unverified</option>
-          </select>
-          <select name="source" defaultValue={searchParams.source || ""} className="md:col-span-2 text-ink" style={{ border: "1px solid var(--line)", borderRadius: "4px", padding: "10px 12px", background: "var(--bg-warm)", fontFamily: '"Times New Roman", Times, serif' }}>
-            <option value="">All sources</option>
-            <option value="github">GitHub</option>
-            <option value="arxiv">arXiv</option>
-            <option value="semantic_scholar">Semantic Scholar</option>
-            <option value="manual_prospect">Prospecting</option>
-          </select>
-          <select name="sort" defaultValue={searchParams.sort || ""} className="md:col-span-2 text-ink" style={{ border: "1px solid var(--line)", borderRadius: "4px", padding: "10px 12px", background: "var(--bg-warm)", fontFamily: '"Times New Roman", Times, serif' }}>
-            <option value="">Sort: score</option>
-            <option value="updated">Recently updated</option>
-            <option value="followers">GitHub followers</option>
-            <option value="repos">GitHub repos</option>
-          </select>
-          <button
-            type="submit"
-            className="md:col-span-2 label-mono text-bg"
-            style={{ background: "var(--ink)", border: "none", borderRadius: "4px", padding: "10px 20px", cursor: "pointer" }}
-          >
-            Search
-          </button>
-          {hasFilters && (
-            <a
-              href="/"
-              className="md:col-span-2 label-mono text-sepia"
-              style={{ border: "1px solid var(--line)", borderRadius: "4px", padding: "10px 16px", textAlign: "center" }}
+          <div style={{ minWidth: 0 }}>
+            <span style={{ fontSize: "14.5px" }}>
+              {builder.name || builder.github_username || "Unknown"}
+            </span>
+            <span
+              style={{
+                display: "block",
+                fontSize: "11.5px",
+                color: "var(--sepia-2)",
+                marginTop: "3px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
             >
-              Clear filters
-            </a>
-          )}
-        </form>
+              {builder.university || builder.location || "Unaffiliated"}
+            </span>
+          </div>
+          <span
+            className="num"
+            style={{
+              fontSize: "16px",
+              color: accent === "guild" ? "var(--guild)" : "var(--drf)",
+            }}
+          >
+            {builder.builder_score.toFixed(1)}
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export default async function DashboardPage() {
+  const [
+    overview,
+    distribution,
+    sources,
+    schools,
+    guildTop,
+    drfTop,
+    funnel,
+  ] = await Promise.all([
+    fetchOverview(),
+    fetchScoreDistribution(),
+    fetchSourceCounts(),
+    fetchSchoolStats(6),
+    fetchTopBuilders("guild_candidate", 6),
+    fetchTopBuilders("investment_candidate", 6),
+    fetchOutreachFunnel(),
+  ]);
+
+  const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
+  const maxSource = Math.max(1, ...sources.map((s) => s.builders));
+  const maxSchool = Math.max(1, ...schools.map((s) => s.builders));
+  const outreachTotal = funnel.reduce((sum, row) => sum + row.records, 0);
+
+  return (
+    <div>
+      <PageHead
+        eyebrow="Overview"
+        title="Dashboard"
+        description={`${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting.`}
+        actions={
+          <>
+            <Link href="/search" className="btn">
+              Search
+            </Link>
+            <Link href="/leaderboard" className="btn btn-primary">
+              Open leaderboard
+            </Link>
+          </>
+        }
+      />
+
+      <div className="metric-grid">
+        <MetricTile
+          label="Total builders"
+          value={overview.total}
+          href="/leaderboard"
+        />
+        <MetricTile
+          label="Guild candidates"
+          value={overview.guild}
+          sub={`${overview.both.toLocaleString()} also flagged for DRF`}
+          href="/pipeline?program=guild"
+        />
+        <MetricTile
+          label="DRF candidates"
+          value={overview.investment}
+          href="/pipeline?program=drf"
+        />
+        <MetricTile
+          label="Verified students"
+          value={overview.verified}
+          href="/leaderboard?student_status=verified"
+        />
+        <MetricTile
+          label="Score 40+"
+          value={overview.highScore}
+          sub="High-conviction shortlist"
+          href="/leaderboard?min_score=40"
+        />
       </div>
 
-      <BuilderTable builders={builders} />
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between" style={{ borderTop: "1px solid var(--line)", paddingTop: "24px" }}>
-          <p className="text-sepia" style={{ fontSize: "13px", fontWeight: 300 }}>
-            Page {page} of {totalPages.toLocaleString()}
-          </p>
-          <div className="flex gap-3">
-            {page > 1 && (
-              <a
-                href={buildUrl(page - 1)}
-                className="label-mono text-sepia hover:text-ink transition-colors"
-                style={{ border: "1px solid var(--line)", borderRadius: "100px", padding: "7px 16px" }}
-              >
-                ← Prev
-              </a>
-            )}
-            {page < totalPages && (
-              <a
-                href={buildUrl(page + 1)}
-                className="label-mono text-sepia hover:text-ink transition-colors"
-                style={{ border: "1px solid var(--line)", borderRadius: "100px", padding: "7px 16px" }}
-              >
-                Next →
-              </a>
-            )}
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        style={{ marginTop: "16px" }}
+      >
+        <Panel title="Score distribution" meta={`${overview.total.toLocaleString()} builders`}>
+          <div className="space-y-3">
+            {distribution.map((bucket) => (
+              <BarRow
+                key={bucket.bucket}
+                label={`Score ${bucket.bucket}`}
+                value={bucket.builders}
+                max={maxBucket}
+              />
+            ))}
           </div>
+        </Panel>
+
+        <Panel title="Source coverage" meta={`${sources.length} platforms`}>
+          <div className="space-y-3">
+            {sources.map((source) => (
+              <BarRow
+                key={source.platform}
+                label={SOURCE_LABELS[source.platform] || source.platform}
+                value={source.builders}
+                max={maxSource}
+              />
+            ))}
+          </div>
+        </Panel>
+      </div>
+
+      <div
+        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
+        style={{ marginTop: "16px" }}
+      >
+        <Panel title="Top Guild candidates" href="/pipeline?program=guild" flush>
+          <BuilderRows builders={guildTop} accent="guild" />
+        </Panel>
+        <Panel title="Top DRF candidates" href="/pipeline?program=drf" flush>
+          <BuilderRows builders={drfTop} accent="drf" />
+        </Panel>
+      </div>
+
+      <div
+        className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+        style={{ marginTop: "16px" }}
+      >
+        <div className="lg:col-span-2">
+          <Panel title="Leading schools" href="/schools">
+            <div className="space-y-3">
+              {schools.length === 0 ? (
+                <EmptyState title="No university data yet." />
+              ) : (
+                schools.map((school) => (
+                  <BarRow
+                    key={school.university}
+                    label={`${school.university} · avg ${school.avg_score.toFixed(1)}`}
+                    value={school.builders}
+                    max={maxSchool}
+                  />
+                ))
+              )}
+            </div>
+          </Panel>
         </div>
-      )}
+
+        <Panel title="Outreach" href="/outreach">
+          {outreachTotal === 0 ? (
+            <EmptyState
+              title="No outreach logged."
+              hint="Log your first contact from a builder profile."
+            />
+          ) : (
+            <div className="space-y-3">
+              <p className="metric-value">{outreachTotal.toLocaleString()}</p>
+              <p className="label-mono" style={{ color: "var(--sepia)" }}>
+                Logged touchpoints
+              </p>
+              <div
+                className="flex flex-wrap gap-1"
+                style={{ marginTop: "12px" }}
+              >
+                {funnel.slice(0, 8).map((row) => (
+                  <span
+                    key={row.context + row.status}
+                    className={
+                      row.context === "guild"
+                        ? "badge badge-guild"
+                        : row.context === "drf"
+                          ? "badge badge-drf"
+                          : "badge"
+                    }
+                  >
+                    {row.status.replace(/_/g, " ")} · {row.records}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

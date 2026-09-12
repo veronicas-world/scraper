@@ -1,11 +1,11 @@
-"use client";
+import { EmptyState } from "@/components/ui";
 
 interface ScoreBreakdownProps {
   scores: Record<string, number>;
-  details: Record<string, any>;
+  details: Record<string, Record<string, unknown>>;
 }
 
-const componentLabels: Record<string, string> = {
+const COMPONENT_LABELS: Record<string, string> = {
   github_activity: "GitHub Activity",
   project_quality: "Project Quality",
   hackathon_performance: "Hackathon Performance",
@@ -16,41 +16,47 @@ const componentLabels: Record<string, string> = {
 };
 
 export function ScoreBreakdown({ scores, details }: ScoreBreakdownProps) {
+  const entries = Object.entries(scores || {});
+
+  if (entries.length === 0) {
+    return (
+      <EmptyState
+        title="No component scores stored."
+        hint="Re-run the scraper to persist scoring detail."
+      />
+    );
+  }
+
   return (
     <div className="space-y-4">
-      {Object.entries(scores).map(([component, score]) => (
+      {entries.map(([component, score]) => (
         <div key={component}>
-          <div className="flex justify-between mb-1">
-            <span className="label-mono text-sepia" style={{ fontSize: "10.5px" }}>
-              {componentLabels[component] || component}
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="eyebrow" style={{ color: "var(--sepia)" }}>
+              {COMPONENT_LABELS[component] || component.replace(/_/g, " ")}
             </span>
-            <span className="text-ink" style={{ fontSize: "14px", fontWeight: 400 }}>
+            <span className="num" style={{ fontSize: "13.5px" }}>
               {score.toFixed(1)}
             </span>
           </div>
-          <div
-            style={{
-              height: "3px",
-              background: "var(--line)",
-              borderRadius: "100px",
-              overflow: "hidden",
-            }}
-          >
+          <div className="bar-track" style={{ marginTop: "6px" }}>
             <div
-              style={{
-                height: "100%",
-                background: "var(--ink)",
-                borderRadius: "100px",
-                transition: "width 0.6s ease",
-                width: `${Math.min(score, 100)}%`,
-              }}
+              className="bar-fill"
+              style={{ width: `${Math.min(Math.max(score, 0), 100)}%` }}
             />
           </div>
-          {details[component] && (
-            <div className="text-sepia-2" style={{ marginTop: "4px", fontSize: "11px" }}>
-              {Object.entries(details[component]).map(([k, v]) => (
-                <span key={k} style={{ marginRight: "16px" }}>
-                  {k}: {String(v)}
+          {details?.[component] && (
+            <div
+              className="flex flex-wrap gap-3"
+              style={{
+                marginTop: "6px",
+                fontSize: "11px",
+                color: "var(--sepia-2)",
+              }}
+            >
+              {Object.entries(details[component]).map(([key, value]) => (
+                <span key={key}>
+                  {key.replace(/_/g, " ")}: {String(value)}
                 </span>
               ))}
             </div>

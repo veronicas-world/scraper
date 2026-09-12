@@ -228,3 +228,136 @@ CREATE POLICY "Anon insert for scrape_runs" ON scrape_runs
 
 CREATE POLICY "Anon update for scrape_runs" ON scrape_runs
     FOR UPDATE USING (true);
+
+-- === Dashboard aggregate helpers ===
+-- Kept in sync with migrations/002_dashboard_aggregates.sql and
+-- migrations/003_overview_rollup.sql.
+
+CREATE INDEX IF NOT EXISTS idx_builders_sources
+    ON builders USING gin (source_platforms);
+CREATE INDEX IF NOT EXISTS idx_builders_student_status
+    ON builders USING btree (student_status);
+CREATE INDEX IF NOT EXISTS idx_builders_updated
+    ON builders USING btree (updated_at DESC);
+
+CREATE OR REPLACE FUNCTION get_overview()
+RETURNS TABLE (
+    total bigint,
+    guild bigint,
+    investment bigint,
+    both_programs bigint,
+    verified bigint,
+    high_score bigint
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        count(*)::bigint,
+        count(*) FILTER (WHERE 'guild_candidate' = ANY (tags))::bigint,
+        count(*) FILTER (WHERE 'investment_candidate' = ANY (tags))::bigint,
+        count(*) FILTER (
+            WHERE 'guild_candidate' = ANY (tags)
+              AND 'investment_candidate' = ANY (tags)
+        )::bigint,
+        count(*) FILTER (WHERE student_status = 'verified')::bigint,
+        count(*) FILTER (WHERE builder_score >= 40)::bigint
+    FROM builders;
+$$;
+
+CREATE OR REPLACE FUNCTION get_school_stats(limit_count integer DEFAULT 40)
+RETURNS TABLE (
+    university text,
+    builders bigint,
+    avg_score numeric,
+    top_score numeric,
+    guild bigint,
+    investment bigint,
+    verified bigint
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        b.university,
+        count(*)::bigint,
+        round(avg(b.builder_score)::numeric, 1),
+        round(max(b.builder_score)::numeric, 1),
+        count(*) FILTER (WHERE 'guild_candidate' = ANY (b.tags))::bigint,
+        count(*) FILTER (WHERE 'investment_candidate' = ANY (b.tags))::bigint,
+        count(*) FILTER (WHERE b.student_status = 'verified')::bigint
+    FROM builders b
+    WHERE b.university IS NOT NULL AND btrim(b.university) <> ''
+    GROUP BY b.university
+    ORDER BY count(*) DESC, avg(b.builder_score) DESC
+    LIMIT limit_count;
+$$;
+
+CREATE OR REPLACE FUNCTION get_score_distribution()
+RETURNS TABLE (
+    bucket text,
+    low integer,
+    builders bigint
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        buckets.label,
+        buckets.low,
+        count(b.id)::bigint
+    FROM (
+        VALUES
+            ('0-19', 0, 20),
+            ('20-39', 20, 40),
+            ('40-59', 40, 60),
+            ('60-79', 60, 80),
+            ('80-100', 80, 101)
+    ) AS buckets(label, low, high)
+    LEFT JOIN builders b
+        ON b.builder_score >= buckets.low AND b.builder_score < buckets.high
+    GROUP BY buckets.label, buckets.low
+    ORDER BY buckets.low;
+$$;
+
+CREATE OR REPLACE FUNCTION get_source_counts()
+RETURNS TABLE (
+    platform text,
+    builders bigint
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT platform, count(*)::bigint
+    FROM (
+        SELECT unnest(b.source_platforms) AS platform
+        FROM builders b
+    ) expanded
+    WHERE platform IS NOT NULL AND btrim(platform) <> ''
+    GROUP BY platform
+    ORDER BY count(*) DESC;
+$$;
+
+CREATE OR REPLACE FUNCTION get_outreach_funnel()
+RETURNS TABLE (
+    context text,
+    status text,
+    records bigint
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT
+        coalesce(o.context, 'unspecified'),
+        coalesce(o.status, 'unspecified'),
+        count(*)::bigint
+    FROM outreach o
+    GROUP BY 1, 2
+    ORDER BY 1, 3 DESC;
+$$;
+
+GRANT EXECUTE ON FUNCTION get_overview() TO anon;
+GRANT EXECUTE ON FUNCTION get_school_stats(integer) TO anon;
+GRANT EXECUTE ON FUNCTION get_score_distribution() TO anon;
+GRANT EXECUTE ON FUNCTION get_source_counts() TO anon;
+GRANT EXECUTE ON FUNCTION get_outreach_funnel() TO anon;
