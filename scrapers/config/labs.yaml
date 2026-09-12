@@ -336,37 +336,6 @@ labs:
       - "Caltech Computing"
     description: "Caltech's computing and mathematical sciences research, spanning AI, robotics, and optimization."
 
-  - name: "University of Cambridge AI"
-    university: "University of Cambridge"
-    department: "Department of Computer Science and Technology"
-    website: "https://www.cst.cam.ac.uk/"
-    focus_areas: ["AI/ML", "NLP", "vision", "systems"]
-    s2_affiliations:
-      - "Cambridge Computer Science"
-      - "University of Cambridge AI"
-    description: "Cambridge's computer science and AI research, one of the UK's leading CS departments."
-
-  - name: "ETH Zurich AI"
-    university: "ETH Zurich"
-    department: "Institute for Machine Learning"
-    website: "https://ai.ethz.ch/"
-    focus_areas: ["AI/ML", "deep learning", "robotics", "vision"]
-    s2_affiliations:
-      - "ETH Zurich"
-      - "ETH AI"
-      - "ETH Machine Learning"
-    description: "ETH Zurich's AI and ML research, spanning deep learning, robotics, and computer vision."
-
-  - name: "Tsinghua AI"
-    university: "Tsinghua University"
-    department: "Institute for Artificial Intelligence"
-    website: "https://ai.tsinghua.edu.cn/"
-    focus_areas: ["AI/ML", "deep learning", "NLP", "vision"]
-    s2_affiliations:
-      - "Tsinghua University"
-      - "Tsinghua AI"
-    description: "Tsinghua's AI research institute, one of China's top AI programs."
-
   - name: "Mila"
     university: "Université de Montréal"
     department: "Montreal Institute for Learning Algorithms"

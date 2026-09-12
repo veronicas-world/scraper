@@ -26,6 +26,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/005_labs.sql` | Labs, lab_members, and lab_spinouts tables with 29 seeded top labs and 15 known spinouts |
 | `migrations/006_papers.sql` | Papers table with importance scoring and aggregate RPCs |
 | `migrations/007_add_notes.sql` | Notes column on builders table for manual profile annotations |
+| `migrations/008_us_canada_only.sql` | Remove non-US/Canada builders and international labs |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
