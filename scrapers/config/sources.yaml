@@ -1,5 +1,10 @@
 # Source configuration — customize which hackathons, GitHub queries, and events to target
 
+# LinkedIn enrichment — discovers LinkedIn URLs from GitHub profiles and
+# personal websites (no LinkedIn scraping). Runs as a post-processing step.
+linkedin:
+  max_enrich_per_run: 500  # Max builders to check per run (each makes 1-2 HTTP requests)
+
 devpost:
   # Scrape all recent projects (paginated via /software/search)
   scrape_all_recent: true

@@ -354,6 +354,97 @@ export async function fetchLabSpinouts(
   }
 }
 
+/* --------------------------------- LinkedIn ------------------------------ */
+
+export async function fetchLinkedInBuilders(
+  filters: BuilderFilters,
+  pageSize = 50
+): Promise<{ builders: Builder[]; count: number; page: number }> {
+  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  const offset = (page - 1) * pageSize;
+
+  let query = supabase
+    .from("builders")
+    .select("*", { count: "exact" })
+    .not("linkedin_url", "is", null)
+    .range(offset, offset + pageSize - 1)
+    .order(SORT_FIELDS[filters.sort || "score"] || "builder_score", {
+      ascending: false,
+    });
+
+  if (filters.tag === "both") {
+    query = query.contains("tags", ["guild_candidate", "investment_candidate"]);
+  } else if (filters.tag) {
+    query = query.contains("tags", [filters.tag]);
+  }
+  if (filters.university) {
+    query = query.ilike("university", `%${filters.university}%`);
+  }
+  if (filters.student_status) {
+    query = query.eq("student_status", filters.student_status);
+  }
+
+  try {
+    const { data, error, count } = await query;
+    if (error) throw error;
+    return { builders: (data || []) as Builder[], count: count || 0, page };
+  } catch (e) {
+    console.error("Failed to fetch LinkedIn builders:", e);
+    return { builders: [], count: 0, page };
+  }
+}
+
+export async function fetchMissingLinkedInBuilders(
+  limit = 20
+): Promise<Builder[]> {
+  try {
+    const { data, error } = await supabase
+      .from("builders")
+      .select("*")
+      .or("linkedin_url.is.null")
+      .order("builder_score", { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data || []) as Builder[];
+  } catch (e) {
+    console.error("Failed to fetch missing-LinkedIn builders:", e);
+    return [];
+  }
+}
+
+export const fetchLinkedInStats = unstable_cache(
+  async (): Promise<{
+    total: number;
+    withLinkedIn: number;
+    verifiedWithLinkedIn: number;
+  }> => {
+    try {
+      const [totalRes, liRes, verifiedLiRes] = await Promise.all([
+        supabase.from("builders").select("id", { count: "exact", head: true }),
+        supabase
+          .from("builders")
+          .select("id", { count: "exact", head: true })
+          .not("linkedin_url", "is", null),
+        supabase
+          .from("builders")
+          .select("id", { count: "exact", head: true })
+          .not("linkedin_url", "is", null)
+          .eq("student_status", "verified"),
+      ]);
+      return {
+        total: totalRes.count || 0,
+        withLinkedIn: liRes.count || 0,
+        verifiedWithLinkedIn: verifiedLiRes.count || 0,
+      };
+    } catch (e) {
+      console.error("Failed to fetch LinkedIn stats:", e);
+      return { total: 0, withLinkedIn: 0, verifiedWithLinkedIn: 0 };
+    }
+  },
+  ["linkedin-stats"],
+  { revalidate: AGGREGATE_TTL }
+);
+
 /* --------------------------------- helpers ------------------------------- */
 
 export function buildQueryString(

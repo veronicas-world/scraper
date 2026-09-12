@@ -34,6 +34,7 @@ from scrapers.collectors.arxiv import ArxivCollector
 from scrapers.collectors.semantic_scholar import SemanticScholarCollector
 from scrapers.collectors.lab_rosters import LabRosterCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
+from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
 from scrapers.identity.student_detector import StudentDetector, StudentVerification
 from scrapers.scoring.builder_scorer import BuilderScorer, BuilderScore
@@ -97,7 +98,7 @@ async def run_collectors(
     return all_records
 
 
-def process_records(
+async def process_records(
     records: list[RawRecord], config: dict[str, Any]
 ) -> list[tuple[UnifiedBuilder, BuilderScore, StudentVerification, list[str], list[str], GitHubEnrichment]]:
     """Process raw records through the full pipeline:
@@ -115,6 +116,11 @@ def process_records(
 
     # Step 3: GitHub enrichment
     enricher = GitHubEnricher()
+
+    # Step 3b: LinkedIn enrichment (discovers LinkedIn URLs from GitHub profiles)
+    li_enricher = LinkedInEnricher()
+    li_limit = config.get("linkedin", {}).get("max_enrich_per_run", 500)
+    li_semaphore = asyncio.Semaphore(10)  # Max 10 concurrent requests
 
     # Step 4: Scoring
     scorer = BuilderScorer()
@@ -147,6 +153,18 @@ def process_records(
 
         # Enrich with GitHub data
         enrichment = enricher.enrich(builder)
+
+        # Enrich with LinkedIn URL (from GitHub profile or personal website)
+        if not builder.linkedin_url and builder.github_username and li_limit > 0:
+            async with li_semaphore:
+                li_result = await li_enricher.enrich(builder)
+                if li_result.linkedin_url:
+                    builder.linkedin_url = li_result.linkedin_url
+                    li_limit -= 1
+                    logger.info(
+                        f"LinkedIn found for {builder.name or builder.github_username}: "
+                        f"{li_result.linkedin_url} (via {li_result.source})"
+                    )
 
         # Score the builder
         score = scorer.score(builder, enrichment, student_verif)
@@ -342,7 +360,7 @@ async def main():
         return
 
     # Process through the pipeline
-    results = process_records(records, config)
+    results = await process_records(records, config)
 
     if not results:
         logger.warning("No builders after processing. Exiting.")
