@@ -22,6 +22,7 @@ const groups: {
       { href: "/papers", label: "Papers" },
       { href: "/linkedin", label: "LinkedIn" },
       { href: "/groups", label: "Student Groups" },
+      { href: "/methodology", label: "Methodology" },
     ],
   },
   {
