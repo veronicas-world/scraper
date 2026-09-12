@@ -1,0 +1,378 @@
+# Top university research labs and their known spinouts.
+# Used by the lab_rosters collector to search Semantic Scholar for authors
+# affiliated with each lab, and by the frontend to display lab pages.
+#
+# The `s2_affiliations` field lists strings to search for in author affiliation
+# data. Multiple aliases help catch variant spellings and abbreviations.
+
+labs:
+  # === MIT ===
+  - name: "MIT CSAIL"
+    university: "Massachusetts Institute of Technology"
+    department: "Computer Science and Artificial Intelligence Laboratory"
+    website: "https://www.csail.mit.edu/"
+    focus_areas: ["AI/ML", "robotics", "NLP", "vision", "systems", "theory"]
+    s2_affiliations:
+      - "MIT CSAIL"
+      - "CSAIL"
+      - "Computer Science and Artificial Intelligence Laboratory"
+    description: "MIT's largest research lab, with 100+ faculty and 700+ members spanning AI, robotics, systems, and theory. Birthplace of RSA, Akamai, iRobot, and Boston Dynamics."
+    spinouts:
+      - name: "Boston Dynamics"
+        year: 1992
+        founders: ["Marc Raibert"]
+        description: "Advanced mobile robots (Spot, Atlas)"
+      - name: "iRobot"
+        year: 1990
+        founders: ["Rodney Brooks", "Colin Angle", "Helen Greiner"]
+        description: "Consumer and defense robots (Roomba)"
+      - name: "Akamai"
+        year: 1998
+        founders: ["Danny Lewin", "Tom Leighton"]
+        description: "Content delivery network serving 30% of web traffic"
+      - name: "Meraki"
+        year: 2006
+        founders: ["Sanjit Biswas", "John Bicket", "Hans Robertson"]
+        description: "Cloud-controlled networking (acquired by Cisco)"
+      - name: "Dropbox"
+        year: 2007
+        founders: ["Drew Houston"]
+        description: "Cloud storage and collaboration"
+      - name: "RSA Security"
+        year: 1982
+        founders: ["Ron Rivest", "Adi Shamir", "Leonard Adleman"]
+        description: "Public-key cryptography"
+
+  - name: "MIT-IBM Watson AI Lab"
+    university: "Massachusetts Institute of Technology"
+    department: "MIT-IBM Watson AI Lab"
+    website: "https://mitibmwatsonailab.mit.edu/"
+    focus_areas: ["AI/ML", "deep learning", "NLP", "vision"]
+    s2_affiliations:
+      - "MIT-IBM Watson AI Lab"
+      - "MIT IBM Watson"
+    description: "Joint MIT-IBM research lab advancing AI through fundamental research and real-world applications."
+
+  - name: "MIT Robotics"
+    university: "Massachusetts Institute of Technology"
+    department: "Department of Electrical Engineering and Computer Science"
+    website: "https://robotics.mit.edu/"
+    focus_areas: ["robotics", "manipulation", "locomotion", "autonomous systems"]
+    s2_affiliations:
+      - "MIT Robotics"
+      - "MIT Robot"
+      - "MIT Locomotion"
+    description: "MIT's robotics research spanning manipulation, locomotion, autonomous systems, and human-robot interaction."
+
+  # === Stanford ===
+  - name: "Stanford SAIL"
+    university: "Stanford University"
+    department: "Stanford Artificial Intelligence Laboratory"
+    website: "https://ai.stanford.edu/"
+    focus_areas: ["AI/ML", "NLP", "vision", "robotics", "AI safety"]
+    s2_affiliations:
+      - "Stanford AI Lab"
+      - "Stanford SAIL"
+      - "Stanford Artificial Intelligence Laboratory"
+    description: "Stanford's primary AI research lab, founded in 1962. Research spans ML, NLP, vision, robotics, and AI safety."
+    spinouts:
+      - name: "Google"
+        year: 1998
+        founders: ["Larry Page", "Sergey Brin"]
+        description: "Search and AI (PageRank developed at Stanford)"
+      - name: "Coursera"
+        year: 2012
+        founders: ["Andrew Ng", "Daphne Koller"]
+        description: "Online education platform"
+      - name: "Snorkel AI"
+        year: 2019
+        founders: ["Alex Ratner", "Stephen Bach", "Chris Ré"]
+        description: "Programmatic data labeling for ML"
+
+  - name: "Stanford NLP Group"
+    university: "Stanford University"
+    department: "Department of Computer Science"
+    website: "https://nlp.stanford.edu/"
+    focus_areas: ["NLP", "deep learning", "LLMs"]
+    s2_affiliations:
+      - "Stanford NLP"
+      - "Stanford Natural Language Processing"
+    description: "Leading NLP research group known for Stanford CoreNLP, GloVe embeddings, and foundation model research."
+    spinouts:
+      - name: "Snorkel AI"
+        year: 2019
+        founders: ["Alex Ratner", "Stephen Bach", "Chris Ré"]
+        description: "Programmatic data labeling for ML"
+
+  - name: "Stanford CRFM"
+    university: "Stanford University"
+    department: "Center for Research on Foundation Models"
+    website: "https://crfm.stanford.edu/"
+    focus_areas: ["AI/ML", "LLMs", "foundation models", "AI safety"]
+    s2_affiliations:
+      - "Stanford CRFM"
+      - "Stanford Center for Research on Foundation Models"
+      - "Stanford HAI"
+    description: "Stanford's center for foundation model research, covering capabilities, ethics, and societal impact of large AI models."
+
+  - name: "Stanford Vision Lab"
+    university: "Stanford University"
+    department: "Department of Computer Science"
+    website: "https://vision.stanford.edu/"
+    focus_areas: ["vision", "deep learning", "multimodal"]
+    s2_affiliations:
+      - "Stanford Vision"
+      - "Stanford Vision Lab"
+    description: "Computer vision research covering image understanding, scene parsing, and visual reasoning."
+
+  - name: "Stanford Robotics"
+    university: "Stanford University"
+    department: "Department of Computer Science"
+    website: "https://robotics.stanford.edu/"
+    focus_areas: ["robotics", "manipulation", "autonomous driving", "motion planning"]
+    s2_affiliations:
+      - "Stanford Robotics"
+      - "Stanford Robot"
+    description: "Robotics research spanning manipulation, autonomous driving, motion planning, and human-robot interaction."
+
+  # === UC Berkeley ===
+  - name: "Berkeley BAIR"
+    university: "University of California, Berkeley"
+    department: "Berkeley Artificial Intelligence Research"
+    website: "https://bair.berkeley.edu/"
+    focus_areas: ["AI/ML", "robotics", "NLP", "vision", "reinforcement learning"]
+    s2_affiliations:
+      - "BAIR"
+      - "Berkeley AI Research"
+      - "BAIR Berkeley"
+    description: "Interdisciplinary AI research lab with 50+ faculty and 300+ grad students. Known for deep RL, robot learning, and foundation models."
+    spinouts:
+      - name: "Physical Intelligence"
+        year: 2024
+        founders: ["Karol Hausman", "Sergey Levine", "Chelsea Finn"]
+        description: "Foundation models for robotics manipulation"
+      - name: "Covariant"
+        year: 2017
+        founders: ["Pieter Abbeel", "Peter Chen", "Rocky Duan", "Tianhao Zhang"]
+        description: "AI-powered robotic manipulation for warehouses"
+      - name: "Ambi Robotics"
+        year: 2020
+        founders: ["Jeff Mahler", "Ken Goldberg"]
+        description: "AI-powered parcel sorting robots"
+      - name: "Safe AI"
+        year: 2017
+        founders: ["Anca Dragan"]
+        description: "AI safety and autonomous vehicle systems"
+
+  - name: "Berkeley RISELab"
+    university: "University of California, Berkeley"
+    department: "Real-time Intelligent Secure Execution Lab"
+    website: "https://rise.cs.berkeley.edu/"
+    focus_areas: ["systems", "AI/ML", "security", "cloud"]
+    s2_affiliations:
+      - "RISELab"
+      - "Berkeley RISELab"
+      - "Berkeley RISE"
+    description: "Research on real-time intelligent systems, building systems that can act with latency-bounded guarantees on cloud infrastructure."
+
+  - name: "Berkeley Sky Computing"
+    university: "University of California, Berkeley"
+    department: "Sky Computing Lab"
+    website: "https://sky.cs.berkeley.edu/"
+    focus_areas: ["systems", "cloud", "distributed systems"]
+    s2_affiliations:
+      - "Sky Computing"
+      - "Berkeley Sky"
+    description: "Research on the future of cloud computing, building inter-cloud architectures that span multiple cloud providers."
+
+  - name: "Berkeley Robotics"
+    university: "University of California, Berkeley"
+    department: "Department of Electrical Engineering and Computer Sciences"
+    website: "https://robotics.eecs.berkeley.edu/"
+    focus_areas: ["robotics", "manipulation", "motion planning", "human-robot interaction"]
+    s2_affiliations:
+      - "Berkeley Robotics"
+      - "Berkeley Robot"
+      - "AUTOLAB Berkeley"
+    description: "Berkeley's robotics research covering manipulation, motion planning, computer vision for robotics, and human-robot interaction."
+
+  # === Carnegie Mellon ===
+  - name: "CMU LTI"
+    university: "Carnegie Mellon University"
+    department: "Language Technologies Institute"
+    website: "https://www.lti.cs.cmu.edu/"
+    focus_areas: ["NLP", "LLMs", "speech", "AI/ML"]
+    s2_affiliations:
+      - "CMU LTI"
+      - "Carnegie Mellon Language Technologies"
+      - "Language Technologies Institute"
+    description: "One of the world's premier NLP and language technology research groups, spanning speech, translation, and LLM research."
+
+  - name: "CMU Robotics Institute"
+    university: "Carnegie Mellon University"
+    department: "Robotics Institute"
+    website: "https://www.ri.cmu.edu/"
+    focus_areas: ["robotics", "autonomous systems", "perception", "manipulation"]
+    s2_affiliations:
+      - "CMU Robotics Institute"
+      - "Carnegie Mellon Robotics"
+    description: "World's largest university robotics research group, spanning autonomous vehicles, manipulation, perception, and human-robot interaction."
+    spinouts:
+      - name: "NREC"
+        year: 1995
+        founders: []
+        description: "National Robotics Engineering Center (commercial robotics)"
+
+  - name: "CMU Machine Learning Department"
+    university: "Carnegie Mellon University"
+    department: "Machine Learning Department"
+    website: "https://www.cs.cmu.edu/ML"
+    focus_areas: ["AI/ML", "deep learning", "theory", "reinforcement learning"]
+    s2_affiliations:
+      - "CMU Machine Learning"
+      - "Carnegie Mellon Machine Learning"
+    description: "The world's first Machine Learning department, founded by Tom Mitchell. Fundamental and applied ML research."
+
+  - name: "CMU HCI Institute"
+    university: "Carnegie Mellon University"
+    department: "Human-Computer Interaction Institute"
+    website: "https://hcii.cmu.edu/"
+    focus_areas: ["HCI", "AI/ML", "accessibility", "learning sciences"]
+    s2_affiliations:
+      - "CMU HCI"
+      - "Carnegie Mellon Human-Computer Interaction"
+    description: "Interdisciplinary research in human-computer interaction, spanning UX, accessibility, AI interfaces, and learning technologies."
+
+  # === Other Top Labs ===
+  - name: "Princeton NLP"
+    university: "Princeton University"
+    department: "Natural Language Processing Group"
+    website: "https://nlp.cs.princeton.edu/"
+    focus_areas: ["NLP", "LLMs", "reasoning"]
+    s2_affiliations:
+      - "Princeton NLP"
+      - "Princeton Natural Language Processing"
+    description: "NLP research at Princeton, known for work on language understanding, reasoning, and LLM capabilities."
+
+  - name: "Cornell Tech"
+    university: "Cornell University"
+    department: "Cornell Tech Campus"
+    website: "https://tech.cornell.edu/"
+    focus_areas: ["AI/ML", "NLP", "vision", "HCI"]
+    s2_affiliations:
+      - "Cornell Tech"
+      - "Cornell NYC"
+    description: "Cornell's NYC tech campus, with research spanning AI, NLP, vision, and human-computer interaction."
+
+  - name: "Georgia Tech IRIM"
+    university: "Georgia Institute of Technology"
+    department: "Institute for Robotics and Intelligent Machines"
+    website: "https://robotics.gatech.edu/"
+    focus_areas: ["robotics", "AI/ML", "perception", "control"]
+    s2_affiliations:
+      - "Georgia Tech IRIM"
+      - "Georgia Tech Robotics"
+    description: "Interdisciplinary robotics institute spanning 7 departments, with research in perception, control, manipulation, and autonomous systems."
+
+  - name: "UT Austin NLP"
+    university: "University of Texas at Austin"
+    department: "Natural Language Processing Group"
+    website: "https://nlp.cs.utexas.edu/"
+    focus_areas: ["NLP", "LLMs", "reasoning"]
+    s2_affiliations:
+      - "UT Austin NLP"
+      - "University of Texas NLP"
+    description: "NLP research at UT Austin, spanning language understanding, generation, and reasoning."
+
+  - name: "UW NLP"
+    university: "University of Washington"
+    department: "NLP Group"
+    website: "https://nlp.washington.edu/"
+    focus_areas: ["NLP", "LLMs", "multilingual"]
+    s2_affiliations:
+      - "UW NLP"
+      - "University of Washington NLP"
+      - "AllenNLP"
+    description: "NLP research at UW, known for AllenNLP, ELMo, and foundation model research."
+
+  - name: "UW Robotics"
+    university: "University of Washington"
+    department: "Robotics and State Estimation Lab"
+    website: "https://rse-lab.cs.washington.edu/"
+    focus_areas: ["robotics", "perception", "manipulation"]
+    s2_affiliations:
+      - "UW Robotics"
+      - "University of Washington Robotics"
+    description: "Robotics research at UW, spanning perception, manipulation, and robot learning."
+
+  - name: "NYU CDS"
+    university: "New York University"
+    department: "Center for Data Science"
+    website: "https://cds.nyu.edu/"
+    focus_areas: ["AI/ML", "deep learning", "NLP", "vision"]
+    s2_affiliations:
+      - "NYU CDS"
+      - "NYU Center for Data Science"
+      - "NYU Data Science"
+    description: "NYU's Center for Data Science, home to Yann LeCun's group and deep learning research."
+
+  - name: "USC ISI"
+    university: "University of Southern California"
+    department: "Information Sciences Institute"
+    website: "https://www.isi.edu/"
+    focus_areas: ["AI/ML", "NLP", "robotics", "systems"]
+    s2_affiliations:
+      - "USC ISI"
+      - "USC Information Sciences Institute"
+    description: "USC's ISI, a major research unit spanning AI, NLP, robotics, and distributed systems."
+
+  - name: "Caltech CMS"
+    university: "California Institute of Technology"
+    department: "Computing and Mathematical Sciences"
+    website: "https://cms.caltech.edu/"
+    focus_areas: ["AI/ML", "robotics", "theory", "optimization"]
+    s2_affiliations:
+      - "Caltech CMS"
+      - "Caltech Computing"
+    description: "Caltech's computing and mathematical sciences research, spanning AI, robotics, and optimization."
+
+  - name: "University of Cambridge AI"
+    university: "University of Cambridge"
+    department: "Department of Computer Science and Technology"
+    website: "https://www.cst.cam.ac.uk/"
+    focus_areas: ["AI/ML", "NLP", "vision", "systems"]
+    s2_affiliations:
+      - "Cambridge Computer Science"
+      - "University of Cambridge AI"
+    description: "Cambridge's computer science and AI research, one of the UK's leading CS departments."
+
+  - name: "ETH Zurich AI"
+    university: "ETH Zurich"
+    department: "Institute for Machine Learning"
+    website: "https://ai.ethz.ch/"
+    focus_areas: ["AI/ML", "deep learning", "robotics", "vision"]
+    s2_affiliations:
+      - "ETH Zurich"
+      - "ETH AI"
+      - "ETH Machine Learning"
+    description: "ETH Zurich's AI and ML research, spanning deep learning, robotics, and computer vision."
+
+  - name: "Tsinghua AI"
+    university: "Tsinghua University"
+    department: "Institute for Artificial Intelligence"
+    website: "https://ai.tsinghua.edu.cn/"
+    focus_areas: ["AI/ML", "deep learning", "NLP", "vision"]
+    s2_affiliations:
+      - "Tsinghua University"
+      - "Tsinghua AI"
+    description: "Tsinghua's AI research institute, one of China's top AI programs."
+
+  - name: "Mila"
+    university: "Université de Montréal"
+    department: "Montreal Institute for Learning Algorithms"
+    website: "https://mila.quebec/"
+    focus_areas: ["AI/ML", "deep learning", "NLP", "reinforcement learning"]
+    s2_affiliations:
+      - "Mila"
+      - "Montreal Institute for Learning Algorithms"
+    description: "Founded by Yoshua Bengio, Mila is the world's largest academic deep learning research center with 1000+ researchers."

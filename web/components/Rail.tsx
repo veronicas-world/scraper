@@ -18,6 +18,7 @@ const groups: {
       { href: "/search", label: "Search" },
       { href: "/leaderboard", label: "Scoring Leaderboard" },
       { href: "/schools", label: "Schools" },
+      { href: "/labs", label: "Labs" },
       { href: "/groups", label: "Student Groups" },
     ],
   },
@@ -74,8 +75,8 @@ export function Rail() {
       ))}
 
       <div className="rail-foot">
-        Refreshed nightly at 06:00 UTC from arXiv, GitHub, Devpost, and Semantic
-        Scholar.
+        Refreshed nightly at 06:00 UTC from arXiv, GitHub, Devpost, Semantic
+        Scholar, and lab rosters.
       </div>
     </nav>
   );

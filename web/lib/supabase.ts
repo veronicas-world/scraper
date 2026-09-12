@@ -89,3 +89,42 @@ export interface Outreach {
   created_at: string;
   updated_at: string;
 }
+
+export interface Lab {
+  id: string;
+  name: string;
+  slug: string;
+  university: string;
+  department: string | null;
+  description: string | null;
+  website_url: string | null;
+  focus_areas: string[];
+  s2_affiliations: string[];
+  member_count: number;
+  spinout_count: number;
+}
+
+export interface LabMember {
+  id: string;
+  lab_id: string;
+  builder_id: string | null;
+  name: string;
+  role: string | null;
+  start_year: number | null;
+  end_year: number | null;
+  is_current: boolean;
+  s2_author_id: string | null;
+  source: string;
+}
+
+export interface LabSpinout {
+  id: string;
+  lab_id: string;
+  name: string;
+  description: string | null;
+  year_founded: number | null;
+  founders: string[];
+  yc_batch: string | null;
+  funding_stage: string | null;
+  website_url: string | null;
+}

@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { supabase, Builder } from "./supabase";
+import { supabase, Builder, Lab, LabMember, LabSpinout } from "./supabase";
 
 export interface BuilderFilters {
   tag?: string;
@@ -262,6 +262,97 @@ export const fetchOutreachFunnel = unstable_cache(
   ["outreach-funnel"],
   { revalidate: 60 }
 );
+
+/* --------------------------------- labs ---------------------------------- */
+
+export interface LabOverview {
+  id: string;
+  name: string;
+  slug: string;
+  university: string;
+  description: string | null;
+  website_url: string | null;
+  focus_areas: string[];
+  member_count: number;
+  spinout_count: number;
+}
+
+export const fetchLabsOverview = unstable_cache(
+  async (): Promise<LabOverview[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_labs_overview");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        id: String(row.id),
+        name: String(row.name),
+        slug: String(row.slug),
+        university: String(row.university),
+        description: (row.description as string) || null,
+        website_url: (row.website_url as string) || null,
+        focus_areas: (row.focus_areas as string[]) || [],
+        member_count: Number(row.member_count),
+        spinout_count: Number(row.spinout_count),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch labs overview:", e);
+      return [];
+    }
+  },
+  ["labs-overview"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export async function fetchLabBySlug(
+  slug: string
+): Promise<Lab | null> {
+  try {
+    const { data, error } = await supabase
+      .from("labs")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+    if (error) throw error;
+    return data as Lab;
+  } catch (e) {
+    console.error("Failed to fetch lab:", e);
+    return null;
+  }
+}
+
+export async function fetchLabMembers(
+  labId: string
+): Promise<LabMember[]> {
+  try {
+    const { data, error } = await supabase
+      .from("lab_members")
+      .select("*")
+      .eq("lab_id", labId)
+      .order("is_current", { ascending: false })
+      .order("name");
+    if (error) throw error;
+    return (data || []) as LabMember[];
+  } catch (e) {
+    console.error("Failed to fetch lab members:", e);
+    return [];
+  }
+}
+
+export async function fetchLabSpinouts(
+  labId: string
+): Promise<LabSpinout[]> {
+  try {
+    const { data, error } = await supabase
+      .from("lab_spinouts")
+      .select("*")
+      .eq("lab_id", labId)
+      .order("year_founded", { ascending: false });
+    if (error) throw error;
+    return (data || []) as LabSpinout[];
+  } catch (e) {
+    console.error("Failed to fetch lab spinouts:", e);
+    return [];
+  }
+}
 
 /* --------------------------------- helpers ------------------------------- */
 

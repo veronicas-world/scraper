@@ -32,6 +32,7 @@ from scrapers.collectors.devpost import DevpostCollector
 from scrapers.collectors.github_users import GitHubUserCollector
 from scrapers.collectors.arxiv import ArxivCollector
 from scrapers.collectors.semantic_scholar import SemanticScholarCollector
+from scrapers.collectors.lab_rosters import LabRosterCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
 from scrapers.identity.student_detector import StudentDetector, StudentVerification
@@ -53,7 +54,7 @@ CONFIG_DIR = Path(__file__).parent / "config"
 def load_config() -> dict[str, Any]:
     """Load all YAML config files."""
     config: dict[str, Any] = {}
-    for yaml_file in ["sources.yaml", "scoring.yaml", "universities.yaml"]:
+    for yaml_file in ["sources.yaml", "scoring.yaml", "universities.yaml", "labs.yaml"]:
         path = CONFIG_DIR / yaml_file
         if path.exists():
             with open(path) as f:
@@ -73,6 +74,7 @@ async def run_collectors(
         "github": GitHubUserCollector,
         "arxiv": ArxivCollector,
         "semantic_scholar": SemanticScholarCollector,
+        "lab_rosters": LabRosterCollector,
     }
 
     active_sources = sources or list(collectors_map.keys())
