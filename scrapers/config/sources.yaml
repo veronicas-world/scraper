@@ -275,6 +275,7 @@ semantic_scholar:
   # Request an API key at: https://www.semanticscholar.org/product/api#api-key-form
   # Set it as SEMANTIC_SCHOLAR_API_KEY in .env for higher rate limits
   paper_queries:
+    # Broad CS/AI/ML topics
     - "machine learning"
     - "deep learning"
     - "natural language processing"
@@ -290,8 +291,44 @@ semantic_scholar:
     - "systems machine learning"
     - "federated learning"
     - "multimodal learning"
-  max_results_per_query: 100
-  year_range: "2024-2026"
+    # Student-focused: workshops, undergrad research, student papers
+    - "undergraduate research"
+    - "student paper"
+    - "workshop paper"
+    - "workshop"
+    - "student research"
+    # Emerging areas likely to have student first-authors
+    - "LLM agents"
+    - "prompt engineering"
+    - " Retrieval augmented generation"
+    - "rag"
+    - "instruction tuning"
+    - "RLHF"
+    - "chain of thought"
+    - "vision language model"
+    - "AI agents"
+    - "code generation"
+    - "program synthesis"
+    - "edge AI"
+    - "model compression"
+    - "quantization"
+    - "contrastive learning"
+    - "self-supervised learning"
+    - "transfer learning"
+    - "meta learning"
+    - "foundation models"
+    - "alignment"
+    - "interpretability"
+    - "mechanistic interpretability"
+    - "world models"
+    - "diffusion policy"
+    - "embodied AI"
+    - "3D reconstruction"
+    - "neural rendering"
+    - "scene understanding"
+  max_results_per_query: 500
+  max_pages_per_query: 5
+  year_range: "2020-2026"
 
 twitter:
   # Search bios for student + building keywords

@@ -8,11 +8,12 @@ API docs: https://api.semanticscholar.org/api-docs/
 Rate limits: 1000 RPS shared (unauthenticated) or 1 RPS (with free API key)
 
 Strategy:
-1. Search papers by CS/AI/ML keywords (broad, recent)
+1. Search papers by CS/AI/ML keywords (broad, recent) with pagination
 2. Collect unique author IDs from all papers
 3. Batch fetch author details (up to 1000 per call) — gets affiliations, h-index
-4. Filter to authors at US universities
-5. Create RawRecords for each matching author
+4. Filter to authors at target universities (US + international)
+5. Normalize raw affiliations to canonical university names
+6. Create RawRecords for each matching author, with student-signal bios
 
 An API key can be set via SEMANTIC_SCHOLAR_API_KEY env var for higher rate limits.
 Request one at: https://www.semanticscholar.org/product/api#api-key-form
@@ -23,7 +24,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import time
+import re
 from typing import Any
 
 import httpx
@@ -35,7 +36,7 @@ logger = logging.getLogger(__name__)
 API_BASE = "https://api.semanticscholar.org/graph/v1"
 
 # CS/AI/ML keyword searches — broad terms that find papers across many universities
-# Each search returns up to 100 papers with all authors
+# Used as fallback when config doesn't specify paper_queries
 PAPER_SEARCH_QUERIES = [
     "machine learning",
     "deep learning",
@@ -50,54 +51,104 @@ PAPER_SEARCH_QUERIES = [
     "human-computer interaction",
     "software engineering AI",
     "systems machine learning",
-    " federated learning",
+    "federated learning",
     "multimodal learning",
 ]
 
-# US university names for filtering authors by affiliation
-# Matches against the author's affiliations list
-US_UNIVERSITY_KEYWORDS = [
-    "massachusetts institute of technology", "mit ",
-    "stanford",
-    "harvard",
-    "berkeley", "university of california",
-    "carnegie mellon", "cmu",
-    "university of illinois", "uiuc",
-    "university of michigan",
-    "georgia tech", "georgia institute of technology",
-    "university of texas", "ut austin",
-    "caltech", "california institute of technology",
-    "princeton",
-    "cornell",
-    "columbia",
-    "georgetown",
-    "university of pennsylvania", "upenn", "penn ",
-    "yale",
-    "university of chicago", "uchicago",
-    "northwestern",
-    "johns hopkins",
-    "ucla",
-    "ucsd",
-    "university of washington",
-    "new york university", "nyu",
-    "university of southern california", "usc ",
-    "purdue",
-    "duke",
-    "university of wisconsin",
-    "boston university",
-    "northeastern",
-    "university of maryland",
-    "virginia tech",
-    "rice university",
-    "brown university",
-    "dartmouth",
-    "vanderbilt",
-    "washington university",
-    "university of florida",
-    "arizona state",
-    "university of colorado",
-    "university of waterloo",
-    "university of toronto",
+# University keyword → canonical name mapping.
+# Matches against the author's affiliations list (case-insensitive substring).
+# Covers US target universities + top international CS/AI programs.
+UNIVERSITY_MAP: list[tuple[str, str]] = [
+    # US — target universities
+    ("massachusetts institute of technology", "Massachusetts Institute of Technology"),
+    ("mit ", "Massachusetts Institute of Technology"),
+    ("mit csail", "Massachusetts Institute of Technology"),
+    ("mit ee", "Massachusetts Institute of Technology"),
+    ("stanford", "Stanford University"),
+    ("harvard", "Harvard University"),
+    ("berkeley", "University of California, Berkeley"),
+    ("university of california", "University of California"),
+    ("carnegie mellon", "Carnegie Mellon University"),
+    ("cmu ", "Carnegie Mellon University"),
+    ("university of illinois", "University of Illinois Urbana-Champaign"),
+    ("uiuc", "University of Illinois Urbana-Champaign"),
+    ("university of michigan", "University of Michigan"),
+    ("georgia tech", "Georgia Institute of Technology"),
+    ("georgia institute of technology", "Georgia Institute of Technology"),
+    ("university of texas", "University of Texas at Austin"),
+    ("ut austin", "University of Texas at Austin"),
+    ("caltech", "California Institute of Technology"),
+    ("california institute of technology", "California Institute of Technology"),
+    ("princeton", "Princeton University"),
+    ("cornell", "Cornell University"),
+    ("columbia university", "Columbia University"),
+    ("georgetown", "Georgetown University"),
+    ("university of pennsylvania", "University of Pennsylvania"),
+    ("upenn", "University of Pennsylvania"),
+    ("yale", "Yale University"),
+    ("university of chicago", "University of Chicago"),
+    ("uchicago", "University of Chicago"),
+    ("northwestern", "Northwestern University"),
+    ("johns hopkins", "Johns Hopkins University"),
+    ("ucla", "University of California, Los Angeles"),
+    ("ucsd", "University of California, San Diego"),
+    ("university of washington", "University of Washington"),
+    ("new york university", "New York University"),
+    ("nyu ", "New York University"),
+    ("university of southern california", "University of Southern California"),
+    ("usc ", "University of Southern California"),
+    ("purdue", "Purdue University"),
+    ("duke university", "Duke University"),
+    ("university of wisconsin", "University of Wisconsin-Madison"),
+    ("boston university", "Boston University"),
+    ("northeastern", "Northeastern University"),
+    ("university of maryland", "University of Maryland"),
+    ("virginia tech", "Virginia Tech"),
+    ("rice university", "Rice University"),
+    ("brown university", "Brown University"),
+    ("dartmouth", "Dartmouth College"),
+    ("vanderbilt", "Vanderbilt University"),
+    ("washington university", "Washington University in St. Louis"),
+    ("university of florida", "University of Florida"),
+    ("arizona state", "Arizona State University"),
+    ("university of colorado", "University of Colorado Boulder"),
+    # International — top CS/AI programs
+    ("university of cambridge", "University of Cambridge"),
+    ("university of oxford", "University of Oxford"),
+    ("eth zurich", "ETH Zurich"),
+    ("epfl", "EPFL"),
+    ("tsinghua", "Tsinghua University"),
+    ("peking university", "Peking University"),
+    ("shanghai jiao tong", "Shanghai Jiao Tong University"),
+    ("university of toronto", "University of Toronto"),
+    ("university of waterloo", "University of Waterloo"),
+    ("national university of singapore", "National University of Singapore"),
+    ("nus ", "National University of Singapore"),
+    ("hong kong university of science", "Hong Kong University of Science and Technology"),
+    ("hkust", "Hong Kong University of Science and Technology"),
+    ("chinese university of hong kong", "Chinese University of Hong Kong"),
+    ("cuhk", "Chinese University of Hong Kong"),
+    ("imperial college", "Imperial College London"),
+    ("university college london", "University College London"),
+    ("ucl ", "University College London"),
+    ("technical university of munich", "Technical University of Munich"),
+    ("tum ", "Technical University of Munich"),
+    ("max planck", "Max Planck Institute"),
+    ("saarland", "Saarland University"),
+    ("kaist", "KAIST"),
+    ("seoul national university", "Seoul National University"),
+    ("university of amsterdam", "University of Amsterdam"),
+    ("delft university", "Delft University of Technology"),
+    ("university of edinburgh", "University of Edinburgh"),
+    ("university of melbourne", "University of Melbourne"),
+    ("university of sydney", "University of Sydney"),
+    ("iit bombay", "IIT Bombay"),
+    ("iit delhi", "IIT Delhi"),
+    ("indian institute of science", "Indian Institute of Science"),
+    ("iisc", "Indian Institute of Science"),
+    ("université de montréal", "Université de Montréal"),
+    ("mila", "Mila"),
+    ("ethz", "ETH Zurich"),
 ]
 
 
@@ -110,7 +161,7 @@ class SemanticScholarCollector(BaseCollector):
 
     def __init__(self, config: dict[str, Any]):
         super().__init__(config)
-        self.api_key = os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")
+        self.api_key = self.config.get("semantic_scholar", {}).get("api_key") or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")
         self.headers = {}
         if self.api_key:
             self.headers["x-api-key"] = self.api_key
@@ -190,35 +241,56 @@ class SemanticScholarCollector(BaseCollector):
         cfg = self.config.get("semantic_scholar", {})
         queries = cfg.get("paper_queries", PAPER_SEARCH_QUERIES)
         max_per_query = cfg.get("max_results_per_query", 100)
-        year_range = cfg.get("year_range", "2024-2026")
+        year_range = cfg.get("year_range", "2020-2026")
+        max_pages = cfg.get("max_pages_per_query", 5)
 
         records: list[RawRecord] = []
+        page_size = 100  # API max per page
 
         async with httpx.AsyncClient(timeout=60) as client:
-            # Phase 1: Search papers by keyword
+            # Phase 1: Search papers by keyword with pagination
             all_author_ids: set[str] = set()
             papers_found = 0
 
             for query in queries:
-                logger.info(f"S2: searching papers for '{query}'")
-                data = await self._api_get(client, "paper/search", {
-                    "query": query,
-                    "fields": "title,authors.name,authors.authorId,year,citationCount,venue",
-                    "year": year_range,
-                    "limit": max_per_query,
-                })
+                query_papers = 0
+                for page in range(max_pages):
+                    offset = page * page_size
+                    logger.info(
+                        f"S2: searching papers for '{query}' "
+                        f"(page {page + 1}/{max_pages}, offset {offset})"
+                    )
+                    data = await self._api_get(client, "paper/search", {
+                        "query": query,
+                        "fields": "title,authors.name,authors.authorId,year,citationCount,venue",
+                        "year": year_range,
+                        "limit": page_size,
+                        "offset": offset,
+                    })
 
-                if data and "data" in data:
+                    if not data or "data" not in data:
+                        break
+
                     papers = data["data"]
+                    if not papers:
+                        break
+
                     papers_found += len(papers)
+                    query_papers += len(papers)
                     for paper in papers:
                         for author in paper.get("authors", []):
                             aid = author.get("authorId")
                             if aid:
                                 all_author_ids.add(aid)
 
+                    # Stop if we've hit the per-query cap or ran out of results
+                    if query_papers >= max_per_query or len(papers) < page_size:
+                        break
+
+                    await asyncio.sleep(self.rate_limit_delay)
+
                 logger.info(
-                    f"S2: query '{query}' found {len(data.get('data', [])) if data else 0} papers, "
+                    f"S2: query '{query}' found {query_papers} papers, "
                     f"total unique authors: {len(all_author_ids)}"
                 )
                 await asyncio.sleep(self.rate_limit_delay)
@@ -228,18 +300,24 @@ class SemanticScholarCollector(BaseCollector):
                 f"{len(all_author_ids)} unique author IDs"
             )
 
+            if not all_author_ids:
+                logger.warning("S2: no author IDs found, skipping author detail fetch")
+                return records
+
             # Phase 2: Batch fetch author details
-            # The batch endpoint accepts up to 1000 IDs per call
+            # Fetch core fields (name, affiliations, metrics) in large batches.
+            # Skip the papers field here — we already have paper titles from search.
+            # This lets us use batch_size=1000 instead of 100.
             author_ids_list = list(all_author_ids)
             all_authors: list[dict] = []
-            # The API rejects requests larger than 100 when paper fields are requested.
-            batch_size = 100
+            batch_size = 1000
 
             for i in range(0, len(author_ids_list), batch_size):
                 batch = author_ids_list[i:i + batch_size]
+                batch_num = i // batch_size + 1
+                total_batches = (len(author_ids_list) + batch_size - 1) // batch_size
                 logger.info(
-                    f"S2: fetching author details batch {i // batch_size + 1}/"
-                    f"{(len(author_ids_list) + batch_size - 1) // batch_size} "
+                    f"S2: fetching author details batch {batch_num}/{total_batches} "
                     f"({len(batch)} authors)"
                 )
 
@@ -248,7 +326,7 @@ class SemanticScholarCollector(BaseCollector):
                 }, params={
                     "fields": (
                         "name,affiliations,paperCount,citationCount,hIndex,"
-                        "papers.title,papers.year"
+                        "homepage"
                     ),
                 })
 
@@ -260,7 +338,7 @@ class SemanticScholarCollector(BaseCollector):
 
             logger.info(f"S2: fetched details for {len(all_authors)} authors")
 
-            # Phase 3: Filter to US university authors and create records
+            # Phase 3: Filter to university-affiliated authors and create records
             for author in all_authors:
                 if not isinstance(author, dict):
                     continue
@@ -273,25 +351,29 @@ class SemanticScholarCollector(BaseCollector):
                 paper_count = author.get("paperCount", 0) or 0
                 citation_count = author.get("citationCount", 0) or 0
                 h_index = author.get("hIndex", 0) or 0
+                homepage = author.get("homepage", "") or ""
 
-                # Check if any affiliation matches a US university
+                # Check if any affiliation matches a target university
                 matched_university = self._match_university(affiliations)
                 if not matched_university:
                     continue
 
-                # Get top papers for this author
-                papers = author.get("papers", []) or []
-                top_papers = sorted(
-                    papers,
-                    key=lambda p: p.get("year", 0) or 0,
-                    reverse=True,
-                )[:5]
+                # Detect likely student status from publication trajectory
+                is_likely_student = self._is_likely_student(paper_count, h_index, citation_count)
 
-                # Create a record for the author
+                # Try to extract GitHub username from homepage URL
+                github_username = self._extract_github_username(homepage)
+
+                # Build a bio that includes student signals for the detector
+                bio = self._build_bio(
+                    author, matched_university, is_likely_student
+                )
+
                 record = RawRecord(
                     name=name,
+                    github_username=github_username,
                     university=matched_university,
-                    bio=self._build_bio(author, matched_university),
+                    bio=bio,
                     source_platform=self.platform_name,
                     source_url=f"https://www.semanticscholar.org/author/{author.get('authorId', '')}",
                     extra={
@@ -300,36 +382,34 @@ class SemanticScholarCollector(BaseCollector):
                         "s2_citation_count": citation_count,
                         "s2_h_index": h_index,
                         "s2_affiliations": affiliations,
-                        "s2_top_papers": [
-                            {"title": p.get("title", ""), "year": p.get("year")}
-                            for p in top_papers
-                        ],
+                        "s2_homepage": homepage,
+                        "s2_likely_student": is_likely_student,
                     },
                 )
 
-                # Add the top paper as a project
-                if top_papers:
-                    best_paper = top_papers[0]
-                    record.project_name = best_paper.get("title", "")
-                    record.project_description = (
-                        f"Published {best_paper.get('year', '')} — "
-                        f"{paper_count} papers, {citation_count} citations, "
-                        f"h-index: {h_index}"
-                    )
-                    record.project_url = (
-                        f"https://www.semanticscholar.org/author/{author.get('authorId', '')}"
-                    )
+                # Use the most recent paper info as the project
+                record.project_name = f"Academic publications ({paper_count} papers)"
+                record.project_description = (
+                    f"{paper_count} papers, {citation_count} citations, "
+                    f"h-index: {h_index}"
+                )
+                record.project_url = (
+                    f"https://www.semanticscholar.org/author/{author.get('authorId', '')}"
+                )
 
                 records.append(record)
 
         logger.info(
-            f"S2: {len(records)} author records at US universities "
+            f"S2: {len(records)} author records at target universities "
             f"(from {len(all_authors)} total authors)"
         )
         return records
 
     def _match_university(self, affiliations: list[str]) -> str | None:
-        """Check if any affiliation matches a US university. Returns the university name."""
+        """Check if any affiliation matches a target university.
+
+        Returns the canonical university name (not the raw affiliation string).
+        """
         if not affiliations:
             return None
 
@@ -337,22 +417,52 @@ class SemanticScholarCollector(BaseCollector):
             if not affil:
                 continue
             affil_lower = affil.lower()
-
-            # Direct match against known university names
-            for keyword in US_UNIVERSITY_KEYWORDS:
+            for keyword, canonical_name in UNIVERSITY_MAP:
                 if keyword in affil_lower:
-                    # Return a cleaned-up version
-                    return affil.strip()
+                    return canonical_name
 
         return None
 
-    def _build_bio(self, author: dict, university: str) -> str:
-        """Build a bio string from author data."""
+    def _is_likely_student(
+        self, paper_count: int, h_index: int, citation_count: int
+    ) -> bool:
+        """Heuristic: authors with few papers and low h-index are likely students."""
+        # Very early-career: strong student signal
+        if paper_count <= 5 and h_index <= 5:
+            return True
+        # Early-career: moderate student signal
+        if paper_count <= 15 and h_index <= 10 and citation_count <= 200:
+            return True
+        return False
+
+    def _extract_github_username(self, homepage: str) -> str | None:
+        """Try to extract a GitHub username from a homepage URL."""
+        if not homepage:
+            return None
+        # Match github.com/username
+        match = re.search(r"github\.com/([a-zA-Z0-9][a-zA-Z0-9-]{0,38})", homepage)
+        if match:
+            username = match.group(1)
+            # Filter out org-only paths
+            if username.lower() not in ("orgs", "topics", "explore", "about"):
+                return username
+        return None
+
+    def _build_bio(
+        self, author: dict, university: str, is_likely_student: bool
+    ) -> str:
+        """Build a bio string from author data, with student signals for the detector."""
         parts = []
-        parts.append(f"Researcher at {university}")
         paper_count = author.get("paperCount", 0) or 0
         citation_count = author.get("citationCount", 0) or 0
         h_index = author.get("hIndex", 0) or 0
+
+        # Include student-like keywords so the StudentDetector can pick them up
+        if is_likely_student:
+            parts.append(f"PhD student at {university}")
+        else:
+            parts.append(f"Researcher at {university}")
+
         if paper_count:
             parts.append(f"{paper_count} publications")
         if citation_count:

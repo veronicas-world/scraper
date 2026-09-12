@@ -141,11 +141,11 @@ class StudentDetector:
         """Try to find a university name in free text (e.g. bio)."""
         # Check for "student at X" or "studying at X" patterns
         patterns = [
-            r"student at (.+?)(?:\.|,|;|$)",
-            r"studying at (.+?)(?:\.|,|;|$)",
-            r"phd (?:candidate|student) at (.+?)(?:\.|,|;|$)",
-            r"masters? (?:student|candidate) at (.+?)(?:\.|,|;|$)",
-            r"undergrad(?:uate)? at (.+?)(?:\.|,|;|$)",
+            r"student at (.+?)(?:\.|,|;|\||$)",
+            r"studying at (.+?)(?:\.|,|;|\||$)",
+            r"phd (?:candidate|student) at (.+?)(?:\.|,|;|\||$)",
+            r"masters? (?:student|candidate) at (.+?)(?:\.|,|;|\||$)",
+            r"undergrad(?:uate)? at (.+?)(?:\.|,|;|\||$)",
             r"class of (\d{4})",
         ]
 
