@@ -24,11 +24,6 @@ export function PageHead({
           >
             {title}
           </h1>
-          {description && (
-            <p className="lede" style={{ marginTop: "12px" }}>
-              {description}
-            </p>
-          )}
         </div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
