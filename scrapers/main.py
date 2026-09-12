@@ -66,9 +66,10 @@ def load_config() -> dict[str, Any]:
 
 async def run_collectors(
     config: dict[str, Any], sources: list[str] | None = None
-) -> list[RawRecord]:
-    """Run the specified collectors and return raw records."""
+) -> tuple[list[RawRecord], list[dict[str, Any]]]:
+    """Run the specified collectors and return raw records plus collected papers."""
     all_records: list[RawRecord] = []
+    all_papers: list[dict[str, Any]] = []
 
     collectors_map = {
         "devpost": DevpostCollector,
@@ -92,10 +93,14 @@ async def run_collectors(
             records = await collector.collect()
             all_records.extend(records)
             logger.info(f"{source_name}: {len(records)} records collected")
+            # Collect papers from collectors that gather them (e.g. S2)
+            if hasattr(collector, "collected_papers") and collector.collected_papers:
+                all_papers.extend(collector.collected_papers)
+                logger.info(f"{source_name}: {len(collector.collected_papers)} papers collected")
         except Exception as e:
             logger.error(f"{source_name} collector failed: {e}", exc_info=True)
 
-    return all_records
+    return all_records, all_papers
 
 
 async def process_records(
@@ -352,8 +357,18 @@ async def main():
     logger.info(f"Loaded config from {CONFIG_DIR}")
 
     # Run collectors
-    records = await run_collectors(config, args.sources)
+    records, collected_papers = await run_collectors(config, args.sources)
     logger.info(f"Total raw records collected: {len(records)}")
+    if collected_papers:
+        logger.info(f"Total papers collected: {len(collected_papers)}")
+
+    # Store papers if any were collected
+    if collected_papers and not args.dry_run:
+        storage = SupabaseStorage()
+        if storage.is_connected:
+            storage.upsert_papers(collected_papers)
+        else:
+            logger.warning("Supabase not connected — papers will not be stored")
 
     if not records:
         logger.warning("No records collected. Exiting.")

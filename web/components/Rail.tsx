@@ -19,6 +19,7 @@ const groups: {
       { href: "/leaderboard", label: "Scoring Leaderboard" },
       { href: "/schools", label: "Schools" },
       { href: "/labs", label: "Labs" },
+      { href: "/papers", label: "Papers" },
       { href: "/linkedin", label: "LinkedIn" },
       { href: "/groups", label: "Student Groups" },
     ],

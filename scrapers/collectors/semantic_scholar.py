@@ -167,6 +167,8 @@ class SemanticScholarCollector(BaseCollector):
             self.headers["x-api-key"] = self.api_key
         # Rate limit: be conservative — 1 request per 2 seconds unauthenticated
         self.rate_limit_delay = 1.2 if self.api_key else 2.0
+        # Collected papers for storage by main.py
+        self.collected_papers: list[dict] = []
 
     async def _api_get(
         self, client: httpx.AsyncClient, endpoint: str, params: dict
@@ -262,7 +264,12 @@ class SemanticScholarCollector(BaseCollector):
                     )
                     data = await self._api_get(client, "paper/search", {
                         "query": query,
-                        "fields": "title,authors.name,authors.authorId,year,citationCount,venue",
+                        "fields": (
+                            "paperId,title,authors.name,authors.authorId,year,"
+                            "citationCount,influentialCitationCount,referenceCount,"
+                            "venue,publicationVenue,fieldsOfStudy,"
+                            "externalIds,isOpenAccess"
+                        ),
                         "year": year_range,
                         "limit": page_size,
                         "offset": offset,
@@ -282,6 +289,8 @@ class SemanticScholarCollector(BaseCollector):
                             aid = author.get("authorId")
                             if aid:
                                 all_author_ids.add(aid)
+                        # Collect paper metadata for storage
+                        self._collect_paper(paper)
 
                     # Stop if we've hit the per-query cap or ran out of results
                     if query_papers >= max_per_query or len(papers) < page_size:
@@ -404,6 +413,99 @@ class SemanticScholarCollector(BaseCollector):
             f"(from {len(all_authors)} total authors)"
         )
         return records
+
+    def _collect_paper(self, paper: dict) -> None:
+        """Extract and store paper metadata for later database storage."""
+        paper_id = paper.get("paperId")
+        if not paper_id:
+            return
+
+        # Deduplicate by paperId
+        if any(p.get("s2_paper_id") == paper_id for p in self.collected_papers):
+            return
+
+        pub_venue = paper.get("publicationVenue") or {}
+        venue_name = pub_venue.get("name", "") or paper.get("venue", "") or ""
+        venue_type = pub_venue.get("type", "") or ""
+
+        authors = [
+            {
+                "name": a.get("name", ""),
+                "s2_author_id": a.get("authorId"),
+            }
+            for a in paper.get("authors", [])
+            if a.get("name")
+        ]
+
+        importance = self._compute_importance_score(paper, venue_name, venue_type)
+
+        self.collected_papers.append({
+            "s2_paper_id": paper_id,
+            "title": paper.get("title", ""),
+            "year": paper.get("year"),
+            "venue": venue_name,
+            "venue_type": venue_type,
+            "citation_count": paper.get("citationCount", 0) or 0,
+            "influential_citation_count": paper.get("influentialCitationCount", 0) or 0,
+            "reference_count": paper.get("referenceCount", 0) or 0,
+            "authors": authors,
+            "fields_of_study": paper.get("fieldsOfStudy") or [],
+            "importance_score": importance,
+            "is_open_access": paper.get("isOpenAccess", False) or False,
+            "s2_url": f"https://www.semanticscholar.org/paper/{paper_id}",
+            "external_ids": paper.get("externalIds") or {},
+        })
+
+    def _compute_importance_score(
+        self, paper: dict, venue_name: str, venue_type: str
+    ) -> float:
+        """Compute a 0-100 importance score from citation and venue data."""
+        import datetime
+        current_year = datetime.datetime.now().year
+        year = paper.get("year") or current_year
+        citations = paper.get("citationCount", 0) or 0
+        influential = paper.get("influentialCitationCount", 0) or 0
+
+        # Citations per year (normalize for age)
+        age = max(1, current_year - year)
+        cites_per_year = citations / age
+
+        # Venue prestige
+        top_venues = {
+            "neurips", "nips", "icml", "iclr", "cvpr", "iccv", "acl",
+            "emnlp", "corl", "rss", "icra", "iros", "aaai", "ijcai",
+            "kdd", "www", "siggraph", "osdi", "sosp", "nsdi", "stoc",
+            "focs", "pldi", "popl", "ccs", "s&p",
+        }
+        second_venues = {
+            "wacv", "eccv", "naacl", "coling", "findings",
+            "workshop", "tcsvt", "tpami", "ijcv",
+        }
+        venue_lower = venue_name.lower()
+        venue_score = 0.0
+        if any(v in venue_lower for v in top_venues):
+            venue_score = 15.0
+        elif any(v in venue_lower for v in second_venues):
+            venue_score = 8.0
+        elif venue_type == "journal":
+            venue_score = 7.0
+        elif venue_type == "conference":
+            venue_score = 5.0
+
+        # Recency bonus: slight boost for recent papers already getting cited
+        recency_bonus = 0.0
+        if age <= 2 and citations > 10:
+            recency_bonus = min(citations / 5.0, 10.0)
+
+        # Weighted raw score
+        raw = (
+            influential * 2.0 +          # 40% — formative impact
+            cites_per_year * 1.5 +       # 30% — citation velocity
+            venue_score +                # 20% — venue prestige
+            recency_bonus                # 10% — recency
+        )
+
+        return round(min(raw, 100.0), 1)
 
     def _match_university(self, affiliations: list[str]) -> str | None:
         """Check if any affiliation matches a target university.

@@ -24,6 +24,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/003_overview_rollup.sql` | Single-pass overview counts plus supporting indexes |
 | `migrations/004_normalize_universities.sql` | Normalize messy university values (lab names, bootcamps) to canonical names |
 | `migrations/005_labs.sql` | Labs, lab_members, and lab_spinouts tables with 29 seeded top labs and 15 known spinouts |
+| `migrations/006_papers.sql` | Papers table with importance scoring and aggregate RPCs |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -122,6 +123,7 @@ student-builder-discovery/
 │   │   ├── leaderboard/        # Scoring leaderboard
 │   │   ├── schools/            # University rollup
 │   │   ├── labs/               # Top research labs and spinouts
+│   │   ├── papers/             # Formative papers ranked by importance
 │   │   ├── groups/             # Student groups by campus
 │   │   ├── pipeline/           # Guild vs Dorm Room Fund comparison
 │   │   ├── outreach/           # Outreach tracker

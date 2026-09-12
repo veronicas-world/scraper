@@ -147,6 +147,27 @@ class SupabaseStorage:
 
         return builder_id
 
+    def upsert_papers(self, papers: list[dict[str, Any]]) -> int:
+        """Batch upsert paper records. Returns count of papers stored."""
+        if not self._client or not papers:
+            return 0
+
+        stored = 0
+        # Process in batches of 100 to avoid API limits
+        for i in range(0, len(papers), 100):
+            batch = papers[i:i + 100]
+            try:
+                # Use upsert with on_conflict to deduplicate by s2_paper_id
+                self._client.table("papers").upsert(
+                    batch,
+                    on_conflict="s2_paper_id",
+                ).execute()
+                stored += len(batch)
+            except Exception as e:
+                logger.error(f"Failed to upsert papers batch: {e}")
+        logger.info(f"Stored {stored}/{len(papers)} papers in Supabase")
+        return stored
+
     def insert_snapshot(self, snapshot_data: dict[str, Any]) -> str | None:
         """Append a point-in-time builder snapshot for momentum tracking."""
         if not self._client:

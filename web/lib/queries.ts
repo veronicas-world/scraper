@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache";
-import { supabase, Builder, Lab, LabMember, LabSpinout } from "./supabase";
+import { supabase, Builder, Lab, LabMember, LabSpinout, Paper } from "./supabase";
 
 export interface BuilderFilters {
   tag?: string;
@@ -442,6 +442,51 @@ export const fetchLinkedInStats = unstable_cache(
     }
   },
   ["linkedin-stats"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+/* --------------------------------- papers -------------------------------- */
+
+export const fetchTopPapers = unstable_cache(
+  async (limit = 50, minYear = 2020): Promise<Paper[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_top_papers", {
+        limit_count: limit,
+        min_year: minYear,
+      });
+      if (error) throw error;
+      return (data || []) as Paper[];
+    } catch (e) {
+      console.error("Failed to fetch top papers:", e);
+      return [];
+    }
+  },
+  ["top-papers"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export interface PaperFieldStat {
+  field: string;
+  paper_count: number;
+  avg_importance: number;
+}
+
+export const fetchPaperFieldStats = unstable_cache(
+  async (): Promise<PaperFieldStat[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_paper_field_stats");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        field: String(row.field),
+        paper_count: Number(row.paper_count),
+        avg_importance: Number(row.avg_importance),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch paper field stats:", e);
+      return [];
+    }
+  },
+  ["paper-field-stats"],
   { revalidate: AGGREGATE_TTL }
 );
 

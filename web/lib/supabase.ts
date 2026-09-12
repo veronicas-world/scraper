@@ -128,3 +128,20 @@ export interface LabSpinout {
   funding_stage: string | null;
   website_url: string | null;
 }
+
+export interface Paper {
+  id: string;
+  s2_paper_id: string | null;
+  title: string;
+  year: number | null;
+  venue: string | null;
+  venue_type: string | null;
+  citation_count: number;
+  influential_citation_count: number;
+  reference_count: number;
+  authors: { name: string; s2_author_id: string | null }[];
+  fields_of_study: string[];
+  importance_score: number;
+  is_open_access: boolean;
+  s2_url: string | null;
+}
