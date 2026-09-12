@@ -61,13 +61,18 @@ export function BuilderTable({
                   </div>
                 )}
               </td>
-              <td style={{ color: "var(--ink-3)" }}>
+              <td
+                style={{
+                  color: "var(--ink-3)",
+                  maxWidth: "220px",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+                title={builder.university || undefined}
+              >
                 {builder.university ? (
-                  builder.university.length > 34 ? (
-                    builder.university.slice(0, 34) + "…"
-                  ) : (
-                    builder.university
-                  )
+                  builder.university
                 ) : (
                   <span style={{ color: "var(--sepia-3)" }}>—</span>
                 )}

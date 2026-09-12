@@ -157,12 +157,23 @@ class StudentDetector:
                     uni = self._match_university_name(extracted)
                     if uni:
                         return uni["name"]
-                    # Return the raw extracted text even if not in our database
-                    return extracted
+                    # Try matching individual words from the extracted text
+                    # (e.g. "mit csail" → "mit" → MIT)
+                    uni = self._match_from_words(extracted)
+                    if uni:
+                        return uni["name"]
+                    # Don't return raw bio text — it's often a lab name or
+                    # fragment that looks messy in the dashboard.
+                    return None
 
-        # Check for university aliases directly in the text
+        # Check for university aliases directly in the text using word boundaries
         for alias, uni in self.uni_by_alias.items():
-            if alias in text and len(alias) > 3:  # Skip very short aliases
+            if len(alias) <= 3:
+                # Use word-boundary matching for short aliases to avoid
+                # false positives (e.g. "cal" matching "calculation")
+                if re.search(r"\b" + re.escape(alias) + r"\b", text):
+                    return uni["name"]
+            elif alias in text:
                 return uni["name"]
 
         return None
@@ -170,16 +181,34 @@ class StudentDetector:
     def _match_university_name(self, text: str) -> dict | None:
         """Match a text string against known university names and aliases."""
         text_lower = text.lower().strip()
+        # Strip leading @ (e.g. "@yaleuniversity" → "yaleuniversity")
+        text_lower = text_lower.lstrip("@")
 
         # Direct alias match
         if text_lower in self.uni_by_alias:
             return self.uni_by_alias[text_lower]
 
-        # Partial match (alias is contained in text or vice versa)
+        # Partial match for longer aliases (substring containment)
         for alias, uni in self.uni_by_alias.items():
             if len(alias) > 4 and (alias in text_lower or text_lower in alias):
                 return uni
 
+        # Word-boundary match for short aliases (MIT, CMU, UW, Cal, etc.)
+        for alias, uni in self.uni_by_alias.items():
+            if len(alias) <= 4 and len(alias) >= 2:
+                if re.search(r"\b" + re.escape(alias) + r"\b", text_lower):
+                    return uni
+
+        return None
+
+    def _match_from_words(self, text: str) -> dict | None:
+        """Try to match individual words from extracted text against universities."""
+        words = text.split()
+        # Try each word, longest first (longer words are more specific)
+        for word in sorted(words, key=len, reverse=True):
+            uni = self._match_university_name(word)
+            if uni:
+                return uni
         return None
 
     def _check_email_domain(self, email: str) -> dict | None:

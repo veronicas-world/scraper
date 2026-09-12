@@ -22,6 +22,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/001_harmonic_profile_history.sql` | Profile evidence columns and the `builder_snapshots` history table |
 | `migrations/002_dashboard_aggregates.sql` | School, score-distribution, source, and outreach-funnel rollups |
 | `migrations/003_overview_rollup.sql` | Single-pass overview counts plus supporting indexes |
+| `migrations/004_normalize_universities.sql` | Normalize messy university values (lab names, bootcamps) to canonical names |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
