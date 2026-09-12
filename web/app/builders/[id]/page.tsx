@@ -8,6 +8,7 @@ import {
 } from "@/lib/supabase";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { OutreachForm } from "@/components/OutreachForm";
+import { EditBuilderForm } from "@/components/EditBuilderForm";
 import { MomentumChart } from "@/components/MomentumChart";
 import { EmptyState, Panel, TagBadges } from "@/components/ui";
 
@@ -295,6 +296,14 @@ export default async function BuilderProfilePage({
           <Panel title="Momentum" meta={`${snapshots.length} snapshots`}>
             <MomentumChart snapshots={snapshots} />
           </Panel>
+
+          {builder.notes && (
+            <Panel title="Notes">
+              <p style={{ fontSize: "14px", lineHeight: 1.6, color: "var(--ink-3)", whiteSpace: "pre-wrap" }}>
+                {builder.notes}
+              </p>
+            </Panel>
+          )}
         </div>
 
         <div className="space-y-4">
@@ -351,6 +360,24 @@ export default async function BuilderProfilePage({
               </div>
             )}
             <OutreachForm builderId={builder.id} />
+          </Panel>
+
+          <Panel title="Edit Profile">
+            <EditBuilderForm
+              builderId={builder.id}
+              initial={{
+                name: builder.name || "",
+                university: builder.university || "",
+                location: builder.location || "",
+                bio: builder.bio || "",
+                github_username: builder.github_username || "",
+                linkedin_url: builder.linkedin_url || "",
+                twitter_handle: builder.twitter_handle || "",
+                website_url: builder.website_url || "",
+                email: builder.email || "",
+                notes: builder.notes || "",
+              }}
+            />
           </Panel>
         </div>
       </div>

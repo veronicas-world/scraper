@@ -19,6 +19,9 @@ export function TopBar() {
         </form>
 
         <div className="flex items-center gap-3">
+          <Link href="/add" className="btn">
+            Add Builder
+          </Link>
           <Link href="/leaderboard" className="btn">
             Leaderboard
           </Link>

@@ -37,6 +37,7 @@ export interface Builder {
   github_total_prs: number;
   source_platforms: string[];
   website_url: string | null;
+  notes: string | null;
   created_at: string;
   updated_at: string;
 }
