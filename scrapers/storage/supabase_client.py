@@ -168,6 +168,65 @@ class SupabaseStorage:
         logger.info(f"Stored {stored}/{len(papers)} papers in Supabase")
         return stored
 
+    def upsert_events(self, events: list[dict[str, Any]]) -> dict[str, str]:
+        """Upsert the configured event catalog and return IDs by slug/name."""
+        if not self._client or not events:
+            return {}
+
+        event_ids: dict[str, str] = {}
+        for event in events:
+            slug = event.get("slug")
+            name = event.get("name")
+            if not slug or not name:
+                continue
+            try:
+                result = self._client.table("events").upsert(
+                    event,
+                    on_conflict="slug",
+                ).execute()
+                row = result.data[0] if result.data else None
+                if row and row.get("id"):
+                    event_ids[slug] = row["id"]
+                    event_ids[name] = row["id"]
+            except Exception as e:
+                logger.error(f"Failed to upsert event {name}: {e}")
+        logger.info(f"Synced {len({v for v in event_ids.values()})} events")
+        return event_ids
+
+    def upsert_event_result(self, result_data: dict[str, Any]) -> str | None:
+        """Upsert one event result and return its ID."""
+        if not self._client or not result_data.get("event_id"):
+            return None
+        try:
+            result = self._client.table("event_results").upsert(
+                result_data,
+                on_conflict="event_id,project_url",
+            ).execute()
+            return result.data[0]["id"] if result.data else None
+        except Exception as e:
+            logger.error(
+                f"Failed to upsert event result {result_data.get('project_name')}: {e}"
+            )
+            return None
+
+    def link_event_result_builder(
+        self, result_id: str, builder_id: str, name_snapshot: str | None
+    ) -> None:
+        """Link a result to a discovered builder, preserving their name at ingest."""
+        if not self._client:
+            return
+        try:
+            self._client.table("event_result_builders").upsert(
+                {
+                    "result_id": result_id,
+                    "builder_id": builder_id,
+                    "name_snapshot": name_snapshot,
+                },
+                on_conflict="result_id,builder_id",
+            ).execute()
+        except Exception as e:
+            logger.error(f"Failed to link event result to builder: {e}")
+
     def insert_snapshot(self, snapshot_data: dict[str, Any]) -> str | None:
         """Append a point-in-time builder snapshot for momentum tracking."""
         if not self._client:

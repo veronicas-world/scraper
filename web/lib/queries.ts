@@ -1,5 +1,14 @@
 import { unstable_cache } from "next/cache";
-import { supabase, Builder, Lab, LabMember, LabSpinout, Paper } from "./supabase";
+import {
+  supabase,
+  Builder,
+  Event,
+  EventResult,
+  Lab,
+  LabMember,
+  LabSpinout,
+  Paper,
+} from "./supabase";
 
 export interface BuilderFilters {
   tag?: string;
@@ -489,6 +498,51 @@ export const fetchPaperFieldStats = unstable_cache(
   ["paper-field-stats"],
   { revalidate: AGGREGATE_TTL }
 );
+
+/* --------------------------------- events -------------------------------- */
+
+export const fetchEventsOverview = unstable_cache(
+  async (): Promise<Event[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_events_overview");
+      if (error) throw error;
+      return (data || []) as Event[];
+    } catch (e) {
+      console.error("Failed to fetch events overview:", e);
+      return [];
+    }
+  },
+  ["events-overview"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export async function fetchEventBySlug(slug: string): Promise<Event | null> {
+  try {
+    const { data, error } = await supabase
+      .from("events")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+    if (error) throw error;
+    return data as Event;
+  } catch (e) {
+    console.error("Failed to fetch event:", e);
+    return null;
+  }
+}
+
+export async function fetchEventResults(slug: string): Promise<EventResult[]> {
+  try {
+    const { data, error } = await supabase.rpc("get_event_results", {
+      event_slug: slug,
+    });
+    if (error) throw error;
+    return (data || []) as EventResult[];
+  } catch (e) {
+    console.error("Failed to fetch event results:", e);
+    return [];
+  }
+}
 
 /* --------------------------------- helpers ------------------------------- */
 

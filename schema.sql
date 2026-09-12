@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS builders (
     github_total_prs INT DEFAULT 0,
     source_platforms TEXT[] DEFAULT '{}',
     website_url TEXT,
+    is_protected BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -40,6 +41,48 @@ CREATE INDEX IF NOT EXISTS idx_builders_score ON builders(builder_score DESC);
 CREATE INDEX IF NOT EXISTS idx_builders_university ON builders(university);
 CREATE INDEX IF NOT EXISTS idx_builders_github ON builders(github_username);
 CREATE INDEX IF NOT EXISTS idx_builders_tags ON builders USING GIN(tags);
+CREATE INDEX IF NOT EXISTS idx_builders_protected ON builders(is_protected)
+    WHERE is_protected = TRUE;
+
+-- Manually reviewed prospects cannot be deleted by cleanup jobs by accident.
+CREATE OR REPLACE FUNCTION prevent_protected_builder_delete()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF OLD.is_protected THEN
+        RAISE EXCEPTION
+            'Protected builder "%" (%) cannot be deleted; unset is_protected first',
+            COALESCE(OLD.name, OLD.github_username, OLD.id::text),
+            OLD.id;
+    END IF;
+    RETURN OLD;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS protect_builder_delete ON builders;
+CREATE TRIGGER protect_builder_delete
+    BEFORE DELETE ON builders
+    FOR EACH ROW
+    EXECUTE FUNCTION prevent_protected_builder_delete();
+
+CREATE OR REPLACE FUNCTION auto_protect_top_prospect()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NEW.builder_score >= 50 AND NEW.student_confidence >= 0.8 THEN
+        NEW.is_protected := TRUE;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS auto_protect_top_prospect ON builders;
+CREATE TRIGGER auto_protect_top_prospect
+    BEFORE INSERT OR UPDATE OF builder_score, student_confidence ON builders
+    FOR EACH ROW
+    EXECUTE FUNCTION auto_protect_top_prospect();
 
 -- Additive migration for databases created before the profile history fields existed.
 ALTER TABLE builders ADD COLUMN IF NOT EXISTS student_signals TEXT[] DEFAULT '{}';
@@ -97,6 +140,161 @@ CREATE TABLE IF NOT EXISTS projects (
 CREATE INDEX IF NOT EXISTS idx_projects_builder ON projects(builder_id);
 CREATE INDEX IF NOT EXISTS idx_projects_winner ON projects(is_winner) WHERE is_winner = TRUE;
 CREATE INDEX IF NOT EXISTS idx_projects_hackathon ON projects(hackathon_name);
+
+-- === EVENTS ===
+-- Public hackathons, demo days, and showcases tracked for prospecting.
+CREATE TABLE IF NOT EXISTS events (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    slug TEXT UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'hackathon'
+        CHECK (kind IN ('hackathon', 'demo_day', 'showcase')),
+    organizer TEXT,
+    institution TEXT,
+    description TEXT,
+    event_date DATE,
+    location TEXT,
+    website_url TEXT,
+    results_url TEXT,
+    source_platform TEXT NOT NULL DEFAULT 'manual',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS event_results (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    project_name TEXT NOT NULL,
+    project_url TEXT,
+    project_description TEXT,
+    placement TEXT,
+    prize TEXT,
+    is_winner BOOLEAN NOT NULL DEFAULT FALSE,
+    source_url TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(event_id, project_url)
+);
+
+CREATE TABLE IF NOT EXISTS event_result_builders (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    result_id UUID NOT NULL REFERENCES event_results(id) ON DELETE CASCADE,
+    builder_id UUID NOT NULL REFERENCES builders(id) ON DELETE CASCADE,
+    name_snapshot TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE(result_id, builder_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_kind ON events(kind);
+CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date DESC);
+CREATE INDEX IF NOT EXISTS idx_event_results_event ON event_results(event_id);
+CREATE INDEX IF NOT EXISTS idx_event_result_builders_result ON event_result_builders(result_id);
+
+ALTER TABLE events ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_results ENABLE ROW LEVEL SECURITY;
+ALTER TABLE event_result_builders ENABLE ROW LEVEL SECURITY;
+GRANT SELECT, INSERT, UPDATE ON events TO anon;
+GRANT SELECT, INSERT, UPDATE ON event_results TO anon;
+GRANT SELECT, INSERT, UPDATE ON event_result_builders TO anon;
+
+DROP POLICY IF EXISTS "Public read access for events" ON events;
+CREATE POLICY "Public read access for events" ON events FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read access for event_results" ON event_results;
+CREATE POLICY "Public read access for event_results" ON event_results FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Public read access for event_result_builders" ON event_result_builders;
+CREATE POLICY "Public read access for event_result_builders"
+    ON event_result_builders FOR SELECT USING (true);
+DROP POLICY IF EXISTS "Anon write access for events" ON events;
+CREATE POLICY "Anon write access for events" ON events
+    FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Anon update access for events" ON events;
+CREATE POLICY "Anon update access for events" ON events
+    FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Anon write access for event_results" ON event_results;
+CREATE POLICY "Anon write access for event_results" ON event_results
+    FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Anon update access for event_results" ON event_results;
+CREATE POLICY "Anon update access for event_results" ON event_results
+    FOR UPDATE USING (true);
+DROP POLICY IF EXISTS "Anon write access for event_result_builders"
+    ON event_result_builders;
+CREATE POLICY "Anon write access for event_result_builders"
+    ON event_result_builders FOR INSERT WITH CHECK (true);
+DROP POLICY IF EXISTS "Anon update access for event_result_builders"
+    ON event_result_builders;
+CREATE POLICY "Anon update access for event_result_builders"
+    ON event_result_builders FOR UPDATE USING (true);
+
+CREATE OR REPLACE FUNCTION get_events_overview()
+RETURNS TABLE (
+    id UUID,
+    slug TEXT,
+    name TEXT,
+    kind TEXT,
+    organizer TEXT,
+    institution TEXT,
+    description TEXT,
+    event_date DATE,
+    location TEXT,
+    website_url TEXT,
+    results_url TEXT,
+    source_platform TEXT,
+    result_count BIGINT,
+    builder_count BIGINT
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT e.id, e.slug, e.name, e.kind, e.organizer, e.institution,
+        e.description, e.event_date, e.location, e.website_url,
+        e.results_url, e.source_platform,
+        COUNT(DISTINCT r.id)::BIGINT,
+        COUNT(DISTINCT rb.builder_id)::BIGINT
+    FROM events e
+    LEFT JOIN event_results r ON r.event_id = e.id
+    LEFT JOIN event_result_builders rb ON rb.result_id = r.id
+    WHERE e.is_active = TRUE
+    GROUP BY e.id
+    ORDER BY e.event_date DESC NULLS LAST, e.name;
+$$;
+GRANT EXECUTE ON FUNCTION get_events_overview() TO anon;
+
+CREATE OR REPLACE FUNCTION get_event_results(event_slug TEXT)
+RETURNS TABLE (
+    result_id UUID,
+    event_id UUID,
+    project_name TEXT,
+    project_url TEXT,
+    project_description TEXT,
+    placement TEXT,
+    prize TEXT,
+    is_winner BOOLEAN,
+    source_url TEXT,
+    builder_id UUID,
+    builder_name TEXT,
+    github_username TEXT,
+    builder_score FLOAT,
+    university TEXT,
+    student_confidence FLOAT
+)
+LANGUAGE sql
+STABLE
+AS $$
+    SELECT r.id, r.event_id, r.project_name, r.project_url,
+        r.project_description, r.placement, r.prize, r.is_winner,
+        r.source_url, rb.builder_id, COALESCE(b.name, rb.name_snapshot),
+        b.github_username, b.builder_score, b.university,
+        b.student_confidence
+    FROM events e
+    JOIN event_results r ON r.event_id = e.id
+    LEFT JOIN event_result_builders rb ON rb.result_id = r.id
+    LEFT JOIN builders b ON b.id = rb.builder_id
+    WHERE e.slug = event_slug
+    ORDER BY r.is_winner DESC, r.placement NULLS LAST,
+        b.builder_score DESC NULLS LAST, r.project_name;
+$$;
+GRANT EXECUTE ON FUNCTION get_event_results(TEXT) TO anon;
 
 -- === SOURCES ===
 -- Tracks where each builder/project was discovered from

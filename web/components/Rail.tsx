@@ -20,6 +20,7 @@ const groups: {
       { href: "/schools", label: "Schools" },
       { href: "/labs", label: "Labs" },
       { href: "/papers", label: "Papers" },
+      { href: "/events", label: "Events" },
       { href: "/linkedin", label: "LinkedIn" },
       { href: "/groups", label: "Student Groups" },
       { href: "/methodology", label: "Methodology" },

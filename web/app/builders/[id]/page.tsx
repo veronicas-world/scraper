@@ -65,7 +65,7 @@ export default async function BuilderProfilePage({
       <div className="panel">
         <EmptyState
           title="Builder not found."
-          hint="This profile may have been removed by a later scrape."
+        hint="This profile is not available at this URL. It may have moved or the link may be stale."
         />
         <div style={{ textAlign: "center", paddingBottom: "32px" }}>
           <Link href="/leaderboard" className="btn">
@@ -172,6 +172,11 @@ export default async function BuilderProfilePage({
             </p>
             <div className="flex justify-end" style={{ marginTop: "10px" }}>
               <TagBadges tags={builder.tags || []} />
+              {builder.is_protected && (
+                <span className="badge" style={{ marginLeft: "6px" }}>
+                  Protected prospect
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -375,6 +380,7 @@ export default async function BuilderProfilePage({
                 twitter_handle: builder.twitter_handle || "",
                 website_url: builder.website_url || "",
                 email: builder.email || "",
+                is_protected: builder.is_protected,
                 notes: builder.notes || "",
               }}
             />

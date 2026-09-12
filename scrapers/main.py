@@ -15,6 +15,7 @@ import argparse
 import asyncio
 import json
 import logging
+import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -62,6 +63,56 @@ def load_config() -> dict[str, Any]:
                 loaded = yaml.safe_load(f)
                 config.update(loaded)
     return config
+
+
+def build_event_catalog(config: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build one auditable event catalog from configured sources."""
+    events: list[dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+
+    def slugify(value: str) -> str:
+        value = value.lower().replace("'", "")
+        value = re.sub(r"\b(\d+)\.0\b", r"\1", value)
+        slug = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+        return slug
+
+    def add_event(event: dict[str, Any]) -> None:
+        name = event.get("name")
+        if not name:
+            return
+        slug = event.get("slug") or slugify(name)
+        if slug in seen_slugs:
+            return
+        seen_slugs.add(slug)
+        events.append({
+            "slug": slug,
+            "name": name,
+            "kind": event.get("kind", "hackathon"),
+            "organizer": event.get("organizer") or event.get("host"),
+            "institution": event.get("institution"),
+            "description": event.get("description"),
+            "event_date": event.get("event_date"),
+            "location": event.get("location"),
+            "website_url": event.get("website_url") or event.get("url"),
+            "results_url": event.get("results_url")
+            or (
+                f"{event.get('url').rstrip('/')}/project-gallery"
+                if event.get("url")
+                and event.get("kind", "hackathon") == "hackathon"
+                else event.get("website_url")
+            ),
+            "source_platform": event.get("source_platform", "manual"),
+            "is_active": event.get("is_active", True),
+        })
+
+    for event in config.get("events", {}).get("catalog", []):
+        add_event(event)
+    for event in config.get("devpost", {}).get("specific_hackathons", []):
+        if isinstance(event, str):
+            event = {"name": event, "url": event}
+        add_event({"source_platform": "devpost", **event})
+
+    return events
 
 
 async def run_collectors(
@@ -204,6 +255,7 @@ def store_results(
         ]
     ],
     storage: SupabaseStorage,
+    event_ids: dict[str, str] | None = None,
 ) -> int:
     """Store processed results in Supabase. Returns count of stored builders."""
     if not storage.is_connected:
@@ -263,6 +315,26 @@ def store_results(
 
         builder_id = storage.store_builder_full(builder_data, projects_data, sources_data)
         if builder_id:
+            if event_ids:
+                for p in builder.projects:
+                    source_event = p.get("source_event")
+                    event_id = event_ids.get(source_event)
+                    if not event_id or not p.get("name"):
+                        continue
+                    result_id = storage.upsert_event_result({
+                        "event_id": event_id,
+                        "project_name": p.get("name"),
+                        "project_url": p.get("url"),
+                        "project_description": p.get("description"),
+                        "placement": p.get("placement"),
+                        "prize": p.get("prize"),
+                        "is_winner": p.get("is_winner", False),
+                        "source_url": p.get("url"),
+                    })
+                    if result_id:
+                        storage.link_event_result_builder(
+                            result_id, builder_id, builder.name
+                        )
             storage.insert_snapshot({
                 "builder_id": builder_id,
                 "builder_score": round(score.total_score, 1),
@@ -394,7 +466,8 @@ async def main():
     if not args.dry_run:
         storage = SupabaseStorage()
         if storage.is_connected:
-            store_results(results, storage)
+            event_ids = storage.upsert_events(build_event_catalog(config))
+            store_results(results, storage, event_ids)
         else:
             logger.warning("Supabase not connected, falling back to JSON export")
             export_path = Path(args.export or "output/builders.json")

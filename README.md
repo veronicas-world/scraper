@@ -27,6 +27,10 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/006_papers.sql` | Papers table with importance scoring and aggregate RPCs |
 | `migrations/007_add_notes.sql` | Notes column on builders table for manual profile annotations |
 | `migrations/008_us_canada_only.sql` | Remove non-US/Canada builders and international labs |
+| `migrations/009_protected_prospects.sql` | Protect manually reviewed prospects from accidental deletion |
+| `migrations/010_protect_top_prospects.sql` | Protect high-score, high-confidence student prospects |
+| `migrations/011_auto_protect_top_prospects.sql` | Automatically protect future top prospects as scores update |
+| `migrations/012_events.sql` | Events directory and structured result/team linkage |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -112,7 +116,7 @@ student-builder-discovery/
 │   ├── storage/                # Database layer
 │   │   └── supabase_client.py  # Upsert/query builders and projects in Supabase
 │   ├── config/                 # YAML configuration
-│   │   ├── sources.yaml        # Which sources to scrape and how
+│   │   ├── sources.yaml        # Which sources, events, and hackathons to scrape
 │   │   ├── scoring.yaml        # Scoring weights and tag thresholds
 │   │   └── universities.yaml   # University reference data for student detection
 │   └── main.py                 # Orchestrator: collect → merge → enrich → score → store
@@ -146,6 +150,7 @@ student-builder-discovery/
 
 ### Currently implemented:
 - **Devpost** — scrapes recent submissions plus explicit public winner galleries from company, VC-backed, university, and Canada-wide events; extracts team members, public GitHub links, tech stacks, winner status, prizes, and descriptions
+- **Events directory** — tracks hackathons, accelerator demo days, and robotics/lab showcases with links to public results and linked builder teams when structured results are available
 - **GitHub Search** — searches for users by location, language, bio keywords, followers; enriches with full GraphQL profile data (repos, stars, commits, languages)
 
 ### Planned (Phase 3):

@@ -13,6 +13,7 @@ interface EditableFields {
   twitter_handle: string;
   website_url: string;
   email: string;
+  is_protected: boolean;
   notes: string;
 }
 
@@ -50,6 +51,7 @@ export function EditBuilderForm({
           twitter_handle: form.twitter_handle || null,
           website_url: form.website_url || null,
           email: form.email || null,
+          is_protected: form.is_protected,
           notes: form.notes || null,
           updated_at: new Date().toISOString(),
         })
@@ -230,6 +232,26 @@ export function EditBuilderForm({
           style={{ resize: "none" }}
         />
       </div>
+
+      <label
+        className="flex items-start gap-2"
+        style={{ color: "var(--sepia)", fontSize: "13px", lineHeight: 1.45 }}
+      >
+        <input
+          type="checkbox"
+          checked={form.is_protected}
+          onChange={(e) =>
+            setForm((prev) => ({ ...prev, is_protected: e.target.checked }))
+          }
+          style={{ marginTop: "3px" }}
+        />
+        <span>
+          Protect this prospect from database deletion.
+          <small style={{ color: "var(--sepia-2)", display: "block" }}>
+            Use for manually reviewed profiles you do not want cleanup jobs to remove.
+          </small>
+        </span>
+      </label>
 
       {error && (
         <p style={{ fontSize: "12px", color: "var(--guild)" }}>{error}</p>

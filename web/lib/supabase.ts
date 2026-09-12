@@ -37,6 +37,7 @@ export interface Builder {
   github_total_prs: number;
   source_platforms: string[];
   website_url: string | null;
+  is_protected: boolean;
   notes: string | null;
   created_at: string;
   updated_at: string;
@@ -145,4 +146,39 @@ export interface Paper {
   importance_score: number;
   is_open_access: boolean;
   s2_url: string | null;
+}
+
+export interface Event {
+  id: string;
+  slug: string;
+  name: string;
+  kind: "hackathon" | "demo_day" | "showcase";
+  organizer: string | null;
+  institution: string | null;
+  description: string | null;
+  event_date: string | null;
+  location: string | null;
+  website_url: string | null;
+  results_url: string | null;
+  source_platform: string;
+  result_count: number;
+  builder_count: number;
+}
+
+export interface EventResult {
+  result_id: string;
+  event_id: string;
+  project_name: string;
+  project_url: string | null;
+  project_description: string | null;
+  placement: string | null;
+  prize: string | null;
+  is_winner: boolean;
+  source_url: string | null;
+  builder_id: string | null;
+  builder_name: string | null;
+  github_username: string | null;
+  builder_score: number | null;
+  university: string | null;
+  student_confidence: number | null;
 }
