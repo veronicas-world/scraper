@@ -8,10 +8,125 @@ linkedin:
 devpost:
   # Scrape all recent projects (paginated via /software/search)
   scrape_all_recent: true
-  # Also scrape specific hackathons by URL slug
+  # Also scrape winner-marked projects from public event galleries.
+  # These events are intentionally explicit so the source and host remain
+  # auditable. Plain URLs are still supported for backwards compatibility.
   specific_hackathons:
-    # Add specific hackathon URLs to target
-    # - https://hackathon-name.devpost.com
+    # University and collegiate events
+    - name: "TreeHacks 2025"
+      url: "https://treehacks-2025.devpost.com"
+      host: "Stanford University"
+      type: "university"
+    - name: "Cal Hacks 6.0"
+      url: "https://cal-hacks-6.devpost.com"
+      host: "UC Berkeley / Cal Hacks"
+      type: "university"
+    - name: "HackHarvard 2025"
+      url: "https://hackharvard-2025.devpost.com"
+      host: "Harvard University"
+      type: "university"
+    - name: "MHacks 2025"
+      url: "https://mhacks-2025.devpost.com"
+      host: "University of Michigan"
+      type: "university"
+    - name: "HackIllinois 2025"
+      url: "https://hackillinois-2025.devpost.com"
+      host: "University of Illinois Urbana-Champaign"
+      type: "university"
+    - name: "HackUTD 2025"
+      url: "https://hackutd-2025.devpost.com"
+      host: "UT Dallas"
+      type: "university"
+    - name: "HackNCState 2025"
+      url: "https://hackncstate2025.devpost.com"
+      host: "NC State University"
+      type: "statewide_or_university"
+    - name: "MIT Reality Hack 2025"
+      url: "https://mit-reality-hack-2025.devpost.com"
+      host: "MIT Reality Hack"
+      type: "university"
+    - name: "SunHacks 2025"
+      url: "https://sunhacks2025.devpost.com"
+      host: "Arizona State University"
+      type: "university"
+    - name: "HooHacks"
+      url: "https://hoohacks.devpost.com"
+      host: "University of Virginia"
+      type: "university"
+    # Canadian and Canada-wide events
+    - name: "Hack the North 2025"
+      url: "https://hackthenorth2025.devpost.com"
+      host: "University of Waterloo"
+      type: "canada_university"
+    - name: "QHacks 2025"
+      url: "https://qhacks-2025.devpost.com"
+      host: "Queen's University"
+      type: "canada_university"
+    - name: "MakeUofT 2025"
+      url: "https://makeuoft-2025.devpost.com"
+      host: "University of Toronto"
+      type: "canada_university"
+    - name: "cmd-f 2025"
+      url: "https://cmd-f-2025.devpost.com"
+      host: "Canada"
+      type: "canada"
+    - name: "GenAI Genesis 2025"
+      url: "https://genai-genesis-2025.devpost.com"
+      host: "Canada-wide GenAI Genesis"
+      type: "canada"
+    - name: "nwHacks 2025"
+      url: "https://nwhacks-2025.devpost.com"
+      host: "University of British Columbia"
+      type: "canada_university"
+    # Company-hosted public events
+    - name: "Microsoft Generative AI Hackathon"
+      url: "https://microsoftgenai.devpost.com"
+      host: "Microsoft"
+      type: "company"
+    - name: "Code; Without Barriers"
+      url: "https://codewithoutbarriers.devpost.com"
+      host: "Microsoft"
+      type: "company"
+    - name: "Google AI Hackathon"
+      url: "https://googleai.devpost.com"
+      host: "Google"
+      type: "company"
+    - name: "Google Developer Hackathon"
+      url: "https://google-developer-hackathon.devpost.com"
+      host: "Google"
+      type: "company"
+    - name: "DeveloperWeek AI + ML Hackathon 2025"
+      url: "https://developerweek-ai2025-hackathon.devpost.com"
+      host: "DeveloperWeek"
+      type: "company_or_conference"
+    - name: "World's Largest Hackathon"
+      url: "https://worldslargesthackathon.devpost.com"
+      host: "Bolt"
+      type: "company"
+    - name: "OpenAI Open Model Hackathon"
+      url: "https://openai2025.devpost.com"
+      host: "OpenAI"
+      type: "company"
+    # VC-backed and investor-adjacent events
+    - name: "ElevenLabs x a16z Worldwide Hackathon"
+      url: "https://elevenlabs-worldwide-hackathon.devpost.com"
+      host: "ElevenLabs and a16z"
+      type: "vc_backed"
+    - name: "a16z Battle of the Hacks 4.0"
+      url: "https://battleofthehacks4.devpost.com"
+      host: "Andreessen Horowitz"
+      type: "vc"
+    - name: "HackSC x Lovable x a16z"
+      url: "https://hacksc-x-lovable-2025-.devpost.com"
+      host: "HackSC, Lovable, and a16z"
+      type: "vc_backed"
+    # Maximum winner projects per event keeps a large gallery from dominating
+    # the rest of the discovery pipeline.
+  winners_only: true
+  max_winners_per_event: 50
+  max_gallery_pages: 3
+  max_description_pages_per_event: 50
+  max_profile_lookups_total: 1000
   # Only scrape projects from the last N days
   days_back: 180
   # Max pages to scrape (each page ~48 projects)

@@ -1,12 +1,13 @@
 # Scoring configuration — tune the weights and tag thresholds
 
 # Weighted components of the unified builder score (must sum to 100)
-# NOTE: hackathon_performance reduced from 20 to 10 since Devpost scraping
-# is not yet active. Will increase back to 20 once Devpost data is available.
+# Hackathon results now include explicit winner-marked projects from public
+# Devpost galleries. Keep this weight modest because public event coverage is
+# uneven and not every strong builder participates in hackathons.
 weights:
   github_activity: 25      # Contribution frequency, repo count, recency
   project_quality: 15      # Stars, forks, README quality, originality
-  hackathon_performance: 10 # Wins, prizes, number of hackathons (currently 0 for all)
+  hackathon_performance: 10 # Wins, prizes, number of hackathons
   tech_stack_relevance: 15  # Alignment with target stacks
   student_verification: 15  # Confidence of student status (up from 10 — manually verified prospects deserve credit)
   online_presence: 15       # Twitter, papers, product launches, manual curation (up from 10)

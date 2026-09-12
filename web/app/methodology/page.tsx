@@ -59,8 +59,8 @@ const sources = [
     role: "Author affiliations, lab rosters, paper metadata, citation counts, influential citations, and fields of study.",
   },
   {
-    name: "Devpost",
-    role: "Hackathon participation, prizes, projects, and team membership when available.",
+    name: "Public hackathon galleries",
+    role: "Winner-marked projects from public Devpost galleries hosted by companies, VC-backed programs, universities, and Canada-wide events.",
   },
   {
     name: "Lab rosters",

@@ -145,7 +145,7 @@ student-builder-discovery/
 ## Data Sources
 
 ### Currently implemented:
-- **Devpost** — scrapes project submissions via JSON API, extracts team members, tech stacks, winner status, descriptions
+- **Devpost** — scrapes recent submissions plus explicit public winner galleries from company, VC-backed, university, and Canada-wide events; extracts team members, public GitHub links, tech stacks, winner status, prizes, and descriptions
 - **GitHub Search** — searches for users by location, language, bio keywords, followers; enriches with full GraphQL profile data (repos, stars, commits, languages)
 
 ### Planned (Phase 3):
@@ -168,9 +168,10 @@ Edit `scrapers/config/universities.yaml` to add/remove universities. You can:
 
 ### Hackathon targets
 Edit `scrapers/config/sources.yaml` to:
-- Add specific Devpost hackathon URLs
-- Add school/company-specific hackathons
+- Add specific Devpost hackathon URLs or event objects with a host and type
+- Add school, company, VC-backed, or Canada-wide hackathons to the public winner catalog
 - Adjust the `days_back` and `max_pages` for Devpost scraping
+- Adjust `winners_only`, per-event page/project caps, and the global profile lookup cap
 
 ### Scoring weights
 Edit `scrapers/config/scoring.yaml` to:
