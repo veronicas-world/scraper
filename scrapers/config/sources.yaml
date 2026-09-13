@@ -574,13 +574,25 @@ preprints:
   servers:
     - biorxiv
     - medrxiv
+  # Each server uses its own category vocabulary; a plain list applies to
+  # both (categories that don't exist on a server simply match nothing).
   categories:
-    - bioinformatics
-    - genomics
-    - neuroscience
-    - synthetic_biology
-    - bioengineering
-    - systems_biology
+    biorxiv:
+      - bioinformatics
+      - genomics
+      - neuroscience
+      - synthetic_biology
+      - bioengineering
+      - systems_biology
+    medrxiv:
+      - bioinformatics
+      - genetic and genomic medicine
+      - health informatics
+      - neurology
+      - oncology
+      - pharmacology and toxicology
+      - radiology and imaging
+      - pathology
   days_back: 30
   max_pages_per_server: 10
 

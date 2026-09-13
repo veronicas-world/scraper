@@ -55,12 +55,17 @@ class PreprintCollector(BaseCollector):
         self.collected_papers: list[dict] = []
         self._dois: set[str] = set()
 
+    def _categories_for(self, cfg: dict, server: str) -> set[str]:
+        """Categories may be a flat list (applies to all servers) or a
+        per-server mapping, since each server uses its own vocabulary."""
+        categories = cfg.get("categories", DEFAULT_CATEGORIES)
+        if isinstance(categories, dict):
+            categories = categories.get(server, DEFAULT_CATEGORIES)
+        return {c.lower() for c in categories}
+
     async def collect(self) -> list[RawRecord]:
         cfg = self.config.get("preprints", {})
         servers = cfg.get("servers", ["biorxiv", "medrxiv"])
-        categories = {
-            c.lower() for c in cfg.get("categories", DEFAULT_CATEGORIES)
-        }
         days_back = cfg.get("days_back", 30)
         max_pages = cfg.get("max_pages_per_server", 10)
 
@@ -71,6 +76,7 @@ class PreprintCollector(BaseCollector):
         async with httpx.AsyncClient(timeout=60) as client:
             for server in servers:
                 server_label = SERVER_NAMES.get(server, server)
+                categories = self._categories_for(cfg, server)
                 found = 0
                 for page in range(max_pages):
                     cursor = page * 100
