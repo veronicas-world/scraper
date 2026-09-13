@@ -346,6 +346,13 @@ export interface SchoolStat {
   verified: number;
 }
 
+export function schoolSlug(university: string): string {
+  return university
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
 export const fetchSchoolStats = unstable_cache(
   async (limit = 40): Promise<SchoolStat[]> => {
     try {
@@ -370,6 +377,59 @@ export const fetchSchoolStats = unstable_cache(
   ["school-stats"],
   { revalidate: AGGREGATE_TTL }
 );
+
+export async function fetchSchoolBuilders(
+  university: string,
+  page = 1,
+  pageSize = 25
+): Promise<{ builders: Builder[]; count: number; page: number }> {
+  const safePage = Math.max(1, page);
+  const offset = (safePage - 1) * pageSize;
+  try {
+    const { data, error, count } = await supabase
+      .from("builders")
+      .select("*", { count: "exact" })
+      .eq("university", university)
+      .order("builder_score", { ascending: false })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    return {
+      builders: (data || []) as Builder[],
+      count: count || 0,
+      page: safePage,
+    };
+  } catch (e) {
+    console.error("Failed to fetch school builders:", e);
+    return { builders: [], count: 0, page: safePage };
+  }
+}
+
+export interface StudentGroup {
+  id: string;
+  university: string;
+  group_name: string;
+  contact_email: string | null;
+  description: string | null;
+  group_type: string;
+}
+
+export async function fetchStudentGroups(
+  university: string
+): Promise<StudentGroup[]> {
+  try {
+    const { data, error } = await supabase
+      .from("student_groups")
+      .select("*")
+      .ilike("university", `%${university}%`)
+      .order("group_name")
+      .limit(200);
+    if (error) throw error;
+    return (data || []) as StudentGroup[];
+  } catch (e) {
+    console.error("Failed to fetch school groups:", e);
+    return [];
+  }
+}
 
 /* ------------------------------ distributions ---------------------------- */
 

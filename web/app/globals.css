@@ -523,6 +523,22 @@ a.metric:hover {
   box-shadow: 0 2px 12px rgba(21, 17, 13, 0.06);
 }
 
+.school-card {
+  display: block;
+  padding: 18px 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.14s, box-shadow 0.14s, transform 0.14s;
+}
+.school-card:hover {
+  border-color: var(--sepia-3);
+  box-shadow: 0 2px 12px rgba(21, 17, 13, 0.06);
+  transform: translateY(-1px);
+}
+
 .spinout-card {
   padding: 16px 18px;
   background: var(--card);

@@ -8,6 +8,7 @@ import {
   fetchBuilders,
   fetchSchoolStats,
   parseSearchIntent,
+  schoolSlug,
 } from "@/lib/queries";
 
 export const revalidate = 60;
@@ -126,7 +127,7 @@ export default async function SearchPage({
                 schools.map((school) => (
                   <Link
                     key={school.university}
-                    href={`/search?university=${encodeURIComponent(school.university)}`}
+                    href={`/schools/${schoolSlug(school.university)}`}
                     className="chip"
                     style={{ textTransform: "none", letterSpacing: "0.02em" }}
                   >

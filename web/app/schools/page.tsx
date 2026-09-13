@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EmptyState, MetricTile, PageHead } from "@/components/ui";
-import { fetchSchoolStats } from "@/lib/queries";
+import { fetchSchoolStats, schoolSlug } from "@/lib/queries";
 
 export const revalidate = 60;
 export const dynamic = "force-dynamic";
@@ -10,7 +10,7 @@ export default async function SchoolsPage({
 }: {
   searchParams: { sort?: string };
 }) {
-  const schools = await fetchSchoolStats(60);
+  const schools = await fetchSchoolStats(500);
 
   const sort = searchParams.sort || "builders";
   const sorted = [...schools].sort((a, b) => {
@@ -81,78 +81,60 @@ export default async function SchoolsPage({
             {sorted.length} schools
           </span>
         </div>
-        <div className="panel-body-flush">
+        <div className="panel-body">
           {sorted.length === 0 ? (
             <EmptyState
               title="No university data yet."
               hint="Run the scraper to populate school affiliations."
             />
           ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table className="dtable">
-                <thead>
-                  <tr>
-                    <th style={{ width: "56px" }}>#</th>
-                    <th>University</th>
-                    <th>Builders</th>
-                    <th>Avg score</th>
-                    <th>Top score</th>
-                    <th>Guild</th>
-                    <th>DRF</th>
-                    <th>Verified</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sorted.map((school, idx) => (
-                    <tr key={school.university}>
-                      <td className="rank">{idx + 1}</td>
-                      <td>
-                        <Link
-                          href={`/leaderboard?university=${encodeURIComponent(school.university)}`}
-                          className="inline-link"
-                          style={{ fontSize: "14.5px" }}
-                        >
-                          {school.university}
-                        </Link>
-                      </td>
-                      <td className="num">{school.builders.toLocaleString()}</td>
-                      <td className="num">{school.avg_score.toFixed(1)}</td>
-                      <td className="num">{school.top_score.toFixed(1)}</td>
-                      <td>
-                        {school.guild > 0 ? (
-                          <span className="badge badge-guild">
-                            {school.guild.toLocaleString()}
-                          </span>
-                        ) : (
-                          <span style={{ color: "var(--sepia-3)" }}>—</span>
-                        )}
-                      </td>
-                      <td>
-                        {school.investment > 0 ? (
-                          <span className="badge badge-drf">
-                            {school.investment.toLocaleString()}
-                          </span>
-                        ) : (
-                          <span style={{ color: "var(--sepia-3)" }}>—</span>
-                        )}
-                      </td>
-                      <td className="num" style={{ color: "var(--sepia)" }}>
-                        {school.verified.toLocaleString()}
-                      </td>
-                      <td>
-                        <Link
-                          href={`/groups?university=${encodeURIComponent(school.university)}`}
-                          className="eyebrow"
-                          style={{ color: "var(--sepia)" }}
-                        >
-                          Groups →
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {sorted.map((school, idx) => (
+                <Link
+                  key={school.university}
+                  href={`/schools/${schoolSlug(school.university)}`}
+                  className="school-card"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="eyebrow" style={{ color: "var(--sepia-2)" }}>
+                        School {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <p style={{ fontSize: "17px", margin: "7px 0 0" }}>
+                        {school.university}
+                      </p>
+                    </div>
+                    <span className="badge">Open →</span>
+                  </div>
+                  <div
+                    className="flex flex-wrap gap-3"
+                    style={{
+                      marginTop: "18px",
+                      color: "var(--sepia)",
+                      fontSize: "12px",
+                    }}
+                  >
+                    <span className="num">{school.builders.toLocaleString()} builders</span>
+                    <span className="num">avg {school.avg_score.toFixed(1)}</span>
+                    <span className="num">top {school.top_score.toFixed(1)}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1" style={{ marginTop: "12px" }}>
+                    {school.guild > 0 && (
+                      <span className="badge badge-guild">
+                        {school.guild.toLocaleString()} Guild
+                      </span>
+                    )}
+                    {school.investment > 0 && (
+                      <span className="badge badge-drf">
+                        {school.investment.toLocaleString()} DRF
+                      </span>
+                    )}
+                    <span className="badge">
+                      {school.verified.toLocaleString()} verified
+                    </span>
+                  </div>
+                </Link>
+              ))}
             </div>
           )}
         </div>
