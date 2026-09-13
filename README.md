@@ -33,6 +33,8 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/012_events.sql` | Events directory and structured result/team linkage |
 | `migrations/013_research_search.sql` | Degree, research-topic, paper-impact fields for advanced search |
 | `migrations/014_research_data_ingestion.sql` | Research table permissions for scraper and dashboard roles |
+| `migrations/015_source_runs.sql` | Ingestion run tracking and the `get_source_health()` dashboard RPC |
+| `migrations/016_openalex_papers.sql` | OpenAlex/DOI paper identity so non-S2 papers dedupe cleanly |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -98,6 +100,7 @@ does not require a paid AI API.
    - `SUPABASE_URL` — your Supabase project URL
    - `SUPABASE_KEY` — your Supabase anon key
    - `SEMANTIC_SCHOLAR_API_KEY` — optional key for higher Semantic Scholar limits
+   - `OPENALEX_EMAIL` — optional contact email for the OpenAlex polite pool
    - `GITHUB_TOKEN` is automatically provided by GitHub Actions
 3. The scraper runs automatically every day at 6:00 AM UTC
 4. You can also trigger it manually from the Actions tab
@@ -159,6 +162,17 @@ student-builder-discovery/
 - **Devpost** — scrapes recent submissions plus explicit public winner galleries from company, VC-backed, university, and Canada-wide events; extracts team members, public GitHub links, tech stacks, winner status, prizes, and descriptions
 - **Events directory** — tracks hackathons, accelerator demo days, and robotics/lab showcases with links to public results and linked builder teams when structured results are available
 - **GitHub Search** — searches for users by location, language, bio keywords, followers; enriches with full GraphQL profile data (repos, stars, commits, languages)
+- **arXiv** — searches recent papers by category and lab affiliation for grad student discovery
+- **Semantic Scholar** — searches papers by topic and batch-fetches author affiliations, citations, and h-indexes at target universities
+- **OpenAlex** — samples recent works across AI/ML and biotech topics, keeps authors at US/Canada institutions, and stores papers with OpenAlex IDs, DOIs, and citation counts
+- **bioRxiv / medRxiv** — captures recent preprints in biotech categories (bioinformatics, genomics, neuroscience, synthetic biology, bioengineering, systems biology) as an early-signal lane; powers paper/topic momentum rather than identity discovery
+- **Lab rosters** — tracks research-lab membership via Semantic Scholar author affiliation signals
+
+### Ingestion health:
+Every collector and storage step writes a row to `source_runs`, and the
+dashboard shows a **Source health** panel with the latest status, records
+written, and time since the last successful run — so a failed ingestion is
+visible instead of showing up as a silently empty section.
 
 ### Planned (Phase 3):
 - ETHGlobal hackathon showcase scraper

@@ -539,6 +539,51 @@ semantic_scholar:
   max_pages_per_query: 5
   year_range: "2020-2026"
 
+openalex:
+  # OpenAlex scholarly graph (free, no key required)
+  # Set a contact email to join the polite pool (more reliable throughput).
+  # Can also be set via OPENALEX_EMAIL env var.
+  email: ""
+  # Topic queries spanning the AI/ML core and the biotech lane
+  topics:
+    - "machine learning"
+    - "large language models"
+    - "computer vision"
+    - "robotics"
+    - "reinforcement learning"
+    - "protein design"
+    - "protein structure prediction"
+    - "single-cell RNA sequencing"
+    - "spatial transcriptomics"
+    - "gene editing CRISPR"
+    - "RNA therapeutics"
+    - "synthetic biology"
+    - "computational biology"
+    - "laboratory automation"
+    - "drug discovery machine learning"
+  # Works sampled per topic (each page returns up to 200)
+  max_works_per_topic: 400
+  max_pages_per_topic: 2
+  from_year: 2022
+  # Cap on author detail lookups per run (batched 50 per request)
+  max_authors: 3000
+
+preprints:
+  # bioRxiv / medRxiv public API (free, no auth)
+  # Affiliations are not exposed, so this powers paper/topic momentum.
+  servers:
+    - biorxiv
+    - medrxiv
+  categories:
+    - bioinformatics
+    - genomics
+    - neuroscience
+    - synthetic_biology
+    - bioengineering
+    - systems_biology
+  days_back: 30
+  max_pages_per_server: 10
+
 twitter:
   # Search bios for student + building keywords
   # Note: Requires either Twitter API or Nitter instance

@@ -148,25 +148,81 @@ class SupabaseStorage:
         return builder_id
 
     def upsert_papers(self, papers: list[dict[str, Any]]) -> int:
-        """Batch upsert paper records. Returns count of papers stored."""
+        """Batch upsert paper records. Returns count of papers stored.
+
+        Papers dedupe on whichever stable external ID they carry:
+        Semantic Scholar ID, OpenAlex work ID, or DOI (preprints).
+        """
         if not self._client or not papers:
             return 0
 
+        # Group rows by the conflict target that can dedupe them.
+        grouped: dict[str, list[dict[str, Any]]] = {
+            "s2_paper_id": [],
+            "openalex_work_id": [],
+            "doi": [],
+        }
+        skipped = 0
+        for paper in papers:
+            for key in ("s2_paper_id", "openalex_work_id", "doi"):
+                if paper.get(key):
+                    grouped[key].append(paper)
+                    break
+            else:
+                skipped += 1
+        if skipped:
+            logger.warning(
+                f"Skipping {skipped} papers without any stable external ID"
+            )
+
         stored = 0
-        # Process in batches of 100 to avoid API limits
-        for i in range(0, len(papers), 100):
-            batch = papers[i:i + 100]
-            try:
-                # Use upsert with on_conflict to deduplicate by s2_paper_id
-                self._client.table("papers").upsert(
-                    batch,
-                    on_conflict="s2_paper_id",
-                ).execute()
-                stored += len(batch)
-            except Exception as e:
-                logger.error(f"Failed to upsert papers batch: {e}")
+        for conflict_key, rows in grouped.items():
+            # Process in batches of 100 to avoid API limits
+            for i in range(0, len(rows), 100):
+                batch = rows[i:i + 100]
+                try:
+                    self._client.table("papers").upsert(
+                        batch,
+                        on_conflict=conflict_key,
+                    ).execute()
+                    stored += len(batch)
+                except Exception as e:
+                    logger.error(
+                        f"Failed to upsert papers batch ({conflict_key}): {e}"
+                    )
         logger.info(f"Stored {stored}/{len(papers)} papers in Supabase")
         return stored
+
+    def record_source_run(
+        self,
+        source: str,
+        status: str,
+        records_found: int = 0,
+        records_written: int = 0,
+        records_failed: int = 0,
+        error_message: str | None = None,
+        started_at: str | None = None,
+        metadata: dict[str, Any] | None = None,
+    ) -> None:
+        """Append one ingestion run record for source-health visibility."""
+        if not self._client:
+            return
+        try:
+            row: dict[str, Any] = {
+                "source": source,
+                "status": status,
+                "records_found": records_found,
+                "records_written": records_written,
+                "records_failed": records_failed,
+                "error_message": error_message,
+            }
+            if started_at:
+                row["started_at"] = started_at
+            if metadata:
+                row["metadata"] = metadata
+            self._client.table("source_runs").insert(row).execute()
+        except Exception as e:
+            logger.error(f"Failed to record source run for {source}: {e}")
 
     def upsert_lab_members(self, members: list[dict[str, Any]]) -> int:
         """Batch upsert discovered lab members."""

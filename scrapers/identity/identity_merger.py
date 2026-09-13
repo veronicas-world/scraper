@@ -184,13 +184,19 @@ class IdentityMerger:
             builder.research_topics.extend(extra.get("research_topics", []))
             builder.research_topics.extend(record.tech_stack)
 
-            s2_paper_count = int(extra.get("s2_paper_count", 0) or 0)
+            # Semantic Scholar uses s2_-prefixed keys; OpenAlex and other
+            # collectors use the generic variants.
+            s2_paper_count = int(
+                extra.get("s2_paper_count") or extra.get("paper_count") or 0
+            )
             builder.paper_count = max(builder.paper_count, s2_paper_count)
             builder.total_citations = max(
-                builder.total_citations, int(extra.get("s2_citation_count", 0) or 0)
+                builder.total_citations,
+                int(extra.get("s2_citation_count") or extra.get("citation_count") or 0),
             )
             builder.research_h_index = max(
-                builder.research_h_index, int(extra.get("s2_h_index", 0) or 0)
+                builder.research_h_index,
+                int(extra.get("s2_h_index") or extra.get("h_index") or 0),
             )
             paper_year = extra.get("latest_paper_year")
             if isinstance(paper_year, int):
@@ -200,7 +206,11 @@ class IdentityMerger:
             recent_count = int(extra.get("recent_paper_count", 0) or 0)
             builder.recent_paper_count = max(builder.recent_paper_count, recent_count)
             paper_id = extra.get("paper_id") or record.source_url
-            if s2_paper_count == 0 and record.source_platform in {"arxiv", "semantic_scholar"}:
+            if s2_paper_count == 0 and record.source_platform in {
+                "arxiv",
+                "semantic_scholar",
+                "openalex",
+            }:
                 fallback_paper_ids.add(paper_id)
                 if recent_count:
                     fallback_recent_paper_ids.add(paper_id)

@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Builder } from "@/lib/supabase";
+import type { SourceHealth } from "@/lib/queries";
 import {
   fetchOutreachFunnel,
   fetchOverview,
   fetchSchoolStats,
   fetchScoreDistribution,
   fetchSourceCounts,
+  fetchSourceHealth,
   fetchTopBuilders,
   SOURCE_LABELS,
 } from "@/lib/queries";
@@ -82,6 +84,87 @@ function BuilderRows({
   );
 }
 
+function HealthRows({ health }: { health: SourceHealth[] }) {
+  if (health.length === 0) {
+    return (
+      <EmptyState
+        title="No ingestion runs recorded yet."
+        hint="Run the scraper once after applying migration 015."
+      />
+    );
+  }
+  const statusColor = (status: string) =>
+    status === "success"
+      ? "var(--drf)"
+      : status === "partial"
+        ? "var(--guild)"
+        : "#9c2b1b";
+  return (
+    <div>
+      {health.map((row, idx) => (
+        <div
+          key={row.source}
+          style={{
+            display: "flex",
+            alignItems: "baseline",
+            justifyContent: "space-between",
+            gap: "16px",
+            padding: "11px 18px",
+            borderBottom:
+              idx === health.length - 1 ? "none" : "1px solid var(--line-soft)",
+          }}
+        >
+          <div style={{ minWidth: 0 }}>
+            <span style={{ fontSize: "13.5px" }}>
+              {SOURCE_LABELS[row.source] || row.source}
+            </span>
+            <span
+              style={{
+                display: "block",
+                fontSize: "11px",
+                color: "var(--sepia-2)",
+                marginTop: "2px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {row.errorMessage ||
+                `${row.recordsFound.toLocaleString()} found · ${row.recordsWritten.toLocaleString()} written` +
+                  (row.recordsFailed > 0
+                    ? ` · ${row.recordsFailed.toLocaleString()} failed`
+                    : "")}
+            </span>
+          </div>
+          <div style={{ textAlign: "right", flexShrink: 0 }}>
+            <span
+              className="label-mono"
+              style={{ fontSize: "11px", color: statusColor(row.lastStatus) }}
+            >
+              {row.lastStatus}
+            </span>
+            <span
+              className="num"
+              style={{
+                display: "block",
+                fontSize: "11px",
+                color: "var(--sepia-2)",
+                marginTop: "2px",
+              }}
+            >
+              {row.hoursSinceSuccess != null
+                ? row.hoursSinceSuccess < 1
+                  ? "just ran"
+                  : `${Math.round(row.hoursSinceSuccess)}h ago`
+                : "never"}
+            </span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default async function DashboardPage() {
   const [
     overview,
@@ -91,6 +174,7 @@ export default async function DashboardPage() {
     guildTop,
     drfTop,
     funnel,
+    health,
   ] = await Promise.all([
     fetchOverview(),
     fetchScoreDistribution(),
@@ -99,6 +183,7 @@ export default async function DashboardPage() {
     fetchTopBuilders("guild_candidate", 6),
     fetchTopBuilders("investment_candidate", 6),
     fetchOutreachFunnel(),
+    fetchSourceHealth(),
   ]);
 
   const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
@@ -253,6 +338,12 @@ export default async function DashboardPage() {
               </div>
             </div>
           )}
+        </Panel>
+      </div>
+
+      <div style={{ marginTop: "16px" }}>
+        <Panel title="Source health" meta={`${health.length} pipelines`} flush>
+          <HealthRows health={health} />
         </Panel>
       </div>
     </div>

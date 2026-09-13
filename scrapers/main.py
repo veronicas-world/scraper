@@ -34,6 +34,8 @@ from scrapers.collectors.github_users import GitHubUserCollector
 from scrapers.collectors.arxiv import ArxivCollector
 from scrapers.collectors.semantic_scholar import SemanticScholarCollector
 from scrapers.collectors.lab_rosters import LabRosterCollector
+from scrapers.collectors.openalex import OpenAlexCollector
+from scrapers.collectors.preprints import PreprintCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
@@ -115,12 +117,24 @@ def build_event_catalog(config: dict[str, Any]) -> list[dict[str, Any]]:
     return events
 
 
+def run_status_for(found: int, written: int) -> str:
+    """Classify a run from its found/written counts."""
+    if written >= found:
+        return "success"
+    return "partial" if written > 0 else "failed"
+
+
 async def run_collectors(
     config: dict[str, Any], sources: list[str] | None = None
-) -> tuple[list[RawRecord], list[dict[str, Any]]]:
-    """Run the specified collectors and return raw records plus collected papers."""
+) -> tuple[list[RawRecord], list[dict[str, Any]], list[dict[str, Any]]]:
+    """Run the specified collectors.
+
+    Returns raw records, collected papers, and per-source run stats that
+    main() persists into the source_runs table for health visibility.
+    """
     all_records: list[RawRecord] = []
     all_papers: list[dict[str, Any]] = []
+    run_stats: list[dict[str, Any]] = []
 
     collectors_map = {
         "devpost": DevpostCollector,
@@ -128,6 +142,8 @@ async def run_collectors(
         "arxiv": ArxivCollector,
         "semantic_scholar": SemanticScholarCollector,
         "lab_rosters": LabRosterCollector,
+        "openalex": OpenAlexCollector,
+        "preprints": PreprintCollector,
     }
 
     active_sources = sources or list(collectors_map.keys())
@@ -139,19 +155,36 @@ async def run_collectors(
             continue
 
         logger.info(f"--- Running {source_name} collector ---")
+        started_at = datetime.now().isoformat()
         try:
             collector = collector_class(config)
             records = await collector.collect()
             all_records.extend(records)
-            logger.info(f"{source_name}: {len(records)} records collected")
+            papers_found = 0
             # Collect papers from collectors that gather them (e.g. S2)
             if hasattr(collector, "collected_papers") and collector.collected_papers:
+                papers_found = len(collector.collected_papers)
                 all_papers.extend(collector.collected_papers)
-                logger.info(f"{source_name}: {len(collector.collected_papers)} papers collected")
+                logger.info(f"{source_name}: {papers_found} papers collected")
+            logger.info(f"{source_name}: {len(records)} records collected")
+            run_stats.append({
+                "source": source_name,
+                "status": "success",
+                "records_found": len(records),
+                "started_at": started_at,
+                "metadata": {"papers_found": papers_found},
+            })
         except Exception as e:
             logger.error(f"{source_name} collector failed: {e}", exc_info=True)
+            run_stats.append({
+                "source": source_name,
+                "status": "failed",
+                "records_found": 0,
+                "error_message": f"{type(e).__name__}: {e}"[:500],
+                "started_at": started_at,
+            })
 
-    return all_records, all_papers
+    return all_records, all_papers, run_stats
 
 
 async def process_records(
@@ -290,7 +323,10 @@ def store_results(
         matches = set()
         if extra.get("lab_slug"):
             matches.add(extra["lab_slug"])
-        affiliations = [value.lower() for value in extra.get("s2_affiliations", [])]
+        affiliations = [
+            value.lower()
+            for value in (extra.get("s2_affiliations") or extra.get("affiliations") or [])
+        ]
         for lab in lab_catalog:
             aliases = [value.lower() for value in lab.get("s2_affiliations", [])]
             if any(alias in affiliation for alias in aliases for affiliation in affiliations):
@@ -420,8 +456,26 @@ def store_results(
             })
             stored += 1
 
+    members_found = len(lab_member_candidates)
+    members_written = 0
     if lab_member_candidates:
-        storage.upsert_lab_members(list(lab_member_candidates.values()))
+        members_written = storage.upsert_lab_members(
+            list(lab_member_candidates.values())
+        )
+    storage.record_source_run(
+        "lab_members",
+        run_status_for(members_found, members_written),
+        records_found=members_found,
+        records_written=members_written,
+        records_failed=members_found - members_written,
+    )
+    storage.record_source_run(
+        "builders",
+        run_status_for(len(results), stored),
+        records_found=len(results),
+        records_written=stored,
+        records_failed=len(results) - stored,
+    )
     logger.info(f"Stored {stored}/{len(results)} builders in Supabase")
     return stored
 
@@ -497,16 +551,29 @@ async def main():
     logger.info(f"Loaded config from {CONFIG_DIR}")
 
     # Run collectors
-    records, collected_papers = await run_collectors(config, args.sources)
+    records, collected_papers, run_stats = await run_collectors(config, args.sources)
     logger.info(f"Total raw records collected: {len(records)}")
     if collected_papers:
         logger.info(f"Total papers collected: {len(collected_papers)}")
 
+    # Persist per-source run health so collector failures are visible on the
+    # dashboard instead of surfacing as silently empty sections.
+    storage = SupabaseStorage()
+    if not args.dry_run and storage.is_connected:
+        for stat in run_stats:
+            storage.record_source_run(**stat)
+
     # Store papers if any were collected
     if collected_papers and not args.dry_run:
-        storage = SupabaseStorage()
         if storage.is_connected:
-            storage.upsert_papers(collected_papers)
+            papers_written = storage.upsert_papers(collected_papers)
+            storage.record_source_run(
+                "papers",
+                run_status_for(len(collected_papers), papers_written),
+                records_found=len(collected_papers),
+                records_written=papers_written,
+                records_failed=len(collected_papers) - papers_written,
+            )
         else:
             logger.warning("Supabase not connected — papers will not be stored")
 
@@ -532,7 +599,6 @@ async def main():
 
     # Store or export results
     if not args.dry_run:
-        storage = SupabaseStorage()
         if storage.is_connected:
             event_ids = storage.upsert_events(build_event_catalog(config))
             store_results(results, storage, event_ids, config.get("labs", []))

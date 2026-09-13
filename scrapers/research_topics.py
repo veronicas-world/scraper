@@ -10,7 +10,19 @@ from typing import Any
 TOPIC_ALIASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("computer-vision", ("computer vision", "computer-vision", "visual recognition", "image understanding", "cs.cv")),
     ("robotics", ("robotics", "robotic", "cs.ro", "autonomous systems")),
-    ("biotech", ("biotechnology", "biotech", "bioinformatics", "computational biology", "biomedical", "genomics", "drug discovery")),
+    # Biotech modalities first: specific signals should win over the broad
+    # "biotech" umbrella when both appear in the same text.
+    ("protein-design", ("protein design", "protein-design", "protein folding", "protein structure prediction", "alphafold", "de novo protein", "protein engineering")),
+    ("single-cell-omics", ("single-cell", "single cell", "scrna-seq", "single-cell rna", "single-nucleus")),
+    ("spatial-omics", ("spatial transcriptomics", "spatial omics", "spatial-omics", "spatial biology", "spatial proteomics")),
+    ("gene-editing", ("gene editing", "gene-editing", "crispr", "base editing", "prime editing", "genome editing")),
+    ("rna-therapeutics", ("rna therapeutics", "rna-therapeutics", "mrna vaccine", "rna delivery", "sirna", "antisense oligonucleotide", "rna interference")),
+    ("synthetic-biology", ("synthetic biology", "synthetic-biology", "synbio", "metabolic engineering", "biofoundry", "cell-free synthesis")),
+    ("diagnostics", ("molecular diagnostics", "point-of-care diagnostic", "liquid biopsy", "diagnostic assay", "clinical diagnostics")),
+    ("lab-automation", ("lab automation", "laboratory automation", "lab-automation", "self-driving lab", "autonomous experimentation", "cloud laboratory", "automated liquid handling")),
+    ("neurotech", ("neurotechnology", "neurotech", "brain-computer interface", "brain-machine interface", "neural interface")),
+    ("computational-biology", ("computational biology", "computational-biology", "bioinformatics", "systems biology", "biological foundation model")),
+    ("biotech", ("biotechnology", "biotech", "biomedical", "genomics", "genetics", "drug discovery", "life sciences", "molecular biology", "cell biology", "immunology", "microbiology")),
     ("machine-learning", ("machine learning", "machine-learning", "ml", "stat.ml")),
     ("deep-learning", ("deep learning", "deep-learning")),
     ("natural-language-processing", ("natural language processing", "nlp", "language technologies", "cs.cl")),
@@ -24,6 +36,22 @@ TOPIC_ALIASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("speech", ("speech recognition", "speech")),
     ("multimodal", ("multimodal", "multimodal learning")),
 )
+
+# Topics that make up the broad biotech lane. Kept in sync with the web
+# app's BIOTECH_FAMILY in web/lib/queries.ts.
+BIOTECH_FAMILY: frozenset[str] = frozenset({
+    "biotech",
+    "protein-design",
+    "single-cell-omics",
+    "spatial-omics",
+    "gene-editing",
+    "rna-therapeutics",
+    "synthetic-biology",
+    "diagnostics",
+    "lab-automation",
+    "neurotech",
+    "computational-biology",
+})
 
 GENERIC_TOPICS = {
     "computer-science",

@@ -77,9 +77,11 @@ export default async function PapersPage() {
                       <tr key={paper.id}>
                         <td className="rank">{idx + 1}</td>
                         <td style={{ minWidth: "200px" }}>
-                          {paper.s2_url ? (
+                          {paper.s2_url || paper.doi ? (
                             <a
-                              href={paper.s2_url}
+                              href={
+                                paper.s2_url || `https://doi.org/${paper.doi}`
+                              }
                               target="_blank"
                               rel="noopener noreferrer"
                               className="inline-link"

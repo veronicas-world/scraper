@@ -43,8 +43,31 @@ const TOPIC_ALIASES: Record<string, string> = {
   "machine vision": "computer-vision",
   biotech: "biotech",
   biotechnology: "biotech",
-  bioinformatics: "biotech",
-  "computational biology": "biotech",
+  genomics: "biotech",
+  "drug discovery": "biotech",
+  bioinformatics: "computational-biology",
+  "computational biology": "computational-biology",
+  "systems biology": "computational-biology",
+  "protein design": "protein-design",
+  "protein folding": "protein-design",
+  "protein structure prediction": "protein-design",
+  alphafold: "protein-design",
+  "single-cell": "single-cell-omics",
+  "single cell": "single-cell-omics",
+  "single-cell-omics": "single-cell-omics",
+  "spatial transcriptomics": "spatial-omics",
+  "spatial omics": "spatial-omics",
+  crispr: "gene-editing",
+  "gene editing": "gene-editing",
+  "rna therapeutics": "rna-therapeutics",
+  mrna: "rna-therapeutics",
+  "synthetic biology": "synthetic-biology",
+  synbio: "synthetic-biology",
+  diagnostics: "diagnostics",
+  "lab automation": "lab-automation",
+  "laboratory automation": "lab-automation",
+  neurotech: "neurotech",
+  "brain-computer interface": "neurotech",
   "deep learning": "deep-learning",
   "machine learning": "machine-learning",
   ml: "machine-learning",
@@ -62,6 +85,22 @@ const TOPIC_ALIASES: Record<string, string> = {
   cybersecurity: "security",
   "data science": "data-science",
 };
+
+// The broad biotech lane spans every biotech modality. Kept in sync with
+// BIOTECH_FAMILY in scrapers/research_topics.py.
+export const BIOTECH_FAMILY: string[] = [
+  "biotech",
+  "protein-design",
+  "single-cell-omics",
+  "spatial-omics",
+  "gene-editing",
+  "rna-therapeutics",
+  "synthetic-biology",
+  "diagnostics",
+  "lab-automation",
+  "neurotech",
+  "computational-biology",
+];
 
 export function normalizeResearchTopic(value?: string): string | undefined {
   if (!value) return undefined;
@@ -93,8 +132,24 @@ export function parseSearchIntent(
     ["deep learning", "deep-learning"],
     ["machine learning", "machine-learning"],
     ["artificial intelligence", "artificial-intelligence"],
-    ["bioinformatics", "biotech"],
-    ["computational biology", "biotech"],
+    // Biotech modalities before the broad biotech umbrella
+    ["protein design", "protein-design"],
+    ["protein folding", "protein-design"],
+    ["single-cell", "single-cell-omics"],
+    ["single cell", "single-cell-omics"],
+    ["spatial transcriptomics", "spatial-omics"],
+    ["spatial omics", "spatial-omics"],
+    ["gene editing", "gene-editing"],
+    ["crispr", "gene-editing"],
+    ["rna therapeutics", "rna-therapeutics"],
+    ["synthetic biology", "synthetic-biology"],
+    ["lab automation", "lab-automation"],
+    ["laboratory automation", "lab-automation"],
+    ["neurotech", "neurotech"],
+    ["brain-computer interface", "neurotech"],
+    ["bioinformatics", "computational-biology"],
+    ["computational biology", "computational-biology"],
+    ["diagnostics", "diagnostics"],
     ["biotechnology", "biotech"],
     ["biotech", "biotech"],
     ["robotics", "robotics"],
@@ -189,7 +244,13 @@ export const SOURCE_LABELS: Record<string, string> = {
   arxiv: "arXiv",
   semantic_scholar: "Semantic Scholar",
   devpost: "Devpost",
+  lab_rosters: "Lab rosters",
+  openalex: "OpenAlex",
+  preprints: "bioRxiv / medRxiv",
   manual_prospect: "Prospecting",
+  builders: "Builders (storage)",
+  papers: "Papers (storage)",
+  lab_members: "Lab members (storage)",
 };
 
 // Aggregate RPCs scan the whole 40k-row builders table, so they are cached
@@ -226,9 +287,13 @@ export async function fetchBuilders(
     query = query.ilike("university", `%${effectiveFilters.university}%`);
   }
   if (effectiveFilters.topic) {
-    query = query.contains("research_topics", [
-      normalizeResearchTopic(effectiveFilters.topic),
-    ]);
+    const topic = normalizeResearchTopic(effectiveFilters.topic);
+    if (topic === "biotech") {
+      // Broad biotech searches should match every biotech modality.
+      query = query.overlaps("research_topics", BIOTECH_FAMILY);
+    } else if (topic) {
+      query = query.contains("research_topics", [topic]);
+    }
   }
   if (effectiveFilters.degree_level) {
     query = query.eq("degree_level", effectiveFilters.degree_level);
@@ -479,6 +544,45 @@ export const fetchSourceCounts = unstable_cache(
   },
   ["source-counts"],
   { revalidate: AGGREGATE_TTL }
+);
+
+export interface SourceHealth {
+  source: string;
+  lastStatus: string;
+  lastRunAt: string | null;
+  recordsFound: number;
+  recordsWritten: number;
+  recordsFailed: number;
+  errorMessage: string | null;
+  hoursSinceSuccess: number | null;
+}
+
+// Short TTL: the health panel should reflect the latest nightly run quickly.
+export const fetchSourceHealth = unstable_cache(
+  async (): Promise<SourceHealth[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_source_health");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        source: String(row.source),
+        lastStatus: String(row.last_status),
+        lastRunAt: row.last_run_at ? String(row.last_run_at) : null,
+        recordsFound: Number(row.records_found),
+        recordsWritten: Number(row.records_written),
+        recordsFailed: Number(row.records_failed),
+        errorMessage: row.error_message ? String(row.error_message) : null,
+        hoursSinceSuccess:
+          row.hours_since_success != null
+            ? Number(row.hours_since_success)
+            : null,
+      }));
+    } catch (e) {
+      console.error("Failed to fetch source health:", e);
+      return [];
+    }
+  },
+  ["source-health"],
+  { revalidate: 60 }
 );
 
 /* -------------------------------- outreach ------------------------------- */

@@ -154,6 +154,7 @@ export interface Paper {
   importance_score: number;
   is_open_access: boolean;
   s2_url: string | null;
+  doi: string | null;
 }
 
 export interface Event {
