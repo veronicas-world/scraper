@@ -149,7 +149,13 @@ class LabRosterCollector(BaseCollector):
                 if not author.get("name"):
                     continue
                 author_affiliations = author.get("affiliations", []) or []
-                if not self._match_affiliation(author_affiliations, lab_affiliations):
+                # Some Semantic Scholar author-search responses omit the
+                # optional affiliations field. The search itself is still
+                # scoped to this lab alias, so retain those authors rather
+                # than dropping the entire roster.
+                if author_affiliations and not self._match_affiliation(
+                    author_affiliations, lab_affiliations
+                ):
                     continue
                 author_id = author.get("authorId")
                 if author_id:
