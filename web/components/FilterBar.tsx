@@ -18,6 +18,8 @@ export function FilterBar({
       filters.min_papers ||
       filters.min_citations ||
       filters.recent_papers ||
+      filters.min_grants ||
+      filters.min_patents ||
       filters.min_score ||
       filters.search ||
       filters.source ||
@@ -111,8 +113,24 @@ export function FilterBar({
               <option value="github">GitHub</option>
               <option value="arxiv">arXiv</option>
               <option value="semantic_scholar">Semantic Scholar</option>
+              <option value="openalex">OpenAlex</option>
+              <option value="nih_reporter">NIH RePORTER</option>
+              <option value="nsf_awards">NSF Awards</option>
               <option value="devpost">Devpost</option>
               <option value="manual_prospect">Prospecting</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="min_grants"
+              defaultValue={filters.min_grants || ""}
+              className="field"
+              aria-label="Grant funding"
+            >
+              <option value="">Any funding</option>
+              <option value="1">Has grants</option>
+              <option value="3">3+ grants</option>
+              <option value="5">5+ grants</option>
             </select>
           </div>
           <div className="md:col-span-2">
@@ -167,6 +185,8 @@ export function FilterBar({
               <option value="repos">GitHub repos</option>
               <option value="commits">GitHub commits</option>
               <option value="research">Research impact</option>
+              <option value="funding">Total funding</option>
+              <option value="grants">Grant count</option>
             </select>
           </div>
           <div className="md:col-span-2">

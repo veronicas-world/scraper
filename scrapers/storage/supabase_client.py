@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -227,14 +228,24 @@ class SupabaseStorage:
         stored = 0
         for i in range(0, len(rows), 100):
             batch = rows[i:i + 100]
-            try:
-                self._client.table(table).upsert(
-                    batch,
-                    on_conflict=on_conflict,
-                ).execute()
-                stored += len(batch)
-            except Exception as e:
-                logger.error(f"Failed to upsert {table} batch: {e}")
+            # PostgREST occasionally returns transient 504 gateway timeouts;
+            # retry with a short backoff before giving up on the batch.
+            for attempt in range(3):
+                try:
+                    self._client.table(table).upsert(
+                        batch,
+                        on_conflict=on_conflict,
+                    ).execute()
+                    stored += len(batch)
+                    break
+                except Exception as e:
+                    if attempt == 2:
+                        logger.error(f"Failed to upsert {table} batch: {e}")
+                    else:
+                        logger.warning(
+                            f"{table} batch upsert failed, retrying: {e}"
+                        )
+                        time.sleep(3 * (attempt + 1))
         logger.info(f"Stored {stored}/{len(rows)} {table} in Supabase")
         return stored
 

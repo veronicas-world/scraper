@@ -614,6 +614,16 @@ nih_reporter:
   max_pages_per_term: 2
   page_size: 500
 
+sbir:
+  # SBIR/STTR awards via NIH RePORTER activity codes (free, no auth).
+  # Awards go to small businesses — research that already became a company.
+  # Grants only: SBIR PIs have no dedupe-safe identity key, so no builder
+  # records are emitted.
+  activity_codes: [R41, R42, R43, R44, U43, U44]
+  fiscal_years: [2025, 2026]
+  max_pages: 4
+  page_size: 500
+
 nsf_awards:
   # NSF Award Search API (free, no auth). The API has no keyword search on
   # titles, so we query recent awards per university (awardeeName is a

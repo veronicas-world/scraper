@@ -30,6 +30,9 @@ export interface Builder {
   latest_paper_year: number | null;
   recent_paper_count: number;
   research_impact_score: number;
+  grant_count: number;
+  patent_count: number;
+  funding_total: number;
   student_status: string;
   student_confidence: number;
   student_signals: string[];
@@ -155,6 +158,26 @@ export interface Paper {
   is_open_access: boolean;
   s2_url: string | null;
   doi: string | null;
+}
+
+export interface Grant {
+  id: string;
+  source: string;
+  title: string;
+  organization: string | null;
+  award_amount: number | null;
+  fiscal_year: number | null;
+  url: string | null;
+  topics: string[];
+}
+
+export interface Patent {
+  id: string;
+  patent_number: string;
+  title: string;
+  assignee: string | null;
+  patent_date: string | null;
+  url: string | null;
 }
 
 export interface Event {

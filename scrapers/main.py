@@ -39,6 +39,7 @@ from scrapers.collectors.preprints import PreprintCollector
 from scrapers.collectors.nih_reporter import NIHReporterCollector
 from scrapers.collectors.nsf_awards import NSFAwardCollector
 from scrapers.collectors.patentsview import PatentsViewCollector
+from scrapers.collectors.sbir import SbirCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
@@ -159,6 +160,7 @@ async def run_collectors(
         "nih_reporter": NIHReporterCollector,
         "nsf_awards": NSFAwardCollector,
         "patentsview": PatentsViewCollector,
+        "sbir": SbirCollector,
     }
 
     active_sources = sources or list(collectors_map.keys())

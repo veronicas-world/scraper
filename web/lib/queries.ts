@@ -4,10 +4,12 @@ import {
   Builder,
   Event,
   EventResult,
+  Grant,
   Lab,
   LabMember,
   LabSpinout,
   Paper,
+  Patent,
 } from "./supabase";
 
 export interface BuilderFilters {
@@ -18,6 +20,8 @@ export interface BuilderFilters {
   min_papers?: string;
   min_citations?: string;
   recent_papers?: string;
+  min_grants?: string;
+  min_patents?: string;
   min_score?: string;
   search?: string;
   source?: string;
@@ -33,6 +37,8 @@ export const SORT_FIELDS: Record<string, string> = {
   repos: "github_total_repos",
   commits: "github_total_commits",
   research: "research_impact_score",
+  funding: "funding_total",
+  grants: "grant_count",
 };
 
 const TOPIC_ALIASES: Record<string, string> = {
@@ -203,6 +209,21 @@ export function parseSearchIntent(
     next.min_papers ||= "1";
   }
 
+  // Commercialization intent: grants, patents, funding, I-Corps, SBIR
+  if (/\b(patents?|inventors?)\b/.test(text)) {
+    next.min_patents ||= "1";
+  }
+  if (
+    /\b(sbir|sttr|i-?corps|grants?|funded|funding|nih|nsf|commercialization|spin-?outs?|spinoffs?)\b/.test(
+      text
+    )
+  ) {
+    next.min_grants ||= "1";
+  }
+  if (/\b(funding|funded|richest|money)\b/.test(text)) {
+    next.sort ||= "funding";
+  }
+
   if (/\b(top|leading|best|highest|strongest)\b/.test(text)) {
     next.sort ||= "research";
   }
@@ -216,6 +237,9 @@ export function parseSearchIntent(
     "working", "in", "at", "with", "who", "have", "has", "the", "and", "of",
     "phd", "doctoral", "doctorate", "undergrad", "undergraduate", "bachelor",
     "masters", "master", "graduate", "postdoc", "postdoctoral", "undergrads",
+    "grant", "grants", "funding", "funded", "sbir", "sttr", "patent",
+    "patents", "inventor", "inventors", "icorps", "spinout", "spinouts",
+    "commercialization", "nih", "nsf", "richest",
     "with",
   ]);
   let residualText = text;
@@ -250,6 +274,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   nih_reporter: "NIH RePORTER",
   nsf_awards: "NSF Awards",
   patentsview: "PatentsView",
+  sbir: "SBIR / STTR",
   manual_prospect: "Prospecting",
   builders: "Builders (storage)",
   papers: "Papers (storage)",
@@ -314,6 +339,15 @@ export async function fetchBuilders(
   }
   if (effectiveFilters.recent_papers === "true") {
     query = query.gte("recent_paper_count", 1);
+  }
+  if (effectiveFilters.min_grants) {
+    query = query.gte("grant_count", parseInt(effectiveFilters.min_grants, 10));
+  }
+  if (effectiveFilters.min_patents) {
+    query = query.gte(
+      "patent_count",
+      parseInt(effectiveFilters.min_patents, 10)
+    );
   }
   if (effectiveFilters.search) {
     query = query.or(
@@ -616,6 +650,64 @@ export const fetchOutreachFunnel = unstable_cache(
   ["outreach-funnel"],
   { revalidate: 60 }
 );
+
+/* ---------------------------- commercialization -------------------------- */
+
+const GRANT_SOURCE_LABELS: Record<string, string> = {
+  nih_reporter: "NIH",
+  nsf: "NSF",
+  sbir: "SBIR/STTR",
+};
+
+export function grantSourceLabel(source: string): string {
+  return GRANT_SOURCE_LABELS[source] || source;
+}
+
+export function formatMoney(amount: number | null | undefined): string {
+  if (!amount) return "—";
+  if (amount >= 1_000_000) return `$${(amount / 1_000_000).toFixed(1)}M`;
+  if (amount >= 1_000) return `$${Math.round(amount / 1_000)}K`;
+  return `$${Math.round(amount)}`;
+}
+
+// Name+org matching mirrors how the collectors aggregate PI signals.
+export async function fetchBuilderGrants(
+  name: string | null,
+  university: string | null
+): Promise<Grant[]> {
+  if (!name) return [];
+  try {
+    const { data, error } = await supabase.rpc("get_builder_grants", {
+      p_name: name,
+      p_org: university,
+      limit_count: 20,
+    });
+    if (error) throw error;
+    return (data || []) as Grant[];
+  } catch (e) {
+    console.error("Failed to fetch builder grants:", e);
+    return [];
+  }
+}
+
+export async function fetchBuilderPatents(
+  name: string | null,
+  university: string | null
+): Promise<Patent[]> {
+  if (!name) return [];
+  try {
+    const { data, error } = await supabase.rpc("get_builder_patents", {
+      p_name: name,
+      p_assignee: university,
+      limit_count: 20,
+    });
+    if (error) throw error;
+    return (data || []) as Patent[];
+  } catch (e) {
+    console.error("Failed to fetch builder patents:", e);
+    return [];
+  }
+}
 
 /* --------------------------------- labs ---------------------------------- */
 

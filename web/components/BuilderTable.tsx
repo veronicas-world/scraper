@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Builder } from "@/lib/supabase";
+import { formatMoney } from "@/lib/queries";
 import { EmptyState, TagBadges } from "@/components/ui";
 
 export function BuilderTable({
@@ -96,6 +97,18 @@ export function BuilderTable({
                     style={{ fontSize: "11px", color: "var(--sepia-2)", marginTop: "4px" }}
                   >
                     {builder.paper_count} papers · {builder.total_citations.toLocaleString()} citations
+                  </div>
+                )}
+                {builder.grant_count > 0 && (
+                  <div
+                    className="num"
+                    style={{ fontSize: "11px", color: "var(--guild)", marginTop: "3px" }}
+                  >
+                    {builder.grant_count} grant{builder.grant_count !== 1 ? "s" : ""}
+                    {builder.funding_total > 0 &&
+                      ` · ${formatMoney(builder.funding_total)}`}
+                    {builder.patent_count > 0 &&
+                      ` · ${builder.patent_count} patent${builder.patent_count !== 1 ? "s" : ""}`}
                   </div>
                 )}
               </td>

@@ -3,9 +3,17 @@ import {
   supabase,
   Builder,
   BuilderSnapshot,
-  Project,
+  Grant,
   Outreach,
+  Patent,
+  Project,
 } from "@/lib/supabase";
+import {
+  fetchBuilderGrants,
+  fetchBuilderPatents,
+  formatMoney,
+  grantSourceLabel,
+} from "@/lib/queries";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { OutreachForm } from "@/components/OutreachForm";
 import { EditBuilderForm } from "@/components/EditBuilderForm";
@@ -24,6 +32,8 @@ export default async function BuilderProfilePage({
   let projects: Project[] = [];
   let outreach: Outreach[] = [];
   let snapshots: BuilderSnapshot[] = [];
+  let grants: Grant[] = [];
+  let patents: Patent[] = [];
 
   try {
     const { data: builderData } = await supabase
@@ -55,6 +65,13 @@ export default async function BuilderProfilePage({
       projects = (projRes.data || []) as Project[];
       outreach = (outreachRes.data || []) as Outreach[];
       snapshots = (snapRes.data || []) as BuilderSnapshot[];
+
+      if (builder.grant_count > 0) {
+        grants = await fetchBuilderGrants(builder.name, builder.university);
+      }
+      if (builder.patent_count > 0) {
+        patents = await fetchBuilderPatents(builder.name, builder.university);
+      }
     }
   } catch (e) {
     console.error("Failed to fetch builder:", e);
@@ -85,6 +102,12 @@ export default async function BuilderProfilePage({
       ? `${builder.github_total_commits.toLocaleString()} commits`
       : null,
     builder.github_total_prs > 0 ? `${builder.github_total_prs} PRs` : null,
+    builder.grant_count > 0
+      ? `${builder.grant_count} grant${builder.grant_count !== 1 ? "s" : ""} · ${formatMoney(builder.funding_total)}`
+      : null,
+    builder.patent_count > 0
+      ? `${builder.patent_count} patent${builder.patent_count !== 1 ? "s" : ""}`
+      : null,
     `${Math.round(builder.student_confidence * 100)}% student confidence`,
   ].filter(Boolean) as string[];
 
@@ -297,6 +320,96 @@ export default async function BuilderProfilePage({
               </div>
             )}
           </Panel>
+
+          {(grants.length > 0 || patents.length > 0) && (
+            <Panel
+              title="Commercialization"
+              meta={`${formatMoney(builder.funding_total)} tracked funding`}
+              flush
+            >
+              <div>
+                {grants.map((grant, idx) => (
+                  <div
+                    key={grant.id}
+                    style={{
+                      padding: "14px 18px",
+                      borderBottom:
+                        idx === grants.length - 1 && patents.length === 0
+                          ? "none"
+                          : "1px solid var(--line-soft)",
+                    }}
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <a
+                        href={grant.url || "#"}
+                        target="_blank"
+                        rel="noopener"
+                        className="inline-link"
+                        style={{ fontSize: "14px" }}
+                      >
+                        {grant.title}
+                      </a>
+                      <span
+                        className="num"
+                        style={{ fontSize: "13px", flexShrink: 0 }}
+                      >
+                        {formatMoney(grant.award_amount)}
+                      </span>
+                    </div>
+                    <div
+                      className="flex flex-wrap gap-2"
+                      style={{
+                        marginTop: "6px",
+                        fontSize: "11.5px",
+                        color: "var(--sepia-2)",
+                      }}
+                    >
+                      <span className="badge">
+                        {grantSourceLabel(grant.source)}
+                      </span>
+                      {grant.fiscal_year && <span>FY{grant.fiscal_year}</span>}
+                      {grant.organization && <span>{grant.organization}</span>}
+                    </div>
+                  </div>
+                ))}
+                {patents.map((patent, idx) => (
+                  <div
+                    key={patent.id}
+                    style={{
+                      padding: "14px 18px",
+                      borderBottom:
+                        idx === patents.length - 1
+                          ? "none"
+                          : "1px solid var(--line-soft)",
+                    }}
+                  >
+                    <a
+                      href={patent.url || "#"}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-link"
+                      style={{ fontSize: "14px" }}
+                    >
+                      {patent.title}
+                    </a>
+                    <div
+                      className="flex flex-wrap gap-2"
+                      style={{
+                        marginTop: "6px",
+                        fontSize: "11.5px",
+                        color: "var(--sepia-2)",
+                      }}
+                    >
+                      <span className="badge">Patent</span>
+                      <span>US {patent.patent_number}</span>
+                      {patent.patent_date && <span>{patent.patent_date}</span>}
+                      {patent.assignee && <span>{patent.assignee}</span>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          )}
 
           <Panel title="Momentum" meta={`${snapshots.length} snapshots`}>
             <MomentumChart snapshots={snapshots} />
