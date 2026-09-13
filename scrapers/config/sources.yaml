@@ -596,6 +596,82 @@ preprints:
   days_back: 30
   max_pages_per_server: 10
 
+nih_reporter:
+  # NIH RePORTER API v2 (free, no auth) — funded researchers as a
+  # translation signal. Terms skew toward the biotech/AI lane.
+  terms:
+    - "machine learning"
+    - "protein design"
+    - "single-cell"
+    - "spatial transcriptomics"
+    - "CRISPR gene editing"
+    - "RNA therapeutics"
+    - "synthetic biology"
+    - "computational biology"
+    - "laboratory automation"
+    - "brain computer interface"
+  fiscal_years: [2025, 2026]
+  max_pages_per_term: 2
+  page_size: 500
+
+nsf_awards:
+  # NSF Award Search API (free, no auth). The API has no keyword search on
+  # titles, so we query recent awards per university (awardeeName is a
+  # contains-match) and keep explicit translation programs.
+  program_keywords:
+    - "i-corps"
+    - "partnerships for innovation"
+  days_back: 365
+  max_pages_per_university: 4
+  # Distinctive contains-terms mapped to canonical university names.
+  university_queries: &translation_universities
+    - {query: "Massachusetts Institute", name: "Massachusetts Institute of Technology"}
+    - {query: "Stanford", name: "Stanford University"}
+    - {query: "Harvard", name: "Harvard University"}
+    - {query: "Berkeley", name: "University of California, Berkeley"}
+    - {query: "Carnegie Mellon", name: "Carnegie Mellon University"}
+    - {query: "Urbana", name: "University of Illinois Urbana-Champaign"}
+    - {query: "University of Michigan", name: "University of Michigan"}
+    - {query: "Georgia Institute", name: "Georgia Institute of Technology"}
+    - {query: "Texas at Austin", name: "University of Texas at Austin"}
+    - {query: "California Institute of Technology", name: "California Institute of Technology"}
+    - {query: "Princeton", name: "Princeton University"}
+    - {query: "Cornell", name: "Cornell University"}
+    - {query: "Columbia University", name: "Columbia University"}
+    - {query: "University of Pennsylvania", name: "University of Pennsylvania"}
+    - {query: "Yale", name: "Yale University"}
+    - {query: "University of Chicago", name: "University of Chicago"}
+    - {query: "Northwestern", name: "Northwestern University"}
+    - {query: "Johns Hopkins", name: "Johns Hopkins University"}
+    - {query: "California, Los Angeles", name: "University of California, Los Angeles"}
+    - {query: "California, San Diego", name: "University of California, San Diego"}
+    - {query: "University of Washington", name: "University of Washington"}
+    - {query: "New York University", name: "New York University"}
+    - {query: "Southern California", name: "University of Southern California"}
+    - {query: "Purdue", name: "Purdue University"}
+    - {query: "Duke University", name: "Duke University"}
+    - {query: "Wisconsin-Madison", name: "University of Wisconsin-Madison"}
+    - {query: "Boston University", name: "Boston University"}
+    - {query: "Northeastern", name: "Northeastern University"}
+    - {query: "College Park", name: "University of Maryland"}
+    - {query: "Virginia Polytechnic", name: "Virginia Tech"}
+    - {query: "Rice University", name: "Rice University"}
+    - {query: "Brown University", name: "Brown University"}
+    - {query: "Dartmouth", name: "Dartmouth College"}
+    - {query: "Vanderbilt", name: "Vanderbilt University"}
+    - {query: "Washington University", name: "Washington University in St. Louis"}
+    - {query: "University of Florida", name: "University of Florida"}
+    - {query: "Arizona State", name: "Arizona State University"}
+    - {query: "Colorado Boulder", name: "University of Colorado Boulder"}
+
+patentsview:
+  # USPTO PatentsView search API. Free API key required; set the
+  # PATENTSVIEW_API_KEY env var. Without a key this source skips cleanly.
+  api_key: ""
+  days_back: 730
+  max_patents_per_university: 100
+  university_queries: *translation_universities
+
 twitter:
   # Search bios for student + building keywords
   # Note: Requires either Twitter API or Nitter instance

@@ -247,9 +247,14 @@ export const SOURCE_LABELS: Record<string, string> = {
   lab_rosters: "Lab rosters",
   openalex: "OpenAlex",
   preprints: "bioRxiv / medRxiv",
+  nih_reporter: "NIH RePORTER",
+  nsf_awards: "NSF Awards",
+  patentsview: "PatentsView",
   manual_prospect: "Prospecting",
   builders: "Builders (storage)",
   papers: "Papers (storage)",
+  grants: "Grants (storage)",
+  patents: "Patents (storage)",
   lab_members: "Lab members (storage)",
 };
 

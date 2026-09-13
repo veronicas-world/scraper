@@ -21,8 +21,9 @@ TOPIC_ALIASES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("diagnostics", ("molecular diagnostics", "point-of-care diagnostic", "liquid biopsy", "diagnostic assay", "clinical diagnostics")),
     ("lab-automation", ("lab automation", "laboratory automation", "lab-automation", "self-driving lab", "autonomous experimentation", "cloud laboratory", "automated liquid handling")),
     ("neurotech", ("neurotechnology", "neurotech", "brain-computer interface", "brain-machine interface", "neural interface")),
+    ("neuroscience", ("neuroscience",)),
     ("computational-biology", ("computational biology", "computational-biology", "bioinformatics", "systems biology", "biological foundation model")),
-    ("biotech", ("biotechnology", "biotech", "biomedical", "genomics", "genetics", "drug discovery", "life sciences", "molecular biology", "cell biology", "immunology", "microbiology")),
+    ("biotech", ("biotechnology", "biotech", "biomedical", "genomics", "genomic medicine", "genetics", "drug discovery", "life sciences", "molecular biology", "cell biology", "immunology", "microbiology", "bioengineering")),
     ("machine-learning", ("machine learning", "machine-learning", "ml", "stat.ml")),
     ("deep-learning", ("deep learning", "deep-learning")),
     ("natural-language-processing", ("natural language processing", "nlp", "language technologies", "cs.cl")),
@@ -93,13 +94,30 @@ def canonicalize_topic(value: Any) -> str | None:
     return slug
 
 
-def canonicalize_topics(values: Iterable[Any]) -> list[str]:
-    """Normalize and deduplicate a collection of topic values."""
-    topics = {
-        topic
-        for value in values
-        if (topic := canonicalize_topic(value)) is not None
-    }
+# Every canonical topic that has curated aliases. Free-text sources with
+# noisy vocabularies (NIH thesaurus terms, award/patent titles) should use
+# known_only=True so unmatched text does not slugify into junk topics.
+KNOWN_TOPICS: frozenset[str] = frozenset(
+    canonical for canonical, _ in TOPIC_ALIASES
+)
+
+
+def canonicalize_topics(
+    values: Iterable[Any], known_only: bool = False
+) -> list[str]:
+    """Normalize and deduplicate a collection of topic values.
+
+    With known_only=True, only curated canonical topics are kept; raw
+    text that matches no alias is dropped instead of slugified.
+    """
+    topics = set()
+    for value in values:
+        topic = canonicalize_topic(value)
+        if topic is None:
+            continue
+        if known_only and topic not in KNOWN_TOPICS:
+            continue
+        topics.add(topic)
     return sorted(topics)
 
 

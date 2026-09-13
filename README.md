@@ -35,6 +35,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/014_research_data_ingestion.sql` | Research table permissions for scraper and dashboard roles |
 | `migrations/015_source_runs.sql` | Ingestion run tracking and the `get_source_health()` dashboard RPC |
 | `migrations/016_openalex_papers.sql` | OpenAlex/DOI paper identity so non-S2 papers dedupe cleanly |
+| `migrations/017_commercialization.sql` | Grants and patents tables plus builder funding rollups |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -101,6 +102,7 @@ does not require a paid AI API.
    - `SUPABASE_KEY` — your Supabase anon key
    - `SEMANTIC_SCHOLAR_API_KEY` — optional key for higher Semantic Scholar limits
    - `OPENALEX_EMAIL` — optional contact email for the OpenAlex polite pool
+   - `PATENTSVIEW_API_KEY` — optional free key for the PatentsView patent source
    - `GITHUB_TOKEN` is automatically provided by GitHub Actions
 3. The scraper runs automatically every day at 6:00 AM UTC
 4. You can also trigger it manually from the Actions tab
@@ -166,6 +168,9 @@ student-builder-discovery/
 - **Semantic Scholar** — searches papers by topic and batch-fetches author affiliations, citations, and h-indexes at target universities
 - **OpenAlex** — samples recent works across AI/ML and biotech topics, keeps authors at US/Canada institutions, and stores papers with OpenAlex IDs, DOIs, and citation counts
 - **bioRxiv / medRxiv** — captures recent preprints in biotech categories (bioinformatics, genomics, neuroscience, synthetic biology, bioengineering, systems biology) as an early-signal lane; powers paper/topic momentum rather than identity discovery
+- **NIH RePORTER** — finds PIs with active federal grants in AI/biotech topics at US/Canada organizations; grants and funding totals roll up onto builder profiles
+- **NSF Awards** — tracks I-Corps and Partnerships for Innovation awards at target universities, an explicit commercialization signal, including public PI contact info
+- **PatentsView** — tracks university-assigned patents and their inventors (requires a free `PATENTSVIEW_API_KEY`; skips cleanly without one)
 - **Lab rosters** — tracks research-lab membership via Semantic Scholar author affiliation signals
 
 ### Ingestion health:

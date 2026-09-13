@@ -30,8 +30,9 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
+          PATENTSVIEW_API_KEY: ${{ secrets.PATENTSVIEW_API_KEY }}
         run: |
-          python -m scrapers.main --sources devpost github arxiv semantic_scholar lab_rosters openalex preprints
+          python -m scrapers.main --sources devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview
 
       - name: Upload results artifact
         if: always()

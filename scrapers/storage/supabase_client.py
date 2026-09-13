@@ -65,6 +65,22 @@ class SupabaseStorage:
                 ).execute()
                 existing = result.data[0] if result.data else None
 
+            # Research-only builders (NIH PIs, S2 authors without GitHub)
+            # have no username or email to dedupe on. Match by name +
+            # university instead, mirroring the identity merger's key, so
+            # daily runs update the same row instead of duplicating it.
+            if (
+                not existing
+                and not builder_data.get("github_username")
+                and not builder_data.get("email")
+                and builder_data.get("name")
+                and builder_data.get("university")
+            ):
+                result = self._client.table("builders").select("id").ilike(
+                    "name", builder_data["name"]
+                ).eq("university", builder_data["university"]).limit(1).execute()
+                existing = result.data[0] if result.data else None
+
             if existing:
                 # Update existing record
                 builder_id = existing["id"]
@@ -191,6 +207,35 @@ class SupabaseStorage:
                         f"Failed to upsert papers batch ({conflict_key}): {e}"
                     )
         logger.info(f"Stored {stored}/{len(papers)} papers in Supabase")
+        return stored
+
+    def upsert_grants(self, grants: list[dict[str, Any]]) -> int:
+        """Batch upsert grant records (NIH/NSF). Dedupes on source + ID."""
+        return self._batch_upsert("grants", grants, "source,external_id")
+
+    def upsert_patents(self, patents: list[dict[str, Any]]) -> int:
+        """Batch upsert patent records. Dedupes on patent number."""
+        return self._batch_upsert("patents", patents, "patent_number")
+
+    def _batch_upsert(
+        self, table: str, rows: list[dict[str, Any]], on_conflict: str
+    ) -> int:
+        """Shared batched upsert helper. Returns count of rows stored."""
+        if not self._client or not rows:
+            return 0
+
+        stored = 0
+        for i in range(0, len(rows), 100):
+            batch = rows[i:i + 100]
+            try:
+                self._client.table(table).upsert(
+                    batch,
+                    on_conflict=on_conflict,
+                ).execute()
+                stored += len(batch)
+            except Exception as e:
+                logger.error(f"Failed to upsert {table} batch: {e}")
+        logger.info(f"Stored {stored}/{len(rows)} {table} in Supabase")
         return stored
 
     def record_source_run(

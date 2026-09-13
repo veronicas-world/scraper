@@ -36,6 +36,9 @@ from scrapers.collectors.semantic_scholar import SemanticScholarCollector
 from scrapers.collectors.lab_rosters import LabRosterCollector
 from scrapers.collectors.openalex import OpenAlexCollector
 from scrapers.collectors.preprints import PreprintCollector
+from scrapers.collectors.nih_reporter import NIHReporterCollector
+from scrapers.collectors.nsf_awards import NSFAwardCollector
+from scrapers.collectors.patentsview import PatentsViewCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
@@ -126,14 +129,23 @@ def run_status_for(found: int, written: int) -> str:
 
 async def run_collectors(
     config: dict[str, Any], sources: list[str] | None = None
-) -> tuple[list[RawRecord], list[dict[str, Any]], list[dict[str, Any]]]:
+) -> tuple[
+    list[RawRecord],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+    list[dict[str, Any]],
+]:
     """Run the specified collectors.
 
-    Returns raw records, collected papers, and per-source run stats that
-    main() persists into the source_runs table for health visibility.
+    Returns raw records, collected papers, collected grants, collected
+    patents, and per-source run stats that main() persists into the
+    source_runs table for health visibility.
     """
     all_records: list[RawRecord] = []
     all_papers: list[dict[str, Any]] = []
+    all_grants: list[dict[str, Any]] = []
+    all_patents: list[dict[str, Any]] = []
     run_stats: list[dict[str, Any]] = []
 
     collectors_map = {
@@ -144,6 +156,9 @@ async def run_collectors(
         "lab_rosters": LabRosterCollector,
         "openalex": OpenAlexCollector,
         "preprints": PreprintCollector,
+        "nih_reporter": NIHReporterCollector,
+        "nsf_awards": NSFAwardCollector,
+        "patentsview": PatentsViewCollector,
     }
 
     active_sources = sources or list(collectors_map.keys())
@@ -161,18 +176,34 @@ async def run_collectors(
             records = await collector.collect()
             all_records.extend(records)
             papers_found = 0
-            # Collect papers from collectors that gather them (e.g. S2)
+            grants_found = 0
+            patents_found = 0
+            # Collect papers/grants/patents from collectors that gather them
             if hasattr(collector, "collected_papers") and collector.collected_papers:
                 papers_found = len(collector.collected_papers)
                 all_papers.extend(collector.collected_papers)
                 logger.info(f"{source_name}: {papers_found} papers collected")
+            if hasattr(collector, "collected_grants") and collector.collected_grants:
+                grants_found = len(collector.collected_grants)
+                all_grants.extend(collector.collected_grants)
+                logger.info(f"{source_name}: {grants_found} grants collected")
+            if hasattr(collector, "collected_patents") and collector.collected_patents:
+                patents_found = len(collector.collected_patents)
+                all_patents.extend(collector.collected_patents)
+                logger.info(f"{source_name}: {patents_found} patents collected")
             logger.info(f"{source_name}: {len(records)} records collected")
+            skipped_reason = getattr(collector, "skipped_reason", None)
             run_stats.append({
                 "source": source_name,
-                "status": "success",
+                "status": "skipped" if skipped_reason else "success",
                 "records_found": len(records),
+                "error_message": skipped_reason,
                 "started_at": started_at,
-                "metadata": {"papers_found": papers_found},
+                "metadata": {
+                    "papers_found": papers_found,
+                    "grants_found": grants_found,
+                    "patents_found": patents_found,
+                },
             })
         except Exception as e:
             logger.error(f"{source_name} collector failed: {e}", exc_info=True)
@@ -184,7 +215,7 @@ async def run_collectors(
                 "started_at": started_at,
             })
 
-    return all_records, all_papers, run_stats
+    return all_records, all_papers, all_grants, all_patents, run_stats
 
 
 async def process_records(
@@ -351,6 +382,9 @@ def store_results(
             "latest_paper_year": builder.latest_paper_year,
             "recent_paper_count": builder.recent_paper_count,
             "research_impact_score": builder.research_impact_score,
+            "grant_count": builder.grant_count,
+            "patent_count": builder.patent_count,
+            "funding_total": builder.funding_total,
             "student_status": "verified" if student_verif.is_student else "unverified",
             "student_confidence": student_verif.confidence,
             "student_signals": student_verif.signals,
@@ -551,10 +585,16 @@ async def main():
     logger.info(f"Loaded config from {CONFIG_DIR}")
 
     # Run collectors
-    records, collected_papers, run_stats = await run_collectors(config, args.sources)
+    records, collected_papers, collected_grants, collected_patents, run_stats = (
+        await run_collectors(config, args.sources)
+    )
     logger.info(f"Total raw records collected: {len(records)}")
     if collected_papers:
         logger.info(f"Total papers collected: {len(collected_papers)}")
+    if collected_grants:
+        logger.info(f"Total grants collected: {len(collected_grants)}")
+    if collected_patents:
+        logger.info(f"Total patents collected: {len(collected_patents)}")
 
     # Persist per-source run health so collector failures are visible on the
     # dashboard instead of surfacing as silently empty sections.
@@ -563,19 +603,28 @@ async def main():
         for stat in run_stats:
             storage.record_source_run(**stat)
 
-    # Store papers if any were collected
-    if collected_papers and not args.dry_run:
-        if storage.is_connected:
-            papers_written = storage.upsert_papers(collected_papers)
-            storage.record_source_run(
-                "papers",
-                run_status_for(len(collected_papers), papers_written),
-                records_found=len(collected_papers),
-                records_written=papers_written,
-                records_failed=len(collected_papers) - papers_written,
+    # Store papers/grants/patents if any were collected
+    if not args.dry_run and not storage.is_connected:
+        if collected_papers or collected_grants or collected_patents:
+            logger.warning(
+                "Supabase not connected — papers/grants/patents will not be stored"
             )
-        else:
-            logger.warning("Supabase not connected — papers will not be stored")
+    if not args.dry_run and storage.is_connected:
+        for label, rows, upsert in (
+            ("papers", collected_papers, storage.upsert_papers),
+            ("grants", collected_grants, storage.upsert_grants),
+            ("patents", collected_patents, storage.upsert_patents),
+        ):
+            if not rows:
+                continue
+            written = upsert(rows)
+            storage.record_source_run(
+                label,
+                run_status_for(len(rows), written),
+                records_found=len(rows),
+                records_written=written,
+                records_failed=len(rows) - written,
+            )
 
     if not records:
         logger.warning("No records collected. Exiting.")

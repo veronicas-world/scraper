@@ -45,6 +45,11 @@ class UnifiedBuilder:
     student_confidence: float = 0.0
     student_signals: list[str] = field(default_factory=list)
 
+    # Commercialization signals (NIH/NSF grants, patents)
+    grant_count: int = 0
+    patent_count: int = 0
+    funding_total: float = 0.0
+
     # GitHub stats
     github_followers: int = 0
     github_following: int = 0
@@ -82,6 +87,9 @@ class UnifiedBuilder:
             "latest_paper_year": self.latest_paper_year,
             "recent_paper_count": self.recent_paper_count,
             "research_impact_score": self.research_impact_score,
+            "grant_count": self.grant_count,
+            "patent_count": self.patent_count,
+            "funding_total": self.funding_total,
             "student_confidence": self.student_confidence,
             "student_signals": self.student_signals,
             "github_followers": self.github_followers,
@@ -205,6 +213,12 @@ class IdentityMerger:
                 )
             recent_count = int(extra.get("recent_paper_count", 0) or 0)
             builder.recent_paper_count = max(builder.recent_paper_count, recent_count)
+
+            # Commercialization signals are summed: collectors dedupe per
+            # grant/patent, and cross-source sums count distinct awards.
+            builder.grant_count += int(extra.get("grant_count", 0) or 0)
+            builder.patent_count += int(extra.get("patent_count", 0) or 0)
+            builder.funding_total += float(extra.get("funding_total", 0) or 0)
             paper_id = extra.get("paper_id") or record.source_url
             if s2_paper_count == 0 and record.source_platform in {
                 "arxiv",

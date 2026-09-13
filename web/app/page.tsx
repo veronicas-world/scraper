@@ -98,7 +98,9 @@ function HealthRows({ health }: { health: SourceHealth[] }) {
       ? "var(--drf)"
       : status === "partial"
         ? "var(--guild)"
-        : "#9c2b1b";
+        : status === "skipped"
+          ? "var(--sepia-2)"
+          : "#9c2b1b";
   return (
     <div>
       {health.map((row, idx) => (

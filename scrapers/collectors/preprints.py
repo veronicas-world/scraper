@@ -144,7 +144,7 @@ class PreprintCollector(BaseCollector):
             year = datetime.now().year
 
         category = (item.get("category") or "").replace("_", " ")
-        topics = canonicalize_topics([category, title])
+        topics = canonicalize_topics([category, title], known_only=True)
 
         authors = [
             {"name": name.strip(), "preprint_server": server_label}
