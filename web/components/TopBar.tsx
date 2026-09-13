@@ -1,9 +1,30 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 export function TopBar() {
+  const pathname = usePathname();
+
   return (
     <div className="topbar">
       <div className="topbar-inner">
+        {pathname !== "/" && (
+          <form
+            action="/search"
+            method="GET"
+            style={{ flex: "1 1 auto", maxWidth: "520px" }}
+          >
+            <input
+              type="text"
+              name="search"
+              placeholder="Search builders by name, university, or GitHub"
+              className="field"
+              aria-label="Search builders"
+            />
+          </form>
+        )}
+
         <div className="flex items-center gap-3">
           <Link href="/add" className="btn">
             Add Builder
