@@ -22,6 +22,14 @@ export interface Builder {
   bio: string | null;
   location: string | null;
   university: string | null;
+  degree_level: string | null;
+  research_topics: string[];
+  paper_count: number;
+  total_citations: number;
+  research_h_index: number;
+  latest_paper_year: number | null;
+  recent_paper_count: number;
+  research_impact_score: number;
   student_status: string;
   student_confidence: number;
   student_signals: string[];

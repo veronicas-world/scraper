@@ -31,6 +31,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/010_protect_top_prospects.sql` | Protect high-score, high-confidence student prospects |
 | `migrations/011_auto_protect_top_prospects.sql` | Automatically protect future top prospects as scores update |
 | `migrations/012_events.sql` | Events directory and structured result/team linkage |
+| `migrations/013_research_search.sql` | Degree, research-topic, paper-impact fields for advanced search |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -75,6 +76,11 @@ npm run dev
 ```
 
 Open http://localhost:3000 to see the dashboard.
+
+The Search page accepts structured filters and plain-language intent such as
+`top robotics PhD students with recent papers`, `undergrads in computer vision`,
+or `top biotech researchers at Stanford`. The parser is deterministic and
+does not require a paid AI API.
 
 ### 6. Deploy to Vercel
 

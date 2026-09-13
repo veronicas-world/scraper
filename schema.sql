@@ -16,6 +16,14 @@ CREATE TABLE IF NOT EXISTS builders (
     bio TEXT,
     location TEXT,
     university TEXT,
+    degree_level TEXT,
+    research_topics TEXT[] NOT NULL DEFAULT '{}',
+    paper_count INT NOT NULL DEFAULT 0,
+    total_citations INT NOT NULL DEFAULT 0,
+    research_h_index INT NOT NULL DEFAULT 0,
+    latest_paper_year INT,
+    recent_paper_count INT NOT NULL DEFAULT 0,
+    research_impact_score FLOAT NOT NULL DEFAULT 0,
     student_status TEXT DEFAULT 'unverified' CHECK (student_status IN ('verified', 'unverified', 'alumni')),
     student_confidence FLOAT DEFAULT 0.0,
     student_signals TEXT[] DEFAULT '{}',
@@ -41,6 +49,9 @@ CREATE INDEX IF NOT EXISTS idx_builders_score ON builders(builder_score DESC);
 CREATE INDEX IF NOT EXISTS idx_builders_university ON builders(university);
 CREATE INDEX IF NOT EXISTS idx_builders_github ON builders(github_username);
 CREATE INDEX IF NOT EXISTS idx_builders_tags ON builders USING GIN(tags);
+CREATE INDEX IF NOT EXISTS idx_builders_degree_level ON builders(degree_level);
+CREATE INDEX IF NOT EXISTS idx_builders_research_topics ON builders USING GIN(research_topics);
+CREATE INDEX IF NOT EXISTS idx_builders_research_impact ON builders(research_impact_score DESC);
 CREATE INDEX IF NOT EXISTS idx_builders_protected ON builders(is_protected)
     WHERE is_protected = TRUE;
 

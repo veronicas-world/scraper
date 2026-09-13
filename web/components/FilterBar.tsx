@@ -13,6 +13,11 @@ export function FilterBar({
   const hasFilters = Boolean(
     filters.tag ||
       filters.university ||
+      filters.topic ||
+      filters.degree_level ||
+      filters.min_papers ||
+      filters.min_citations ||
+      filters.recent_papers ||
       filters.min_score ||
       filters.search ||
       filters.source ||
@@ -60,6 +65,16 @@ export function FilterBar({
             />
           </div>
           <div className="md:col-span-2">
+            <input
+              type="text"
+              name="topic"
+              defaultValue={filters.topic || ""}
+              placeholder="Research topic"
+              className="field"
+              aria-label="Research topic"
+            />
+          </div>
+          <div className="md:col-span-2">
             <select
               name="student_status"
               defaultValue={filters.student_status || ""}
@@ -69,6 +84,20 @@ export function FilterBar({
               <option value="">All students</option>
               <option value="verified">Verified</option>
               <option value="unverified">Unverified</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="degree_level"
+              defaultValue={filters.degree_level || ""}
+              className="field"
+              aria-label="Degree level"
+            >
+              <option value="">Any degree</option>
+              <option value="undergraduate">Undergraduate</option>
+              <option value="masters">Master&apos;s</option>
+              <option value="phd">PhD</option>
+              <option value="postdoc">Postdoc</option>
             </select>
           </div>
           <div className="md:col-span-2">
@@ -100,6 +129,31 @@ export function FilterBar({
               <option value="50">Score 50+</option>
             </select>
           </div>
+          <div className="md:col-span-2">
+            <select
+              name="min_papers"
+              defaultValue={filters.min_papers || ""}
+              className="field"
+              aria-label="Minimum papers"
+            >
+              <option value="">Any paper count</option>
+              <option value="1">1+ papers</option>
+              <option value="3">3+ papers</option>
+              <option value="5">5+ papers</option>
+              <option value="10">10+ papers</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="recent_papers"
+              defaultValue={filters.recent_papers || ""}
+              className="field"
+              aria-label="Recent papers"
+            >
+              <option value="">Any paper recency</option>
+              <option value="true">Recent papers</option>
+            </select>
+          </div>
           <div className="md:col-span-3">
             <select
               name="sort"
@@ -112,6 +166,7 @@ export function FilterBar({
               <option value="followers">GitHub followers</option>
               <option value="repos">GitHub repos</option>
               <option value="commits">GitHub commits</option>
+              <option value="research">Research impact</option>
             </select>
           </div>
           <div className="md:col-span-2">

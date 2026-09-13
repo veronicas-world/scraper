@@ -25,11 +25,13 @@ import asyncio
 import logging
 import os
 import re
+from datetime import datetime
 from typing import Any
 
 import httpx
 
 from scrapers.collectors.base import BaseCollector, RawRecord
+from scrapers.research_topics import canonicalize_topics
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +54,9 @@ PAPER_SEARCH_QUERIES = [
     "software engineering AI",
     "systems machine learning",
     "federated learning",
+    "biotechnology machine learning",
+    "bioinformatics",
+    "computational biology",
     "multimodal learning",
 ]
 
@@ -137,6 +142,7 @@ class SemanticScholarCollector(BaseCollector):
         self.rate_limit_delay = 1.2 if self.api_key else 2.0
         # Collected papers for storage by main.py
         self.collected_papers: list[dict] = []
+        self.author_paper_signals: dict[str, list[dict[str, Any]]] = {}
 
     async def _api_get(
         self, client: httpx.AsyncClient, endpoint: str, params: dict
@@ -253,10 +259,19 @@ class SemanticScholarCollector(BaseCollector):
                     papers_found += len(papers)
                     query_papers += len(papers)
                     for paper in papers:
+                        paper_topics = canonicalize_topics(
+                            (paper.get("fieldsOfStudy") or []) + [query]
+                        )
+                        paper_year = paper.get("year")
                         for author in paper.get("authors", []):
                             aid = author.get("authorId")
                             if aid:
                                 all_author_ids.add(aid)
+                                self.author_paper_signals.setdefault(aid, []).append({
+                                    "paper_id": paper.get("paperId"),
+                                    "topics": paper_topics,
+                                    "year": paper_year,
+                                })
                         # Collect paper metadata for storage
                         self._collect_paper(paper)
 
@@ -329,6 +344,30 @@ class SemanticScholarCollector(BaseCollector):
                 citation_count = author.get("citationCount", 0) or 0
                 h_index = author.get("hIndex", 0) or 0
                 homepage = author.get("homepage", "") or ""
+                author_id = author.get("authorId")
+                paper_signals = self.author_paper_signals.get(author_id, [])
+                unique_signals = {
+                    signal.get("paper_id"): signal
+                    for signal in paper_signals
+                    if signal.get("paper_id")
+                }
+                paper_signals = list(unique_signals.values())
+                paper_years = [
+                    signal["year"]
+                    for signal in paper_signals
+                    if isinstance(signal.get("year"), int)
+                ]
+                current_year = datetime.now().year
+                recent_paper_count = sum(
+                    1
+                    for year in paper_years
+                    if year >= current_year - 2
+                )
+                research_topics = canonicalize_topics(
+                    topic
+                    for signal in paper_signals
+                    for topic in signal.get("topics", [])
+                )
 
                 # Check if any affiliation matches a target university
                 matched_university = self._match_university(affiliations)
@@ -352,15 +391,23 @@ class SemanticScholarCollector(BaseCollector):
                     university=matched_university,
                     bio=bio,
                     source_platform=self.platform_name,
-                    source_url=f"https://www.semanticscholar.org/author/{author.get('authorId', '')}",
+                    source_url=f"https://www.semanticscholar.org/author/{author_id or ''}",
                     extra={
-                        "s2_author_id": author.get("authorId"),
+                        "s2_author_id": author_id,
                         "s2_paper_count": paper_count,
                         "s2_citation_count": citation_count,
                         "s2_h_index": h_index,
                         "s2_affiliations": affiliations,
                         "s2_homepage": homepage,
                         "s2_likely_student": is_likely_student,
+                        "research_topics": research_topics,
+                        "latest_paper_year": max(paper_years) if paper_years else None,
+                        "recent_paper_count": recent_paper_count,
+                        "paper_ids": [
+                            signal["paper_id"]
+                            for signal in paper_signals
+                            if signal.get("paper_id")
+                        ],
                     },
                 )
 
@@ -371,7 +418,7 @@ class SemanticScholarCollector(BaseCollector):
                     f"h-index: {h_index}"
                 )
                 record.project_url = (
-                    f"https://www.semanticscholar.org/author/{author.get('authorId', '')}"
+                    f"https://www.semanticscholar.org/author/{author_id or ''}"
                 )
 
                 records.append(record)

@@ -123,6 +123,18 @@ class BuilderScorer:
             "source_platforms": builder.source_platforms,
         }
 
+        # 8. Research impact score (0-100, weighted at 10%)
+        research_score = builder.research_impact_score
+        components["research_impact"] = research_score
+        details["research_impact"] = {
+            "topics": builder.research_topics,
+            "paper_count": builder.paper_count,
+            "recent_paper_count": builder.recent_paper_count,
+            "total_citations": builder.total_citations,
+            "h_index": builder.research_h_index,
+            "latest_paper_year": builder.latest_paper_year,
+        }
+
         # Calculate weighted total
         total = 0.0
         for component, score in components.items():

@@ -28,6 +28,7 @@ class StudentVerification:
     is_student: bool
     confidence: float  # 0.0 to 1.0
     university: str | None = None
+    degree_level: str | None = None
     signals: list[str] = None
 
     def __post_init__(self):
@@ -70,6 +71,7 @@ class StudentDetector:
         """Analyze a raw record and return student verification result."""
         signals: list[str] = []
         university: str | None = None
+        degree_level = self._extract_degree_level(record.bio or "")
         confidence = 0.0
 
         # Signal 1: Bio keyword matching
@@ -134,8 +136,22 @@ class StudentDetector:
             is_student=is_student,
             confidence=confidence,
             university=university,
+            degree_level=degree_level,
             signals=signals,
         )
+
+    def _extract_degree_level(self, text: str) -> str | None:
+        """Normalize degree language found in a public profile or collector bio."""
+        text_lower = text.lower()
+        if re.search(r"\b(postdoc|post-doc|postdoctoral)\b", text_lower):
+            return "postdoc"
+        if re.search(r"\b(ph\.?d\.?|doctoral|doctorate)\b", text_lower):
+            return "phd"
+        if re.search(r"\b(master'?s?|m\.?s\.?|graduate student)\b", text_lower):
+            return "masters"
+        if re.search(r"\b(undergrad(?:uate)?|bachelor'?s?|college student)\b", text_lower):
+            return "undergraduate"
+        return None
 
     def _extract_university_from_text(self, text: str) -> str | None:
         """Try to find a university name in free text (e.g. bio)."""

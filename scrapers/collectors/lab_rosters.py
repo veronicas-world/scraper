@@ -29,6 +29,7 @@ from typing import Any
 import httpx
 
 from scrapers.collectors.base import BaseCollector, RawRecord
+from scrapers.research_topics import canonicalize_topics
 
 logger = logging.getLogger(__name__)
 
@@ -164,7 +165,13 @@ class LabRosterCollector(BaseCollector):
 
         lab_records: list[RawRecord] = []
         for author in seen_authors.values():
-            record = self._build_record(author, university, lab_name, lab_slug)
+            record = self._build_record(
+                author,
+                university,
+                lab_name,
+                lab_slug,
+                lab.get("focus_areas", []),
+            )
             if record:
                 lab_records.append(record)
 
@@ -179,6 +186,7 @@ class LabRosterCollector(BaseCollector):
         university: str,
         lab_name: str,
         lab_slug: str,
+        focus_areas: list[str],
     ) -> RawRecord | None:
         """Build a RawRecord from a matched S2 author, or None if unusable."""
         name = author.get("name", "") or ""
@@ -209,6 +217,8 @@ class LabRosterCollector(BaseCollector):
                 "s2_h_index": h_index,
                 "lab_name": lab_name,
                 "lab_slug": lab_slug,
+                "research_topics": canonicalize_topics(focus_areas + [lab_name]),
+                "degree_level": "phd" if is_likely_student else None,
             },
         )
 

@@ -206,6 +206,8 @@ async def process_records(
         builder.university = student_verif.university
         builder.student_confidence = student_verif.confidence
         builder.student_signals = student_verif.signals
+        if student_verif.degree_level and not builder.degree_level:
+            builder.degree_level = student_verif.degree_level
 
         # Enrich with GitHub data
         enrichment = enricher.enrich(builder)
@@ -273,6 +275,14 @@ def store_results(
             "bio": builder.bio,
             "location": builder.location,
             "university": builder.university,
+            "degree_level": builder.degree_level,
+            "research_topics": builder.research_topics,
+            "paper_count": builder.paper_count,
+            "total_citations": builder.total_citations,
+            "research_h_index": builder.research_h_index,
+            "latest_paper_year": builder.latest_paper_year,
+            "recent_paper_count": builder.recent_paper_count,
+            "research_impact_score": builder.research_impact_score,
             "student_status": "verified" if student_verif.is_student else "unverified",
             "student_confidence": student_verif.confidence,
             "student_signals": student_verif.signals,

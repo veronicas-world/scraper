@@ -7,6 +7,7 @@ import {
   BuilderFilters,
   fetchBuilders,
   fetchSchoolStats,
+  parseSearchIntent,
 } from "@/lib/queries";
 
 export const revalidate = 60;
@@ -47,10 +48,18 @@ export default async function SearchPage({
 }: {
   searchParams: BuilderFilters;
 }) {
-  const filters: BuilderFilters = { ...searchParams };
+  const filters: BuilderFilters = {
+    ...parseSearchIntent({ ...searchParams }).filters,
+    search: searchParams.search,
+  };
   const hasQuery = Boolean(
     filters.search ||
       filters.university ||
+      filters.topic ||
+      filters.degree_level ||
+      filters.min_papers ||
+      filters.min_citations ||
+      filters.recent_papers ||
       filters.tag ||
       filters.source ||
       filters.student_status ||

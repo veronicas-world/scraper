@@ -10,8 +10,9 @@ weights:
   hackathon_performance: 10 # Wins, prizes, number of hackathons
   tech_stack_relevance: 15  # Alignment with target stacks
   student_verification: 15  # Confidence of student status (up from 10 — manually verified prospects deserve credit)
-  online_presence: 15       # Twitter, papers, product launches, manual curation (up from 10)
+  online_presence: 5        # Twitter, papers, product launches, manual curation
   network_signals: 5        # Connections to other top builders, org memberships
+  research_impact: 10       # Paper volume, recency, citations, and h-index
 
 # Sub-scoring for GitHub activity
 github_activity:

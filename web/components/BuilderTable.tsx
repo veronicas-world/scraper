@@ -28,6 +28,7 @@ export function BuilderTable({
             {showRank && <th style={{ width: "56px" }}>#</th>}
             <th>Builder</th>
             <th>University</th>
+            <th>Research</th>
             <th style={{ width: "90px" }}>Score</th>
             <th>Programs</th>
             <th>Evidence</th>
@@ -75,6 +76,27 @@ export function BuilderTable({
                   builder.university
                 ) : (
                   <span style={{ color: "var(--sepia-3)" }}>—</span>
+                )}
+              </td>
+              <td style={{ minWidth: "170px" }}>
+                {(builder.research_topics || []).length > 0 ? (
+                  <div className="flex flex-wrap gap-1">
+                    {builder.research_topics.slice(0, 2).map((topic) => (
+                      <span key={topic} className="badge">
+                        {topic.replace(/-/g, " ")}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span style={{ color: "var(--sepia-3)" }}>—</span>
+                )}
+                {builder.paper_count > 0 && (
+                  <div
+                    className="num"
+                    style={{ fontSize: "11px", color: "var(--sepia-2)", marginTop: "4px" }}
+                  >
+                    {builder.paper_count} papers · {builder.total_citations.toLocaleString()} citations
+                  </div>
                 )}
               </td>
               <td>

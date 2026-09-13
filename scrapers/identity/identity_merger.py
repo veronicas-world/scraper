@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from scrapers.collectors.base import RawRecord
+from scrapers.research_topics import canonicalize_topics, compute_research_impact
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,14 @@ class UnifiedBuilder:
     bio: str | None = None
     location: str | None = None
     university: str | None = None
+    degree_level: str | None = None
+    research_topics: list[str] = field(default_factory=list)
+    paper_count: int = 0
+    total_citations: int = 0
+    research_h_index: int = 0
+    latest_paper_year: int | None = None
+    recent_paper_count: int = 0
+    research_impact_score: float = 0.0
     student_confidence: float = 0.0
     student_signals: list[str] = field(default_factory=list)
 
@@ -65,6 +74,14 @@ class UnifiedBuilder:
             "bio": self.bio,
             "location": self.location,
             "university": self.university,
+            "degree_level": self.degree_level,
+            "research_topics": self.research_topics,
+            "paper_count": self.paper_count,
+            "total_citations": self.total_citations,
+            "research_h_index": self.research_h_index,
+            "latest_paper_year": self.latest_paper_year,
+            "recent_paper_count": self.recent_paper_count,
+            "research_impact_score": self.research_impact_score,
             "student_confidence": self.student_confidence,
             "student_signals": self.student_signals,
             "github_followers": self.github_followers,
@@ -126,6 +143,8 @@ class IdentityMerger:
     def _merge_group(self, records: list[RawRecord]) -> UnifiedBuilder:
         """Merge a group of records that refer to the same person."""
         builder = UnifiedBuilder()
+        fallback_paper_ids: set[str] = set()
+        fallback_recent_paper_ids: set[str] = set()
 
         # Collect all values for each field and pick the best
         for record in records:
@@ -159,8 +178,34 @@ class IdentityMerger:
             if not builder.university and record.university:
                 builder.university = record.university
 
-            # GitHub stats (from github collector records)
             extra = record.extra or {}
+            if not builder.degree_level and extra.get("degree_level"):
+                builder.degree_level = extra["degree_level"]
+            builder.research_topics.extend(extra.get("research_topics", []))
+            builder.research_topics.extend(record.tech_stack)
+
+            s2_paper_count = int(extra.get("s2_paper_count", 0) or 0)
+            builder.paper_count = max(builder.paper_count, s2_paper_count)
+            builder.total_citations = max(
+                builder.total_citations, int(extra.get("s2_citation_count", 0) or 0)
+            )
+            builder.research_h_index = max(
+                builder.research_h_index, int(extra.get("s2_h_index", 0) or 0)
+            )
+            paper_year = extra.get("latest_paper_year")
+            if isinstance(paper_year, int):
+                builder.latest_paper_year = max(
+                    builder.latest_paper_year or paper_year, paper_year
+                )
+            recent_count = int(extra.get("recent_paper_count", 0) or 0)
+            builder.recent_paper_count = max(builder.recent_paper_count, recent_count)
+            paper_id = extra.get("paper_id") or record.source_url
+            if s2_paper_count == 0 and record.source_platform in {"arxiv", "semantic_scholar"}:
+                fallback_paper_ids.add(paper_id)
+                if recent_count:
+                    fallback_recent_paper_ids.add(paper_id)
+
+            # GitHub stats (from github collector records)
             if record.source_platform == "github":
                 builder.github_followers = max(
                     builder.github_followers, extra.get("followers", 0)
@@ -216,5 +261,16 @@ class IdentityMerger:
 
         # Sort top repos by stars (descending)
         builder.github_top_repos.sort(key=lambda r: r.get("stars", 0), reverse=True)
+        if builder.paper_count == 0:
+            builder.paper_count = len(fallback_paper_ids)
+        if builder.recent_paper_count == 0:
+            builder.recent_paper_count = len(fallback_recent_paper_ids)
+        builder.research_topics = canonicalize_topics(builder.research_topics)
+        builder.research_impact_score = compute_research_impact(
+            builder.paper_count,
+            builder.total_citations,
+            builder.research_h_index,
+            builder.recent_paper_count,
+        )
 
         return builder

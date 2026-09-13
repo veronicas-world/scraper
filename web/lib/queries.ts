@@ -13,6 +13,11 @@ import {
 export interface BuilderFilters {
   tag?: string;
   university?: string;
+  topic?: string;
+  degree_level?: string;
+  min_papers?: string;
+  min_citations?: string;
+  recent_papers?: string;
   min_score?: string;
   search?: string;
   source?: string;
@@ -27,7 +32,157 @@ export const SORT_FIELDS: Record<string, string> = {
   followers: "github_followers",
   repos: "github_total_repos",
   commits: "github_total_commits",
+  research: "research_impact_score",
 };
+
+const TOPIC_ALIASES: Record<string, string> = {
+  robotics: "robotics",
+  robotic: "robotics",
+  "computer vision": "computer-vision",
+  "computer-vision": "computer-vision",
+  "machine vision": "computer-vision",
+  biotech: "biotech",
+  biotechnology: "biotech",
+  bioinformatics: "biotech",
+  "computational biology": "biotech",
+  "deep learning": "deep-learning",
+  "machine learning": "machine-learning",
+  ml: "machine-learning",
+  nlp: "natural-language-processing",
+  "natural language processing": "natural-language-processing",
+  "reinforcement learning": "reinforcement-learning",
+  "artificial intelligence": "artificial-intelligence",
+  ai: "artificial-intelligence",
+  llm: "large-language-models",
+  llms: "large-language-models",
+  "large language models": "large-language-models",
+  hci: "human-computer-interaction",
+  "human-computer interaction": "human-computer-interaction",
+  security: "security",
+  cybersecurity: "security",
+  "data science": "data-science",
+};
+
+export function normalizeResearchTopic(value?: string): string | undefined {
+  if (!value) return undefined;
+  const normalized = value.trim().toLowerCase();
+  return TOPIC_ALIASES[normalized] || normalized.replace(/[^a-z0-9]+/g, "-");
+}
+
+export interface SearchIntent {
+  filters: BuilderFilters;
+  terms: string[];
+}
+
+export function parseSearchIntent(
+  filters: BuilderFilters
+): SearchIntent {
+  const raw = (filters.search || "").trim();
+  if (!raw) return { filters, terms: [] };
+
+  const text = raw.toLowerCase();
+  const next: BuilderFilters = { ...filters };
+  const terms: string[] = [];
+
+  const topicPatterns: Array<[string, string]> = [
+    ["computer vision", "computer-vision"],
+    ["machine vision", "computer-vision"],
+    ["reinforcement learning", "reinforcement-learning"],
+    ["natural language processing", "natural-language-processing"],
+    ["large language models", "large-language-models"],
+    ["deep learning", "deep-learning"],
+    ["machine learning", "machine-learning"],
+    ["artificial intelligence", "artificial-intelligence"],
+    ["bioinformatics", "biotech"],
+    ["computational biology", "biotech"],
+    ["biotechnology", "biotech"],
+    ["biotech", "biotech"],
+    ["robotics", "robotics"],
+    ["nlp", "natural-language-processing"],
+    ["hci", "human-computer-interaction"],
+    ["security", "security"],
+  ];
+  for (const [phrase, topic] of topicPatterns) {
+    if (text.includes(phrase)) {
+      next.topic ||= topic;
+      break;
+    }
+  }
+
+  const universityAliases: Array<[string, string]> = [
+    ["stanford", "Stanford University"],
+    ["mit", "Massachusetts Institute of Technology"],
+    ["massachusetts institute of technology", "Massachusetts Institute of Technology"],
+    ["harvard", "Harvard University"],
+    ["berkeley", "University of California, Berkeley"],
+    ["carnegie mellon", "Carnegie Mellon University"],
+    ["cmu", "Carnegie Mellon University"],
+    ["princeton", "Princeton University"],
+    ["cornell", "Cornell University"],
+    ["yale", "Yale University"],
+    ["columbia", "Columbia University"],
+    ["university of toronto", "University of Toronto"],
+    ["waterloo", "University of Waterloo"],
+  ];
+  for (const [phrase, university] of universityAliases) {
+    if (text.includes(phrase)) {
+      next.university ||= university;
+      break;
+    }
+  }
+
+  if (/\b(ph\.?d\.?|doctoral|doctorate)\b/.test(text)) {
+    next.degree_level ||= "phd";
+  } else if (/\b(master'?s?|m\.?s\.?|graduate)\b/.test(text)) {
+    next.degree_level ||= "masters";
+  } else if (/\b(undergrad(?:uate)?|bachelor'?s?|college student)\b/.test(text)) {
+    next.degree_level ||= "undergraduate";
+  } else if (/\b(postdoc|post-doc|postdoctoral)\b/.test(text)) {
+    next.degree_level ||= "postdoc";
+  }
+
+  if (/\b(recent|recently|latest|new|last year|past year)\b/.test(text)) {
+    next.recent_papers ||= "true";
+    next.min_papers ||= "1";
+  } else if (/\b(papers?|researchers?|research|authored)\b/.test(text)) {
+    next.min_papers ||= "1";
+  }
+
+  if (/\b(top|leading|best|highest|strongest)\b/.test(text)) {
+    next.sort ||= "research";
+  }
+
+  // Keep unparsed text available for name or institution searches, but avoid
+  // sending common intent words through the broad ilike search.
+  const stopwords = new Set([
+    "top", "leading", "best", "highest", "strongest", "recent", "recently",
+    "latest", "new", "last", "year", "past", "paper", "papers", "authored",
+    "author", "research", "researcher", "researchers", "students", "student",
+    "working", "in", "at", "with", "who", "have", "has", "the", "and", "of",
+    "phd", "doctoral", "doctorate", "undergrad", "undergraduate", "bachelor",
+    "masters", "master", "graduate", "postdoc", "postdoctoral", "undergrads",
+    "with",
+  ]);
+  let residualText = text;
+  for (const [phrase] of topicPatterns) {
+    residualText = residualText.replaceAll(phrase, " ");
+  }
+  for (const [phrase] of universityAliases) {
+    residualText = residualText.replaceAll(phrase, " ");
+  }
+  for (const word of residualText.replace(/[^a-z0-9-]+/g, " ").split(/\s+/)) {
+    if (word && !stopwords.has(word) && !topicPatterns.some(([phrase]) => phrase === word)) {
+      terms.push(word);
+    }
+  }
+  if (terms.length === 0) {
+    delete next.search;
+  } else {
+    next.search = terms.join(" ");
+  }
+
+  return { filters: next, terms };
+}
 
 export const SOURCE_LABELS: Record<string, string> = {
   github: "GitHub",
@@ -47,38 +202,59 @@ export async function fetchBuilders(
   filters: BuilderFilters,
   pageSize = 50
 ): Promise<{ builders: Builder[]; count: number; page: number }> {
-  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  const effectiveFilters = parseSearchIntent(filters).filters;
+  const page = Math.max(1, parseInt(effectiveFilters.page || "1", 10) || 1);
   const offset = (page - 1) * pageSize;
 
   let query = supabase
     .from("builders")
     .select("*", { count: "exact" })
     .range(offset, offset + pageSize - 1)
-    .order(SORT_FIELDS[filters.sort || "score"] || "builder_score", {
+    .order(SORT_FIELDS[effectiveFilters.sort || "score"] || "builder_score", {
       ascending: false,
     });
 
-  if (filters.tag === "both") {
+  if (effectiveFilters.tag === "both") {
     query = query.contains("tags", ["guild_candidate", "investment_candidate"]);
-  } else if (filters.tag) {
-    query = query.contains("tags", [filters.tag]);
+  } else if (effectiveFilters.tag) {
+    query = query.contains("tags", [effectiveFilters.tag]);
   }
-  if (filters.min_score) {
-    query = query.gte("builder_score", parseFloat(filters.min_score));
+  if (effectiveFilters.min_score) {
+    query = query.gte("builder_score", parseFloat(effectiveFilters.min_score));
   }
-  if (filters.university) {
-    query = query.ilike("university", `%${filters.university}%`);
+  if (effectiveFilters.university) {
+    query = query.ilike("university", `%${effectiveFilters.university}%`);
   }
-  if (filters.search) {
-    query = query.or(
-      `name.ilike.%${filters.search}%,github_username.ilike.%${filters.search}%,university.ilike.%${filters.search}%`
+  if (effectiveFilters.topic) {
+    query = query.contains("research_topics", [
+      normalizeResearchTopic(effectiveFilters.topic),
+    ]);
+  }
+  if (effectiveFilters.degree_level) {
+    query = query.eq("degree_level", effectiveFilters.degree_level);
+  }
+  if (effectiveFilters.min_papers) {
+    query = query.gte("paper_count", parseInt(effectiveFilters.min_papers, 10));
+  }
+  if (effectiveFilters.min_citations) {
+    query = query.gte(
+      "total_citations",
+      parseInt(effectiveFilters.min_citations, 10)
     );
   }
-  if (filters.source) {
-    query = query.contains("source_platforms", [filters.source]);
+  if (effectiveFilters.recent_papers === "true") {
+    query = query.gte("recent_paper_count", 1);
   }
-  if (filters.student_status) {
-    query = query.eq("student_status", filters.student_status);
+  if (effectiveFilters.search) {
+    query = query.or(
+      `name.ilike.%${effectiveFilters.search}%,github_username.ilike.%${effectiveFilters.search}%,university.ilike.%${effectiveFilters.search}%`
+    );
+  }
+  if (effectiveFilters.source) {
+    query = query.contains("source_platforms", [effectiveFilters.source]);
+  }
+  if (effectiveFilters.student_status) {
+    query = query.eq("student_status", effectiveFilters.student_status);
   }
 
   try {

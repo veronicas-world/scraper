@@ -25,6 +25,7 @@ import httpx
 import feedparser
 
 from scrapers.collectors.base import BaseCollector, RawRecord
+from scrapers.research_topics import canonicalize_topics
 
 logger = logging.getLogger(__name__)
 
@@ -107,7 +108,16 @@ class ArxivCollector(BaseCollector):
                         "paper_title": record.project_name,
                         "paper_abstract": record.project_description,
                         "paper_categories": record.extra.get("categories", []),
+                        "research_topics": canonicalize_topics(
+                            record.extra.get("categories", [])
+                            + [record.project_name or ""]
+                        ),
+                        "paper_id": record.source_url,
                         "paper_published": record.extra.get("published"),
+                        "latest_paper_year": self._paper_year(
+                            record.extra.get("published")
+                        ),
+                        "recent_paper_count": 1,
                         "author_affiliation": author.get("affiliation"),
                         "co_authors": [a["name"] for a in authors if a["name"] != author.get("name")],
                     },
@@ -118,6 +128,14 @@ class ArxivCollector(BaseCollector):
             f"arXiv: {len(unique_records)} papers -> {len(author_records)} author records"
         )
         return author_records
+
+    def _paper_year(self, published: str | None) -> int | None:
+        if not published:
+            return None
+        try:
+            return int(published[:4])
+        except (TypeError, ValueError):
+            return None
 
     async def _search_by_category(
         self, category: str, max_results: int, days_back: int
