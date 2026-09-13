@@ -32,6 +32,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/011_auto_protect_top_prospects.sql` | Automatically protect future top prospects as scores update |
 | `migrations/012_events.sql` | Events directory and structured result/team linkage |
 | `migrations/013_research_search.sql` | Degree, research-topic, paper-impact fields for advanced search |
+| `migrations/014_research_data_ingestion.sql` | Research table permissions for scraper and dashboard roles |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 

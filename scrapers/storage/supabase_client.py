@@ -168,6 +168,42 @@ class SupabaseStorage:
         logger.info(f"Stored {stored}/{len(papers)} papers in Supabase")
         return stored
 
+    def upsert_lab_members(self, members: list[dict[str, Any]]) -> int:
+        """Batch upsert discovered lab members."""
+        if not self._client or not members:
+            return 0
+
+        stored = 0
+        for i in range(0, len(members), 100):
+            batch = members[i:i + 100]
+            try:
+                self._client.table("lab_members").upsert(
+                    batch,
+                    on_conflict="lab_id,s2_author_id",
+                ).execute()
+                stored += len(batch)
+            except Exception as e:
+                logger.error(f"Failed to upsert lab members batch: {e}")
+        logger.info(f"Stored {stored}/{len(members)} lab members in Supabase")
+        return stored
+
+    def get_lab_ids(self, slugs: list[str]) -> dict[str, str]:
+        """Return lab IDs for configured lab slugs."""
+        if not self._client or not slugs:
+            return {}
+        try:
+            result = self._client.table("labs").select("id,slug").in_(
+                "slug", slugs
+            ).execute()
+            return {
+                row["slug"]: row["id"]
+                for row in (result.data or [])
+                if row.get("slug") and row.get("id")
+            }
+        except Exception as e:
+            logger.error(f"Failed to fetch lab IDs: {e}")
+            return {}
+
     def upsert_events(self, events: list[dict[str, Any]]) -> dict[str, str]:
         """Upsert the configured event catalog and return IDs by slug/name."""
         if not self._client or not events:

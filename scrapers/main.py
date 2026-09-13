@@ -258,6 +258,7 @@ def store_results(
     ],
     storage: SupabaseStorage,
     event_ids: dict[str, str] | None = None,
+    lab_catalog: list[dict[str, Any]] | None = None,
 ) -> int:
     """Store processed results in Supabase. Returns count of stored builders."""
     if not storage.is_connected:
@@ -265,6 +266,37 @@ def store_results(
         return 0
 
     stored = 0
+    lab_member_candidates: dict[tuple[str, str], dict[str, Any]] = {}
+    lab_catalog = lab_catalog or []
+
+    def lab_slug(name: str) -> str:
+        return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+    lab_slugs = {
+        lab_slug(lab["name"])
+        for lab in lab_catalog
+        if lab.get("name")
+    }
+    lab_slugs.update({
+        (record.extra or {}).get("lab_slug")
+        for builder, *_ in results
+        for record in builder.raw_records
+        if (record.extra or {}).get("lab_slug")
+    })
+    lab_ids = storage.get_lab_ids(sorted(lab_slugs))
+
+    def matching_lab_slugs(record: RawRecord) -> set[str]:
+        extra = record.extra or {}
+        matches = set()
+        if extra.get("lab_slug"):
+            matches.add(extra["lab_slug"])
+        affiliations = [value.lower() for value in extra.get("s2_affiliations", [])]
+        for lab in lab_catalog:
+            aliases = [value.lower() for value in lab.get("s2_affiliations", [])]
+            if any(alias in affiliation for alias in aliases for affiliation in affiliations):
+                matches.add(lab_slug(lab["name"]))
+        return matches
+
     for builder, score, student_verif, tags, highlights, enrichment in results:
         builder_data = {
             "name": builder.name,
@@ -325,6 +357,30 @@ def store_results(
 
         builder_id = storage.store_builder_full(builder_data, projects_data, sources_data)
         if builder_id:
+            for record in builder.raw_records:
+                extra = record.extra or {}
+                s2_author_id = extra.get("s2_author_id")
+                if not s2_author_id:
+                    continue
+                for matched_slug in matching_lab_slugs(record):
+                    lab_id = lab_ids.get(matched_slug)
+                    if not lab_id:
+                        continue
+                    lab_member_candidates[(lab_id, s2_author_id)] = {
+                        "lab_id": lab_id,
+                        "builder_id": builder_id,
+                        "name": record.name or builder.name or "Unknown researcher",
+                        "role": (
+                            "PhD student"
+                            if extra.get("degree_level") == "phd"
+                            or "phd student" in (record.bio or "").lower()
+                            else "Researcher"
+                        ),
+                        "is_current": True,
+                        "s2_author_id": s2_author_id,
+                        "source": "semantic_scholar",
+                    }
+
             if event_ids:
                 for p in builder.projects:
                     source_event = p.get("source_event")
@@ -364,6 +420,8 @@ def store_results(
             })
             stored += 1
 
+    if lab_member_candidates:
+        storage.upsert_lab_members(list(lab_member_candidates.values()))
     logger.info(f"Stored {stored}/{len(results)} builders in Supabase")
     return stored
 
@@ -477,7 +535,7 @@ async def main():
         storage = SupabaseStorage()
         if storage.is_connected:
             event_ids = storage.upsert_events(build_event_catalog(config))
-            store_results(results, storage, event_ids)
+            store_results(results, storage, event_ids, config.get("labs", []))
         else:
             logger.warning("Supabase not connected, falling back to JSON export")
             export_path = Path(args.export or "output/builders.json")
