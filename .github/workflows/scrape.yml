@@ -4,7 +4,12 @@ on:
   schedule:
     # Run every day at 6:00 AM UTC (2:00 AM ET)
     - cron: "0 6 * * *"
-  workflow_dispatch: # Allow manual trigger
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: "Collectors to run, space-separated (blank runs all)"
+        required: false
+        default: ""
 
 jobs:
   scrape:
@@ -31,8 +36,11 @@ jobs:
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
           PATENTSVIEW_API_KEY: ${{ secrets.PATENTSVIEW_API_KEY }}
+          # Read through the environment rather than interpolating the input
+          # straight into the shell command.
+          SOURCES: ${{ inputs.sources }}
         run: |
-          python -m scrapers.main --sources devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview sbir
+          python -m scrapers.main --sources ${SOURCES:-devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview sbir}
 
       - name: Upload results artifact
         if: always()
