@@ -287,6 +287,13 @@ export const SOURCE_LABELS: Record<string, string> = {
 // server-side; without this a cold request can exceed the Supabase timeout.
 const AGGREGATE_TTL = 300;
 
+// Cached fetchers throw on failure instead of returning empty fallbacks.
+// unstable_cache would otherwise persist the empty result for the whole
+// TTL, and a build would bake "0 builders" into the static pages — exactly
+// what happened when a build landed during the lab-roster ingest. A failed
+// build keeps the previous deployment promoted, and a failed revalidation
+// keeps serving the last good page; both beat silently wrong zeros.
+
 /* ---------------------------------- rows --------------------------------- */
 
 export async function fetchBuilders(
@@ -385,7 +392,7 @@ export const fetchTopBuilders = unstable_cache(
       return (data || []) as Builder[];
     } catch (e) {
       console.error("Failed to fetch top builders:", e);
-      return [];
+      throw e;
     }
   },
   ["top-builders"],
@@ -403,15 +410,6 @@ export interface Overview {
   highScore: number;
 }
 
-const EMPTY_OVERVIEW: Overview = {
-  total: 0,
-  guild: 0,
-  investment: 0,
-  both: 0,
-  verified: 0,
-  highScore: 0,
-};
-
 // One RPC instead of six exact-count queries: counting 40k+ rows per filter
 // separately exceeded the Supabase statement timeout.
 export const fetchOverview = unstable_cache(
@@ -420,7 +418,7 @@ export const fetchOverview = unstable_cache(
       const { data, error } = await supabase.rpc("get_overview");
       if (error) throw error;
       const row = (data || [])[0];
-      if (!row) return EMPTY_OVERVIEW;
+      if (!row) throw new Error("get_overview returned no rows");
       return {
         total: Number(row.total),
         guild: Number(row.guild),
@@ -431,7 +429,7 @@ export const fetchOverview = unstable_cache(
       };
     } catch (e) {
       console.error("Failed to fetch overview:", e);
-      return EMPTY_OVERVIEW;
+      throw e;
     }
   },
   ["overview"],
@@ -475,7 +473,7 @@ export const fetchSchoolStats = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch school stats:", e);
-      return [];
+      throw e;
     }
   },
   ["school-stats"],
@@ -555,7 +553,7 @@ export const fetchScoreDistribution = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch score distribution:", e);
-      return [];
+      throw e;
     }
   },
   ["score-distribution"],
@@ -578,7 +576,7 @@ export const fetchSourceCounts = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch source counts:", e);
-      return [];
+      throw e;
     }
   },
   ["source-counts"],
@@ -617,7 +615,7 @@ export const fetchSourceHealth = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch source health:", e);
-      return [];
+      throw e;
     }
   },
   ["source-health"],
@@ -644,7 +642,7 @@ export const fetchOutreachFunnel = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch outreach funnel:", e);
-      return [];
+      throw e;
     }
   },
   ["outreach-funnel"],
@@ -741,7 +739,7 @@ export const fetchLabsOverview = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch labs overview:", e);
-      return [];
+      throw e;
     }
   },
   ["labs-overview"],
@@ -877,6 +875,9 @@ export const fetchLinkedInStats = unstable_cache(
           .not("linkedin_url", "is", null)
           .eq("student_status", "verified"),
       ]);
+      for (const res of [totalRes, liRes, verifiedLiRes]) {
+        if (res.error) throw res.error;
+      }
       return {
         total: totalRes.count || 0,
         withLinkedIn: liRes.count || 0,
@@ -884,7 +885,7 @@ export const fetchLinkedInStats = unstable_cache(
       };
     } catch (e) {
       console.error("Failed to fetch LinkedIn stats:", e);
-      return { total: 0, withLinkedIn: 0, verifiedWithLinkedIn: 0 };
+      throw e;
     }
   },
   ["linkedin-stats"],
@@ -904,7 +905,7 @@ export const fetchTopPapers = unstable_cache(
       return (data || []) as Paper[];
     } catch (e) {
       console.error("Failed to fetch top papers:", e);
-      return [];
+      throw e;
     }
   },
   ["top-papers"],
@@ -929,7 +930,7 @@ export const fetchPaperFieldStats = unstable_cache(
       }));
     } catch (e) {
       console.error("Failed to fetch paper field stats:", e);
-      return [];
+      throw e;
     }
   },
   ["paper-field-stats"],
@@ -946,7 +947,7 @@ export const fetchEventsOverview = unstable_cache(
       return (data || []) as Event[];
     } catch (e) {
       console.error("Failed to fetch events overview:", e);
-      return [];
+      throw e;
     }
   },
   ["events-overview"],
