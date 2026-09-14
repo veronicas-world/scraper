@@ -111,6 +111,21 @@ export default async function BuilderProfilePage({
     `${Math.round(builder.student_confidence * 100)}% student confidence`,
   ].filter(Boolean) as string[];
 
+  const freshnessLabel = builder.needs_reverification
+    ? "Needs re-verification"
+    : builder.graduation_flag === "current_student"
+      ? "Current student signal"
+      : builder.graduation_flag === "possibly_graduated"
+        ? "Possibly graduated"
+        : "Position unclassified";
+  const freshnessColor = builder.needs_reverification
+    ? "var(--drf)"
+    : builder.graduation_flag === "current_student"
+      ? "var(--guild)"
+      : "var(--sepia)";
+  const formatCheckedAt = (value: string | null) =>
+    value ? new Date(value).toLocaleDateString() : "Not checked yet";
+
   return (
     <div>
       <Link
@@ -255,6 +270,58 @@ export default async function BuilderProfilePage({
                 Evidence: {builder.student_signals.join(" · ")}
               </p>
             )}
+          </Panel>
+
+          <Panel title="Position & freshness" meta={freshnessLabel}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <p className="label-mono" style={{ fontSize: "10px" }}>
+                  Current public organization
+                </p>
+                <p style={{ marginTop: "7px", color: "var(--ink-2)" }}>
+                  {builder.current_organization || "No current organization recorded"}
+                </p>
+                {builder.current_organization_type && (
+                  <p style={{ marginTop: "4px", fontSize: "12px", color: "var(--sepia-2)" }}>
+                    {builder.current_organization_type} · {builder.current_organization_source}
+                  </p>
+                )}
+              </div>
+              <div>
+                <p className="label-mono" style={{ fontSize: "10px" }}>
+                  Evidence status
+                </p>
+                <p style={{ marginTop: "7px", color: freshnessColor }}>
+                  {freshnessLabel}
+                </p>
+                <p style={{ marginTop: "4px", fontSize: "12px", color: "var(--sepia-2)" }}>
+                  Last reverified: {formatCheckedAt(builder.last_reverified_at)}
+                </p>
+              </div>
+            </div>
+            {builder.graduation_evidence && (
+              <p
+                style={{
+                  marginTop: "14px",
+                  fontSize: "12px",
+                  lineHeight: 1.55,
+                  color: "var(--sepia-2)",
+                }}
+              >
+                Evidence: {builder.graduation_evidence}
+              </p>
+            )}
+            <p
+              style={{
+                marginTop: "12px",
+                fontSize: "11.5px",
+                lineHeight: 1.5,
+                color: "var(--sepia-3)",
+              }}
+            >
+              GitHub checked {formatCheckedAt(builder.last_github_checked_at)} ·
+              OpenAlex checked {formatCheckedAt(builder.last_openalex_checked_at)}
+            </p>
           </Panel>
 
           <Panel title="Projects" meta={`${projects.length} tracked`} flush>

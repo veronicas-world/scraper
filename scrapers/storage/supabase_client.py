@@ -392,6 +392,159 @@ class SupabaseStorage:
             logger.error(f"Failed to insert builder snapshot: {e}")
             return None
 
+    def get_reverification_github_candidates(
+        self, limit: int = 500, min_score: float = 40
+    ) -> list[dict[str, Any]]:
+        """Return high-priority builders whose GitHub profiles can be checked."""
+        if not self._client:
+            return []
+
+        columns = (
+            "id,name,github_username,builder_score,tags,bio,student_status,"
+            "degree_level,university,last_github_checked_at,last_reverified_at"
+        )
+        candidates: dict[str, dict[str, Any]] = {}
+        try:
+            for query in (
+                self._client.table("builders")
+                .select(columns)
+                .gte("builder_score", min_score)
+                .neq("github_username", "")
+                .order("builder_score", desc=True)
+                .limit(limit),
+                self._client.table("builders")
+                .select(columns)
+                .contains("tags", ["guild_candidate"])
+                .neq("github_username", "")
+                .order("builder_score", desc=True)
+                .limit(limit),
+            ):
+                result = query.execute()
+                for row in result.data or []:
+                    if row.get("id") and row.get("github_username"):
+                        candidates[row["id"]] = row
+        except Exception as e:
+            logger.error(f"Failed to fetch GitHub reverify candidates: {e}")
+            return []
+
+        return sorted(
+            candidates.values(),
+            key=lambda row: float(row.get("builder_score") or 0),
+            reverse=True,
+        )[:limit]
+
+    def get_reverification_openalex_candidates(
+        self, limit: int = 3000
+    ) -> list[dict[str, Any]]:
+        """Return builders linked to one or more OpenAlex author IDs."""
+        if not self._client:
+            return []
+
+        try:
+            members: list[dict[str, Any]] = []
+            page_size = 1000
+            for offset in range(0, limit, page_size):
+                page = (
+                    self._client.table("lab_members")
+                    .select("builder_id,openalex_author_id")
+                    .range(offset, min(offset + page_size, limit) - 1)
+                    .execute()
+                ).data or []
+                members.extend(page)
+                if len(page) < page_size:
+                    break
+            author_ids_by_builder: dict[str, set[str]] = {}
+            for row in members:
+                builder_id = row.get("builder_id")
+                author_id = row.get("openalex_author_id")
+                if builder_id and author_id:
+                    author_ids_by_builder.setdefault(builder_id, set()).add(author_id)
+
+            if not author_ids_by_builder:
+                return []
+
+            builder_rows: dict[str, dict[str, Any]] = {}
+            builder_ids = list(author_ids_by_builder)
+            columns = (
+                "id,name,builder_score,student_status,degree_level,university,"
+                "last_openalex_checked_at,last_reverified_at"
+            )
+            for i in range(0, len(builder_ids), 100):
+                result = (
+                    self._client.table("builders")
+                    .select(columns)
+                    .in_("id", builder_ids[i:i + 100])
+                    .execute()
+                )
+                for row in result.data or []:
+                    builder_rows[row["id"]] = row
+
+            candidates = []
+            for builder_id, author_ids in author_ids_by_builder.items():
+                row = builder_rows.get(builder_id)
+                if not row:
+                    continue
+                candidates.append({
+                    **row,
+                    "openalex_author_ids": sorted(author_ids),
+                })
+            return candidates
+        except Exception as e:
+            logger.error(f"Failed to fetch OpenAlex reverify candidates: {e}")
+            return []
+
+    def upsert_builder_freshness(self, rows: list[dict[str, Any]]) -> int:
+        """Apply only freshness fields to existing builders."""
+        if not self._client or not rows:
+            return 0
+
+        stored = 0
+        for i in range(0, len(rows), 100):
+            try:
+                self._client.table("builders").upsert(
+                    rows[i:i + 100],
+                    on_conflict="id",
+                ).execute()
+                stored += len(rows[i:i + 100])
+            except Exception as e:
+                logger.error(f"Failed to update builder freshness batch: {e}")
+        logger.info(f"Updated freshness for {stored}/{len(rows)} builders")
+        return stored
+
+    def upsert_affiliation_snapshots(
+        self, rows: list[dict[str, Any]]
+    ) -> int:
+        """Upsert one daily affiliation observation per builder/source."""
+        if not self._client or not rows:
+            return 0
+
+        stored = 0
+        for i in range(0, len(rows), 100):
+            batch = rows[i:i + 100]
+            try:
+                self._client.table("affiliation_snapshots").upsert(
+                    batch,
+                    on_conflict="builder_id,source,observed_on",
+                ).execute()
+                stored += len(batch)
+            except Exception as e:
+                logger.error(f"Failed to upsert affiliation snapshot batch: {e}")
+        logger.info(f"Stored {stored}/{len(rows)} affiliation snapshots")
+        return stored
+
+    def refresh_freshness(self, stale_days: int = 90) -> int:
+        """Mark builders stale when their last successful check has aged out."""
+        if not self._client:
+            return 0
+        try:
+            result = self._client.rpc(
+                "refresh_freshness", {"p_stale_days": stale_days}
+            ).execute()
+            return int(result.data or 0)
+        except Exception as e:
+            logger.error(f"Failed to refresh builder freshness flags: {e}")
+            return 0
+
     def get_builders(
         self, limit: int = 100, offset: int = 0, min_score: float = 0, tags: list[str] | None = None
     ) -> list[dict[str, Any]]:

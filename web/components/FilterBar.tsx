@@ -24,6 +24,7 @@ export function FilterBar({
       filters.search ||
       filters.source ||
       filters.student_status ||
+      filters.freshness ||
       filters.sort
   );
 
@@ -86,6 +87,19 @@ export function FilterBar({
               <option value="">All students</option>
               <option value="verified">Verified</option>
               <option value="unverified">Unverified</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
+              name="freshness"
+              defaultValue={filters.freshness || ""}
+              className="field"
+              aria-label="Freshness status"
+            >
+              <option value="">Any freshness</option>
+              <option value="needs_review">Needs re-verification</option>
+              <option value="current_student">Current student signal</option>
+              <option value="possibly_graduated">Possibly graduated</option>
             </select>
           </div>
           <div className="md:col-span-2">

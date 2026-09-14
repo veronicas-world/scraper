@@ -50,6 +50,18 @@ export interface Builder {
   website_url: string | null;
   is_protected: boolean;
   notes: string | null;
+  openalex_author_id: string | null;
+  last_reverified_at: string | null;
+  last_student_evidence_at: string | null;
+  last_openalex_checked_at: string | null;
+  last_github_checked_at: string | null;
+  needs_reverification: boolean;
+  graduation_flag: "current_student" | "possibly_graduated" | "unknown";
+  graduation_evidence: string | null;
+  current_organization: string | null;
+  current_organization_type: string | null;
+  current_organization_source: string | null;
+  current_organization_seen_at: string | null;
   created_at: string;
   updated_at: string;
 }

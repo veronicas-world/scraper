@@ -40,6 +40,7 @@ from scrapers.collectors.nih_reporter import NIHReporterCollector
 from scrapers.collectors.nsf_awards import NSFAwardCollector
 from scrapers.collectors.patentsview import PatentsViewCollector
 from scrapers.collectors.sbir import SbirCollector
+from scrapers.collectors.reverify import ReverifyCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
@@ -161,6 +162,7 @@ async def run_collectors(
         "nsf_awards": NSFAwardCollector,
         "patentsview": PatentsViewCollector,
         "sbir": SbirCollector,
+        "reverify": ReverifyCollector,
     }
 
     active_sources = sources or list(collectors_map.keys())
@@ -195,22 +197,42 @@ async def run_collectors(
                 logger.info(f"{source_name}: {patents_found} patents collected")
             logger.info(f"{source_name}: {len(records)} records collected")
             skipped_reason = getattr(collector, "skipped_reason", None)
-            run_stats.append({
-                "source": source_name,
-                "status": "skipped" if skipped_reason else "success",
-                # Total across every record type, so papers/grants-only
-                # sources (preprints, sbir) don't misleadingly report zero.
-                "records_found": (
-                    len(records) + papers_found + grants_found + patents_found
-                ),
-                "error_message": skipped_reason,
-                "started_at": started_at,
-                "metadata": {
-                    "papers_found": papers_found,
-                    "grants_found": grants_found,
-                    "patents_found": patents_found,
-                },
-            })
+            collector_stats = getattr(collector, "run_stats", None)
+            if collector_stats:
+                records_found = int(collector_stats.get("records_found", 0))
+                records_written = int(collector_stats.get("records_written", 0))
+                records_failed = int(collector_stats.get("records_failed", 0))
+                run_stats.append({
+                    "source": source_name,
+                    "status": (
+                        "skipped"
+                        if skipped_reason
+                        else run_status_for(records_found, records_written)
+                    ),
+                    "records_found": records_found,
+                    "records_written": records_written,
+                    "records_failed": records_failed,
+                    "error_message": skipped_reason,
+                    "started_at": started_at,
+                    "metadata": collector_stats.get("metadata", {}),
+                })
+            else:
+                run_stats.append({
+                    "source": source_name,
+                    "status": "skipped" if skipped_reason else "success",
+                    # Total across every record type, so papers/grants-only
+                    # sources (preprints, sbir) don't misleadingly report zero.
+                    "records_found": (
+                        len(records) + papers_found + grants_found + patents_found
+                    ),
+                    "error_message": skipped_reason,
+                    "started_at": started_at,
+                    "metadata": {
+                        "papers_found": papers_found,
+                        "grants_found": grants_found,
+                        "patents_found": patents_found,
+                    },
+                })
         except Exception as e:
             logger.error(f"{source_name} collector failed: {e}", exc_info=True)
             run_stats.append({

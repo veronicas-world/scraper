@@ -38,6 +38,11 @@ const SAVED_SEARCHES = [
     hint: "Verified, recently updated",
   },
   {
+    label: "Needs re-verification",
+    href: "/search?freshness=needs_review&sort=score",
+    hint: "Profiles whose public position evidence is stale",
+  },
+  {
     label: "Research-heavy",
     href: "/search?source=arxiv&min_score=30",
     hint: "arXiv sourced, score 30+",
@@ -64,6 +69,7 @@ export default async function SearchPage({
       filters.tag ||
       filters.source ||
       filters.student_status ||
+      filters.freshness ||
       filters.min_score ||
       filters.sort
   );

@@ -3,6 +3,7 @@ import { Builder } from "@/lib/supabase";
 import type { SourceHealth } from "@/lib/queries";
 import {
   fetchOutreachFunnel,
+  fetchFreshnessOverview,
   fetchOverview,
   fetchSchoolStats,
   fetchScoreDistribution,
@@ -177,6 +178,7 @@ export default async function DashboardPage() {
     drfTop,
     funnel,
     health,
+    freshness,
   ] = await Promise.all([
     fetchOverview(),
     fetchScoreDistribution(),
@@ -186,6 +188,7 @@ export default async function DashboardPage() {
     fetchTopBuilders("investment_candidate", 6),
     fetchOutreachFunnel(),
     fetchSourceHealth(),
+    fetchFreshnessOverview(),
   ]);
 
   const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
@@ -238,6 +241,12 @@ export default async function DashboardPage() {
           value={overview.highScore}
           sub="High-conviction shortlist"
           href="/leaderboard?min_score=40"
+        />
+        <MetricTile
+          label="Needs re-verification"
+          value={freshness.needsReverification}
+          sub={`${freshness.possiblyGraduated.toLocaleString()} possibly graduated`}
+          href="/search?freshness=needs_review"
         />
       </div>
 

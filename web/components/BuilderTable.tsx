@@ -131,10 +131,26 @@ export function BuilderTable({
                   maxWidth: "220px",
                 }}
               >
-                {(builder.highlights || []).length > 0 ? (
-                  builder.highlights.slice(0, 2).join(" · ")
-                ) : (
-                  <span style={{ color: "var(--sepia-3)" }}>—</span>
+                <div>
+                  {(builder.highlights || []).length > 0
+                    ? builder.highlights.slice(0, 2).join(" · ")
+                    : <span style={{ color: "var(--sepia-3)" }}>—</span>}
+                </div>
+                {builder.needs_reverification && (
+                  <span
+                    className="badge"
+                    style={{ marginTop: "5px", color: "var(--drf)" }}
+                  >
+                    Needs re-verification
+                  </span>
+                )}
+                {builder.graduation_flag === "possibly_graduated" && (
+                  <span
+                    className="badge"
+                    style={{ marginTop: "5px", color: "var(--sepia)" }}
+                  >
+                    Possibly graduated
+                  </span>
                 )}
               </td>
               <td style={{ color: "var(--sepia)", fontSize: "13px" }}>

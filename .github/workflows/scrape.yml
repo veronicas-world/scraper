@@ -40,7 +40,7 @@ jobs:
           # straight into the shell command.
           SOURCES: ${{ inputs.sources }}
         run: |
-          python -m scrapers.main --sources ${SOURCES:-devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview sbir}
+          python -m scrapers.main --sources ${SOURCES:-devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview sbir reverify}
 
       - name: Upload results artifact
         if: always()

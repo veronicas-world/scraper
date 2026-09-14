@@ -40,6 +40,8 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/019_lab_members_openalex.sql` | OpenAlex author IDs on lab members; clears the name-matched rosters |
 | `migrations/020_rpc_statement_timeout.sql` | 60s statement timeout on dashboard RPCs so a busy database degrades to slow, never to zeros |
 | `migrations/021_search_papers.sql` | `search_papers()` RPC: title/author search, field, venue, year, and citation filters with sorting and pagination |
+| `migrations/022_builder_freshness.sql` | Reverification flags, current-position evidence, daily affiliation snapshots, and freshness rollups |
+| `migrations/023_freshness_rpc_timeout.sql` | 60s statement timeout for the freshness overview RPC |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -176,6 +178,7 @@ student-builder-discovery/
 - **NSF Awards** — tracks I-Corps and Partnerships for Innovation awards at target universities, an explicit commercialization signal, including public PI contact info
 - **PatentsView** — tracks university-assigned patents and their inventors (requires a free `PATENTSVIEW_API_KEY`; skips cleanly without one)
 - **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`
+- **Reverification** — refreshes public GitHub company/bio fields for the high-conviction shortlist and dated OpenAlex affiliations for lab-linked builders; it records evidence without silently changing scores or student status
 
 ### Ingestion health:
 Every collector and storage step writes a row to `source_runs`, and the

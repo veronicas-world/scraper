@@ -28,6 +28,7 @@ export type BuilderFilters = {
   search?: string;
   source?: string;
   student_status?: string;
+  freshness?: string;
   sort?: string;
   page?: string;
 }
@@ -277,6 +278,7 @@ export const SOURCE_LABELS: Record<string, string> = {
   nsf_awards: "NSF Awards",
   patentsview: "PatentsView",
   sbir: "SBIR / STTR",
+  reverify: "Freshness reverify",
   manual_prospect: "Prospecting",
   builders: "Builders (storage)",
   papers: "Papers (storage)",
@@ -369,6 +371,13 @@ export async function fetchBuilders(
   if (effectiveFilters.student_status) {
     query = query.eq("student_status", effectiveFilters.student_status);
   }
+  if (effectiveFilters.freshness === "needs_review") {
+    query = query.eq("needs_reverification", true);
+  } else if (effectiveFilters.freshness === "current_student") {
+    query = query.eq("graduation_flag", "current_student");
+  } else if (effectiveFilters.freshness === "possibly_graduated") {
+    query = query.eq("graduation_flag", "possibly_graduated");
+  }
 
   try {
     const { data, error, count } = await query;
@@ -436,6 +445,37 @@ export const fetchOverview = unstable_cache(
   },
   ["overview"],
   { revalidate: AGGREGATE_TTL }
+);
+
+export interface FreshnessOverview {
+  needsReverification: number;
+  possiblyGraduated: number;
+  currentStudents: number;
+  openalexChecked: number;
+  githubChecked: number;
+}
+
+export const fetchFreshnessOverview = unstable_cache(
+  async (): Promise<FreshnessOverview> => {
+    try {
+      const { data, error } = await supabase.rpc("get_freshness_overview");
+      if (error) throw error;
+      const row = (data || [])[0];
+      if (!row) throw new Error("get_freshness_overview returned no rows");
+      return {
+        needsReverification: Number(row.needs_reverification),
+        possiblyGraduated: Number(row.possibly_graduated),
+        currentStudents: Number(row.current_students),
+        openalexChecked: Number(row.openalex_checked),
+        githubChecked: Number(row.github_checked),
+      };
+    } catch (e) {
+      console.error("Failed to fetch freshness overview:", e);
+      throw e;
+    }
+  },
+  ["freshness-overview"],
+  { revalidate: 300 }
 );
 
 /* --------------------------------- schools ------------------------------- */

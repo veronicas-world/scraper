@@ -5,6 +5,16 @@
 linkedin:
   max_enrich_per_run: 500  # Max builders to check per run (each makes 1-2 HTTP requests)
 
+reverify:
+  # Re-check existing public profile evidence without changing scores or
+  # student_status. OpenAlex covers lab-linked builders; GitHub prioritizes
+  # the high-conviction and Guild shortlist.
+  max_github_profiles: 500
+  github_min_score: 40
+  github_stale_days: 30
+  max_openalex_builders: 3000
+  openalex_stale_days: 90
+
 events:
   # Curated public demo days and showcases. Hackathons are derived from the
   # devpost catalog below and synced into the same events directory.
