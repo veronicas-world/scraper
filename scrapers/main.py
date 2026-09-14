@@ -198,7 +198,11 @@ async def run_collectors(
             run_stats.append({
                 "source": source_name,
                 "status": "skipped" if skipped_reason else "success",
-                "records_found": len(records),
+                # Total across every record type, so papers/grants-only
+                # sources (preprints, sbir) don't misleadingly report zero.
+                "records_found": (
+                    len(records) + papers_found + grants_found + patents_found
+                ),
                 "error_message": skipped_reason,
                 "started_at": started_at,
                 "metadata": {
@@ -361,7 +365,14 @@ def store_results(
             for value in (extra.get("s2_affiliations") or extra.get("affiliations") or [])
         ]
         for lab in lab_catalog:
-            aliases = [value.lower() for value in lab.get("s2_affiliations", [])]
+            aliases = [
+                value.lower()
+                for value in (
+                    lab.get("openalex_affiliations")
+                    or lab.get("s2_affiliations")
+                    or []
+                )
+            ]
             if any(alias in affiliation for alias in aliases for affiliation in affiliations):
                 matches.add(lab_slug(lab["name"]))
         return matches
@@ -431,14 +442,16 @@ def store_results(
         if builder_id:
             for record in builder.raw_records:
                 extra = record.extra or {}
+                openalex_author_id = extra.get("openalex_author_id")
                 s2_author_id = extra.get("s2_author_id")
-                if not s2_author_id:
+                author_id = openalex_author_id or s2_author_id
+                if not author_id:
                     continue
                 for matched_slug in matching_lab_slugs(record):
                     lab_id = lab_ids.get(matched_slug)
                     if not lab_id:
                         continue
-                    lab_member_candidates[(lab_id, s2_author_id)] = {
+                    lab_member_candidates[(lab_id, author_id)] = {
                         "lab_id": lab_id,
                         "builder_id": builder_id,
                         "name": record.name or builder.name or "Unknown researcher",
@@ -449,8 +462,11 @@ def store_results(
                             else "Researcher"
                         ),
                         "is_current": True,
+                        "openalex_author_id": openalex_author_id,
                         "s2_author_id": s2_author_id,
-                        "source": "semantic_scholar",
+                        "source": (
+                            "openalex" if openalex_author_id else "semantic_scholar"
+                        ),
                     }
 
             if event_ids:
@@ -495,9 +511,17 @@ def store_results(
     members_found = len(lab_member_candidates)
     members_written = 0
     if lab_member_candidates:
-        members_written = storage.upsert_lab_members(
-            list(lab_member_candidates.values())
-        )
+        # A merged builder can carry several S2 author IDs, but the table
+        # enforces one row per (lab_id, builder_id) — collapse to that.
+        seen_member_keys: set[tuple[str, str]] = set()
+        member_rows = []
+        for row in lab_member_candidates.values():
+            key = (row["lab_id"], row.get("builder_id") or row["s2_author_id"])
+            if key in seen_member_keys:
+                continue
+            seen_member_keys.add(key)
+            member_rows.append(row)
+        members_written = storage.upsert_lab_members(member_rows)
     storage.record_source_run(
         "lab_members",
         run_status_for(members_found, members_written),

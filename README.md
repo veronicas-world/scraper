@@ -36,6 +36,8 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/015_source_runs.sql` | Ingestion run tracking and the `get_source_health()` dashboard RPC |
 | `migrations/016_openalex_papers.sql` | OpenAlex/DOI paper identity so non-S2 papers dedupe cleanly |
 | `migrations/017_commercialization.sql` | Grants and patents tables plus builder funding rollups |
+| `migrations/018_builder_commercialization.sql` | `get_builder_grants()` / `get_builder_patents()` profile RPCs |
+| `migrations/019_lab_members_openalex.sql` | OpenAlex author IDs on lab members; clears the name-matched rosters |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -171,7 +173,7 @@ student-builder-discovery/
 - **NIH RePORTER** — finds PIs with active federal grants in AI/biotech topics at US/Canada organizations; grants and funding totals roll up onto builder profiles
 - **NSF Awards** — tracks I-Corps and Partnerships for Innovation awards at target universities, an explicit commercialization signal, including public PI contact info
 - **PatentsView** — tracks university-assigned patents and their inventors (requires a free `PATENTSVIEW_API_KEY`; skips cleanly without one)
-- **Lab rosters** — tracks research-lab membership via Semantic Scholar author affiliation signals
+- **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`
 
 ### Ingestion health:
 Every collector and storage step writes a row to `source_runs`, and the

@@ -291,7 +291,10 @@ class SupabaseStorage:
             try:
                 self._client.table("lab_members").upsert(
                     batch,
-                    on_conflict="lab_id,s2_author_id",
+                    # builder_id is always set by the caller, and its unique
+                    # constraint is the one the table actually enforces on
+                    # every row (author IDs are nullable per source).
+                    on_conflict="lab_id,builder_id",
                 ).execute()
                 stored += len(batch)
             except Exception as e:

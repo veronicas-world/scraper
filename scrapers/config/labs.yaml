@@ -4,6 +4,12 @@
 #
 # The `s2_affiliations` field lists strings to search for in author affiliation
 # data. Multiple aliases help catch variant spellings and abbreviations.
+#
+# Rosters are matched against the affiliation text printed on publications
+# (OpenAlex `raw_affiliation_strings`), so aliases must be strings authors
+# actually write on papers — "MIT Distributed Robotics Lab" works, a lab's
+# website branding usually does not. Add `openalex_affiliations` to override
+# the alias list for a lab without changing its display name.
 
 labs:
   # === MIT ===
@@ -252,6 +258,11 @@ labs:
     s2_affiliations:
       - "Princeton NLP"
       - "Princeton Natural Language Processing"
+    openalex_affiliations:
+      # The group publishes under Princeton's language-and-AI initiative
+      # rather than an "NLP lab" string.
+      - "Princeton Language and Intelligence"
+      - "Princeton NLP"
     description: "NLP research at Princeton, known for work on language understanding, reasoning, and LLM capabilities."
 
   - name: "Cornell Tech"
@@ -279,6 +290,9 @@ labs:
     department: "Natural Language Processing Group"
     website: "https://nlp.cs.utexas.edu/"
     focus_areas: ["NLP", "LLMs", "reasoning"]
+    # No publication-visible lab string exists: members print only
+    # "The University of Texas at Austin", which would match the whole
+    # university. Roster stays empty until a lab-level string appears.
     s2_affiliations:
       - "UT Austin NLP"
       - "University of Texas NLP"

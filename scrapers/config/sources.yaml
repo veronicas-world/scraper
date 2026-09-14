@@ -475,6 +475,16 @@ arxiv:
     - "University of Toronto Computer Science"
     - "Toronto NLP"
 
+lab_rosters:
+  # Lab members come from OpenAlex affiliation strings printed on papers
+  # (free, no key; OPENALEX_EMAIL joins the polite pool). Lab definitions and
+  # their affiliation aliases live in labs.yaml.
+  from_year: 2021
+  max_pages_per_alias: 2
+  # Large labs match well over a thousand authors; keep the most recently
+  # active ones so rosters stay current and lab pages stay light.
+  max_members_per_lab: 300
+
 semantic_scholar:
   # Semantic Scholar Academic Graph API (free, no auth required)
   # Has author affiliations — much better university coverage than arXiv
