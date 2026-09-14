@@ -127,6 +127,7 @@ export interface LabMember {
   end_year: number | null;
   is_current: boolean;
   s2_author_id: string | null;
+  openalex_author_id: string | null;
   source: string;
 }
 
