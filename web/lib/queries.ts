@@ -12,7 +12,9 @@ import {
   Patent,
 } from "./supabase";
 
-export interface BuilderFilters {
+// A type alias (not an interface) so it satisfies the generic record types in
+// buildQueryString and Pagination via TypeScript's implicit index signature.
+export type BuilderFilters = {
   tag?: string;
   university?: string;
   topic?: string;
@@ -894,6 +896,123 @@ export const fetchLinkedInStats = unstable_cache(
 
 /* --------------------------------- papers -------------------------------- */
 
+// A type alias (not an interface) so it satisfies the generic record types in
+// buildQueryString and Pagination via TypeScript's implicit index signature.
+export type PaperFilters = {
+  search?: string;
+  field?: string;
+  venue_type?: string;
+  min_year?: string;
+  min_citations?: string;
+  sort?: string;
+  page?: string;
+}
+
+export const PAPER_SORTS: Record<string, string> = {
+  citations: "Most cited",
+  importance: "Importance score",
+  year: "Newest",
+};
+
+// fields_of_study mixes S2 domains (title case), curated topic slugs, and
+// raw OpenAlex topic strings (1,222 distinct values and counting). Offer the
+// curated set — every real domain plus topics with meaningful coverage —
+// instead of the full long tail.
+export const PAPER_FIELD_OPTIONS: Array<{
+  value: string;
+  label: string;
+  group: "Domain" | "Topic";
+}> = [
+  { value: "Computer Science", label: "Computer Science", group: "Domain" },
+  { value: "Medicine", label: "Medicine", group: "Domain" },
+  { value: "Mathematics", label: "Mathematics", group: "Domain" },
+  { value: "Engineering", label: "Engineering", group: "Domain" },
+  { value: "Biology", label: "Biology", group: "Domain" },
+  { value: "Psychology", label: "Psychology", group: "Domain" },
+  { value: "Physics", label: "Physics", group: "Domain" },
+  { value: "Sociology", label: "Sociology", group: "Domain" },
+  { value: "Economics", label: "Economics", group: "Domain" },
+  { value: "Business", label: "Business", group: "Domain" },
+  { value: "Materials Science", label: "Materials Science", group: "Domain" },
+  { value: "Political Science", label: "Political Science", group: "Domain" },
+  { value: "Chemistry", label: "Chemistry", group: "Domain" },
+  {
+    value: "Environmental Science",
+    label: "Environmental Science",
+    group: "Domain",
+  },
+  { value: "Geography", label: "Geography", group: "Domain" },
+  { value: "biotech", label: "Biotech", group: "Topic" },
+  {
+    value: "computational-biology",
+    label: "Computational biology",
+    group: "Topic",
+  },
+  { value: "protein-design", label: "Protein design", group: "Topic" },
+  { value: "robotics", label: "Robotics", group: "Topic" },
+  { value: "gene-editing", label: "Gene editing", group: "Topic" },
+  { value: "rna-therapeutics", label: "RNA therapeutics", group: "Topic" },
+  {
+    value: "large-language-models",
+    label: "Large language models",
+    group: "Topic",
+  },
+  { value: "computer-vision", label: "Computer vision", group: "Topic" },
+  {
+    value: "reinforcement-learning",
+    label: "Reinforcement learning",
+    group: "Topic",
+  },
+  {
+    value: "artificial-intelligence",
+    label: "Artificial intelligence",
+    group: "Topic",
+  },
+  { value: "machine-learning", label: "Machine learning", group: "Topic" },
+  { value: "topic-modeling", label: "Topic modeling", group: "Topic" },
+  { value: "systems", label: "Systems", group: "Topic" },
+  { value: "synthetic-biology", label: "Synthetic biology", group: "Topic" },
+  { value: "single-cell-omics", label: "Single-cell omics", group: "Topic" },
+  { value: "neuroscience", label: "Neuroscience", group: "Topic" },
+  {
+    value: "natural-language-processing",
+    label: "Natural language processing",
+    group: "Topic",
+  },
+  { value: "security", label: "Security", group: "Topic" },
+];
+
+// Uncached by design: filter combinations and page windows are per-request,
+// like fetchBuilders. The RPC rows each carry the windowed match total.
+export async function fetchPapers(
+  filters: PaperFilters,
+  pageSize = 25
+): Promise<{ papers: Paper[]; count: number; page: number }> {
+  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  try {
+    const { data, error } = await supabase.rpc("search_papers", {
+      p_search: filters.search?.trim() || null,
+      p_field: filters.field || null,
+      p_venue_type: filters.venue_type || null,
+      p_min_year: filters.min_year ? parseInt(filters.min_year, 10) : null,
+      p_min_citations: filters.min_citations
+        ? parseInt(filters.min_citations, 10)
+        : null,
+      p_sort:
+        filters.sort && PAPER_SORTS[filters.sort] ? filters.sort : "citations",
+      p_limit_count: pageSize,
+      p_offset_count: (page - 1) * pageSize,
+    });
+    if (error) throw error;
+    const rows = (data || []) as Array<Paper & { total: number }>;
+    const count = rows.length > 0 ? Number(rows[0].total) : 0;
+    return { papers: rows, count, page };
+  } catch (e) {
+    console.error("Failed to fetch papers:", e);
+    return { papers: [], count: 0, page };
+  }
+}
+
 export const fetchTopPapers = unstable_cache(
   async (limit = 50, minYear = 2020): Promise<Paper[]> => {
     try {
@@ -985,12 +1104,12 @@ export async function fetchEventResults(slug: string): Promise<EventResult[]> {
 /* --------------------------------- helpers ------------------------------- */
 
 export function buildQueryString(
-  filters: BuilderFilters,
-  overrides: Partial<BuilderFilters> = {}
+  filters: Record<string, string | undefined>,
+  overrides: Partial<Record<string, string | undefined>> = {}
 ): string {
   const merged = { ...filters, ...overrides };
   const params = new URLSearchParams();
-  (Object.keys(merged) as (keyof BuilderFilters)[]).forEach((key) => {
+  Object.keys(merged).forEach((key) => {
     const value = merged[key];
     if (value && !(key === "page" && value === "1")) {
       params.set(key, String(value));

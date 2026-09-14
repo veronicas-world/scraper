@@ -1,29 +1,44 @@
-import Link from "next/link";
 import { PageHead, Panel, EmptyState, BarRow } from "@/components/ui";
-import { fetchTopPapers, fetchPaperFieldStats } from "@/lib/queries";
+import { Pagination } from "@/components/Pagination";
+import { PaperFilterBar } from "@/components/PaperFilterBar";
+import {
+  fetchPapers,
+  fetchPaperFieldStats,
+  type PaperFilters,
+} from "@/lib/queries";
 
-export const revalidate = 300;
+export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
-export default async function PapersPage() {
-  const [papers, fieldStats] = await Promise.all([
-    fetchTopPapers(100, 2020),
+const PAGE_SIZE = 25;
+
+export default async function PapersPage({
+  searchParams,
+}: {
+  searchParams: PaperFilters;
+}) {
+  const [{ papers, count, page }, fieldStats] = await Promise.all([
+    fetchPapers(searchParams, PAGE_SIZE),
     fetchPaperFieldStats(),
   ]);
 
+  const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
   const maxFieldCount = Math.max(...fieldStats.map((f) => f.paper_count), 1);
 
   return (
     <div>
       <PageHead
         eyebrow="Discover"
-        title="Formative Papers"
-        description="Papers ranked by importance — combining influential citation count (how many papers substantively build on this work), citation velocity, and venue prestige. Data from Semantic Scholar."
+        title="Papers"
+        description="Search the full research corpus by title, author, field, venue, year, and citations, then rank it by citations, importance score, or recency. Importance scoring combines influential citations, citation velocity, and venue prestige."
       />
+
+      <PaperFilterBar filters={searchParams} matches={count} />
 
       {papers.length === 0 ? (
         <EmptyState
-          title="No papers ranked yet."
-          hint="Papers are collected and scored during Semantic Scholar scraper runs. Trigger a manual run from GitHub Actions to populate this page."
+          title="No papers match these filters."
+          hint="Try clearing a filter or searching a different title or author name."
         />
       ) : (
         <div className="flex flex-col" style={{ gap: "24px" }}>
@@ -48,13 +63,14 @@ export default async function PapersPage() {
           <div className="panel">
             <div className="panel-head">
               <p className="label-mono" style={{ fontSize: "10.5px" }}>
-                Top Papers by Importance
+                Papers
               </p>
               <span
                 className="num"
                 style={{ fontSize: "11.5px", color: "var(--sepia-2)" }}
               >
-                {papers.length} papers
+                {count.toLocaleString()} papers · page{" "}
+                {page.toLocaleString()} of {totalPages.toLocaleString()}
               </span>
             </div>
             <div className="panel-body-flush">
@@ -75,7 +91,9 @@ export default async function PapersPage() {
                   <tbody>
                     {papers.map((paper, idx) => (
                       <tr key={paper.id}>
-                        <td className="rank">{idx + 1}</td>
+                        <td className="rank">
+                          {(page - 1) * PAGE_SIZE + idx + 1}
+                        </td>
                         <td style={{ minWidth: "200px" }}>
                           {paper.s2_url || paper.doi ? (
                             <a
@@ -173,6 +191,13 @@ export default async function PapersPage() {
               </div>
             </div>
           </div>
+
+          <Pagination
+            basePath="/papers"
+            filters={searchParams}
+            page={page}
+            totalPages={totalPages}
+          />
         </div>
       )}
     </div>

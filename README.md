@@ -38,6 +38,8 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/017_commercialization.sql` | Grants and patents tables plus builder funding rollups |
 | `migrations/018_builder_commercialization.sql` | `get_builder_grants()` / `get_builder_patents()` profile RPCs |
 | `migrations/019_lab_members_openalex.sql` | OpenAlex author IDs on lab members; clears the name-matched rosters |
+| `migrations/020_rpc_statement_timeout.sql` | 60s statement timeout on dashboard RPCs so a busy database degrades to slow, never to zeros |
+| `migrations/021_search_papers.sql` | `search_papers()` RPC: title/author search, field, venue, year, and citation filters with sorting and pagination |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 

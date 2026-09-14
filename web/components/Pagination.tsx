@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BuilderFilters, buildQueryString } from "@/lib/queries";
+import { buildQueryString } from "@/lib/queries";
 
 export function Pagination({
   basePath,
@@ -8,7 +8,7 @@ export function Pagination({
   totalPages,
 }: {
   basePath: string;
-  filters: BuilderFilters;
+  filters: Record<string, string | undefined>;
   page: number;
   totalPages: number;
 }) {

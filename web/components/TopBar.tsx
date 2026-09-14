@@ -3,13 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// Entity pages have their own contextual search and filters, so the
+// builder-person search is out of place there.
+const ENTITY_SEARCH_ROUTES = ["/papers", "/labs", "/events", "/schools"];
+
 export function TopBar() {
   const pathname = usePathname();
+  const hideBuilderSearch =
+    pathname === "/" ||
+    ENTITY_SEARCH_ROUTES.some((route) => pathname.startsWith(route));
 
   return (
     <div className="topbar">
       <div className="topbar-inner">
-        {pathname !== "/" && (
+        {!hideBuilderSearch && (
           <form
             action="/search"
             method="GET"
