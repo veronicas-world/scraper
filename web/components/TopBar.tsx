@@ -33,6 +33,9 @@ export function TopBar() {
         )}
 
         <div className="flex items-center gap-3">
+          <Link href="/dashboard" className="btn">
+            Dashboard
+          </Link>
           <Link href="/add" className="btn">
             Add Builder
           </Link>

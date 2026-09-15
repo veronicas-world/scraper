@@ -10,7 +10,10 @@ const groups: {
 }[] = [
   {
     label: "Overview",
-    items: [{ href: "/", label: "Dashboard" }],
+    items: [
+      { href: "/", label: "Discover" },
+      { href: "/dashboard", label: "Dashboard" },
+    ],
   },
   {
     label: "Discover",

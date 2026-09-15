@@ -18,6 +18,7 @@ export type BuilderFilters = {
   tag?: string;
   university?: string;
   topic?: string;
+  topics?: string;
   degree_level?: string;
   min_papers?: string;
   min_citations?: string;
@@ -133,6 +134,8 @@ export function parseSearchIntent(
   const terms: string[] = [];
 
   const topicPatterns: Array<[string, string]> = [
+    ["ai/ml", "machine-learning"],
+    ["ai ml", "machine-learning"],
     ["computer vision", "computer-vision"],
     ["machine vision", "computer-vision"],
     ["reinforcement learning", "reinforcement-learning"],
@@ -195,7 +198,7 @@ export function parseSearchIntent(
     }
   }
 
-  if (/\b(ph\.?d\.?|doctoral|doctorate)\b/.test(text)) {
+  if (/\b(ph\.?d\.?s?|doctoral|doctorate)\b/.test(text)) {
     next.degree_level ||= "phd";
   } else if (/\b(master'?s?|m\.?s\.?|graduate)\b/.test(text)) {
     next.degree_level ||= "masters";
@@ -237,8 +240,9 @@ export function parseSearchIntent(
     "top", "leading", "best", "highest", "strongest", "recent", "recently",
     "latest", "new", "last", "year", "past", "paper", "papers", "authored",
     "author", "research", "researcher", "researchers", "students", "student",
-    "working", "in", "at", "with", "who", "have", "has", "the", "and", "of",
-    "phd", "doctoral", "doctorate", "undergrad", "undergraduate", "bachelor",
+    "engineer", "engineers", "working", "in", "at", "with", "who", "have",
+    "has", "the", "and", "of",
+    "phd", "phds", "doctoral", "doctorate", "only", "undergrad", "undergraduate", "bachelor",
     "masters", "master", "graduate", "postdoc", "postdoctoral", "undergrads",
     "grant", "grants", "funding", "funded", "sbir", "sttr", "patent",
     "patents", "inventor", "inventors", "icorps", "spinout", "spinouts",
@@ -264,6 +268,113 @@ export function parseSearchIntent(
   }
 
   return { filters: next, terms };
+}
+
+export interface DiscoverySearchState {
+  turns: string[];
+  filters: BuilderFilters;
+  terms: string[];
+  topics: string[];
+}
+
+function discoveryTopicMatches(text: string): string[] {
+  const topicPatterns: Array<[string, string]> = [
+    ["ai/ml", "machine-learning"],
+    ["ai ml", "machine-learning"],
+    ["computer vision", "computer-vision"],
+    ["machine vision", "computer-vision"],
+    ["reinforcement learning", "reinforcement-learning"],
+    ["natural language processing", "natural-language-processing"],
+    ["large language models", "large-language-models"],
+    ["deep learning", "deep-learning"],
+    ["machine learning", "machine-learning"],
+    ["artificial intelligence", "artificial-intelligence"],
+    ["protein design", "protein-design"],
+    ["protein folding", "protein-design"],
+    ["single-cell", "single-cell-omics"],
+    ["single cell", "single-cell-omics"],
+    ["spatial transcriptomics", "spatial-omics"],
+    ["spatial omics", "spatial-omics"],
+    ["gene editing", "gene-editing"],
+    ["crispr", "gene-editing"],
+    ["rna therapeutics", "rna-therapeutics"],
+    ["synthetic biology", "synthetic-biology"],
+    ["lab automation", "lab-automation"],
+    ["laboratory automation", "lab-automation"],
+    ["neurotech", "neurotech"],
+    ["brain-computer interface", "neurotech"],
+    ["bioinformatics", "computational-biology"],
+    ["computational biology", "computational-biology"],
+    ["diagnostics", "diagnostics"],
+    ["biotechnology", "biotech"],
+    ["biotech", "biotech"],
+    ["robotics", "robotics"],
+    ["nlp", "natural-language-processing"],
+    ["hci", "human-computer-interaction"],
+    ["security", "security"],
+  ];
+  return Array.from(
+    new Set(
+      topicPatterns
+        .filter(([phrase]) => text.includes(phrase))
+        .map(([, topic]) => topic)
+    )
+  );
+}
+
+export function discoveryTurns(
+  value: string | string[] | undefined
+): string[] {
+  const values = Array.isArray(value) ? value : value ? [value] : [];
+  return values
+    .map((turn) => turn.trim())
+    .filter(Boolean)
+    .slice(-8);
+}
+
+export function discoveryQueryString(turns: string[]): string {
+  const params = new URLSearchParams();
+  for (const turn of turns) {
+    if (turn.trim()) params.append("q", turn.trim());
+  }
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export function parseDiscoveryTurns(turns: string[]): DiscoverySearchState {
+  let filters: BuilderFilters = {};
+  const normalizedTurns: string[] = [];
+  const topics = new Set<string>();
+
+  for (const turn of turns) {
+    const raw = turn.trim();
+    if (!raw) continue;
+    if (/^(clear|reset)( filters| search)?$/i.test(raw)) {
+      filters = {};
+      normalizedTurns.length = 0;
+      topics.clear();
+      continue;
+    }
+
+    const parsed = parseSearchIntent({ search: raw }).filters;
+    filters = { ...filters, ...parsed };
+    discoveryTopicMatches(raw.toLowerCase()).forEach((topic) => topics.add(topic));
+    normalizedTurns.push(raw);
+  }
+
+  const topicList = Array.from(topics);
+  if (topicList.length > 0) {
+    filters = { ...filters, topics: topicList.join(",") };
+  }
+
+  return {
+    turns: normalizedTurns,
+    filters,
+    terms: filters.search
+      ? filters.search.split(/\s+/).filter(Boolean)
+      : [],
+    topics: topicList,
+  };
 }
 
 export const SOURCE_LABELS: Record<string, string> = {
@@ -334,6 +445,20 @@ export async function fetchBuilders(
       query = query.overlaps("research_topics", BIOTECH_FAMILY);
     } else if (topic) {
       query = query.contains("research_topics", [topic]);
+    }
+  }
+  if (effectiveFilters.topics) {
+    const topics = effectiveFilters.topics
+      .split(",")
+      .map((topic) => normalizeResearchTopic(topic))
+      .filter((topic): topic is string => Boolean(topic));
+    if (topics.includes("biotech")) {
+      query = query.overlaps(
+        "research_topics",
+        Array.from(new Set(BIOTECH_FAMILY.concat(topics)))
+      );
+    } else if (topics.length > 0) {
+      query = query.overlaps("research_topics", topics);
     }
   }
   if (effectiveFilters.degree_level) {
@@ -1051,6 +1176,135 @@ export async function fetchPapers(
     console.error("Failed to fetch papers:", e);
     return { papers: [], count: 0, page };
   }
+}
+
+export interface DiscoveryResults {
+  builders: Builder[];
+  papers: Paper[];
+  labs: LabOverview[];
+  events: Event[];
+}
+
+function discoveryTextMatches(
+  value: string,
+  filters: BuilderFilters,
+  terms: string[]
+): boolean {
+  const text = value.toLowerCase();
+  if (
+    filters.university &&
+    !text.includes(filters.university.toLowerCase())
+  ) {
+    return false;
+  }
+  if (terms.length > 0 && !terms.some((term) => text.includes(term))) {
+    return false;
+  }
+  return true;
+}
+
+function discoveryTopicText(topic?: string): string {
+  return topic
+    ? topic
+        .replace(/-/g, " ")
+        .replace("large language models", "llm")
+        .toLowerCase()
+    : "";
+}
+
+export async function fetchDiscoveryResults(
+  filters: BuilderFilters,
+  terms: string[]
+): Promise<DiscoveryResults> {
+  const topicFilters = filters.topics
+    ? filters.topics.split(",").filter(Boolean)
+    : filters.topic
+      ? [filters.topic]
+      : [];
+  const paperFilters = (topic?: string): PaperFilters => ({
+    search: topic ? undefined : filters.search,
+    field: topic,
+    min_year:
+      filters.recent_papers === "true"
+        ? String(new Date().getFullYear() - 2)
+        : undefined,
+    sort: filters.sort === "research" ? "importance" : "citations",
+  });
+
+  const [{ builders }, paperSets, allLabs, allEvents] = await Promise.all([
+    fetchBuilders({ ...filters, page: "1" }, 8),
+    topicFilters.length > 0
+      ? Promise.all(topicFilters.map((topic) => fetchPapers(paperFilters(topic), 4)))
+      : Promise.all([fetchPapers(paperFilters(), 6)]),
+    fetchLabsOverview(),
+    fetchEventsOverview(),
+  ]);
+
+  const topicText = topicFilters.map(discoveryTopicText);
+  const labs = allLabs
+    .filter((lab) => {
+      const searchable = [
+        lab.name,
+        lab.university,
+        lab.description || "",
+        ...(lab.focus_areas || []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      return (
+        (topicText.length === 0 || topicText.some((topic) => searchable.includes(topic))) &&
+        discoveryTextMatches(searchable, filters, terms)
+      );
+    })
+    .slice(0, 6);
+
+  const events = allEvents
+    .filter((event) => {
+      const searchable = [
+        event.name,
+        event.kind,
+        event.organizer || "",
+        event.institution || "",
+        event.description || "",
+        event.location || "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      const topicMatch =
+        topicText.length === 0 ||
+        topicText.some((topic) => {
+          if (topic.includes("robot")) {
+            return /robot|ai|ml|machine learning/.test(searchable);
+          }
+          if (topic.includes("biotech") || topic.includes("biology")) {
+            return /bio|biology|health|medical|genom|protein/.test(searchable);
+          }
+          if (topic.includes("reinforcement")) {
+            return /reinforcement|robot|ai|ml|machine learning/.test(searchable);
+          }
+          if (topic.includes("machine") || topic.includes("artificial")) {
+            return /ai|ml|machine learning|artificial intelligence|robot/.test(
+              searchable
+            );
+          }
+          return searchable.includes(topic);
+        });
+      return topicMatch && discoveryTextMatches(searchable, filters, terms);
+    })
+    .slice(0, 6);
+
+  return {
+    builders,
+    papers: Array.from(
+      new Map(
+        paperSets
+          .flatMap((paperSet) => paperSet.papers)
+          .map((paper) => [paper.id, paper])
+      ).values()
+    ).slice(0, 8),
+    labs,
+    events,
+  };
 }
 
 export const fetchTopPapers = unstable_cache(

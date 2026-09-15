@@ -1,361 +1,184 @@
 import Link from "next/link";
-import { Builder } from "@/lib/supabase";
-import type { SourceHealth } from "@/lib/queries";
+import { DiscoveryResults } from "@/components/DiscoveryResults";
+import { PageHead } from "@/components/ui";
 import {
-  fetchOutreachFunnel,
-  fetchFreshnessOverview,
-  fetchOverview,
-  fetchSchoolStats,
-  fetchScoreDistribution,
-  fetchSourceCounts,
-  fetchSourceHealth,
-  fetchTopBuilders,
-  SOURCE_LABELS,
+  discoveryQueryString,
+  discoveryTurns,
+  fetchDiscoveryResults,
+  parseDiscoveryTurns,
 } from "@/lib/queries";
-import {
-  BarRow,
-  EmptyState,
-  MetricTile,
-  PageHead,
-  Panel,
-  TagBadges,
-} from "@/components/ui";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
-function BuilderRows({
-  builders,
-  accent,
-}: {
-  builders: Builder[];
-  accent: "guild" | "drf";
-}) {
-  if (builders.length === 0) {
-    return <EmptyState title="No candidates scored yet." />;
-  }
+const SUGGESTED_QUERIES = [
+  "top AI/ML engineers PhDs working in reinforcement learning",
+  "robotics builders with recent papers",
+  "biotech researchers at Stanford",
+  "top computer vision students with GitHub activity",
+  "labs and papers in protein design",
+  "recent hackathons with strong builder teams",
+];
+
+const REFINEMENTS = [
+  "Only PhDs",
+  "At MIT",
+  "With recent papers",
+  "Sort by research",
+];
+
+function ConversationTurns({ turns }: { turns: string[] }) {
   return (
-    <div>
-      {builders.map((builder, idx) => (
-        <Link
-          key={builder.id}
-          href={`/builders/${builder.id}`}
-          className="row-link"
+    <div className="space-y-2" style={{ marginBottom: "18px" }}>
+      {turns.map((turn, index) => (
+        <div
+          key={`${turn}-${index}`}
           style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: "16px",
-            padding: "12px 18px",
-            borderBottom:
-              idx === builders.length - 1
-                ? "none"
-                : "1px solid var(--line-soft)",
+            marginLeft: "auto",
+            maxWidth: "760px",
+            padding: "10px 14px",
+            border: "1px solid var(--line)",
+            borderRadius: "8px",
+            background: "var(--bg-warm)",
           }}
         >
-          <div style={{ minWidth: 0 }}>
-            <span style={{ fontSize: "14.5px" }}>
-              {builder.name || builder.github_username || "Unknown"}
-            </span>
-            <span
+          <p className="label-mono" style={{ fontSize: "9.5px", color: "var(--sepia-2)" }}>
+            Query {index + 1}
+          </p>
+          <p style={{ marginTop: "4px", fontSize: "14px" }}>{turn}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function QueryForm({ turns }: { turns: string[] }) {
+  return (
+    <form
+      action="/"
+      method="GET"
+      className="panel"
+      style={{ padding: "8px", marginTop: "18px" }}
+    >
+      {turns.map((turn, index) => (
+        <input key={`${turn}-${index}`} type="hidden" name="q" value={turn} />
+      ))}
+      <div className="flex flex-wrap gap-2">
+        <input
+          type="text"
+          name="q"
+          className="field"
+          placeholder={
+            turns.length
+              ? "Refine this search, e.g. only PhDs at MIT"
+              : "Ask about people, papers, labs, or events"
+          }
+          aria-label="Discovery query"
+          style={{ flex: "1 1 420px" }}
+        />
+        <button type="submit" className="btn btn-primary">
+          {turns.length ? "Refine search" : "Discover"}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+export default async function DiscoveryPage({
+  searchParams,
+}: {
+  searchParams: { q?: string | string[] };
+}) {
+  const turns = discoveryTurns(searchParams.q);
+  const state = parseDiscoveryTurns(turns);
+  const results = state.turns.length
+    ? await fetchDiscoveryResults(state.filters, state.terms)
+    : null;
+
+  return (
+    <div style={{ maxWidth: "1040px", margin: "0 auto" }}>
+      <div style={{ maxWidth: "820px", margin: "0 auto" }}>
+        <PageHead
+          eyebrow="Discover"
+          title="Find the people and research behind the next build."
+          description="Ask a recruiting or research question. Refine the results with follow-ups, using the public-data graph already indexed here."
+          actions={
+            <Link href="/dashboard" className="btn">
+              Open dashboard
+            </Link>
+          }
+        />
+
+        <QueryForm turns={state.turns} />
+
+        {!results ? (
+          <div style={{ marginTop: "22px" }}>
+            <p className="label-mono" style={{ fontSize: "10.5px" }}>
+              Try a search
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2" style={{ marginTop: "10px" }}>
+              {SUGGESTED_QUERIES.map((query) => (
+                <Link
+                  key={query}
+                  href={discoveryQueryString([query])}
+                  className="row-link"
+                  style={{
+                    display: "block",
+                    padding: "13px 15px",
+                    border: "1px solid var(--line-soft)",
+                    borderRadius: "8px",
+                    fontSize: "13.5px",
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {query}
+                </Link>
+              ))}
+            </div>
+            <p
               style={{
-                display: "block",
+                marginTop: "16px",
                 fontSize: "11.5px",
                 color: "var(--sepia-2)",
-                marginTop: "3px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
               }}
             >
-              {builder.university || builder.location || "Unaffiliated"}
-            </span>
+              Deterministic search across indexed builders, papers, labs, and events. No chatbot or external model API required.
+            </p>
           </div>
-          <span
-            className="num"
-            style={{
-              fontSize: "16px",
-              color: accent === "guild" ? "var(--guild)" : "var(--drf)",
-            }}
-          >
-            {builder.builder_score.toFixed(1)}
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-}
-
-function HealthRows({ health }: { health: SourceHealth[] }) {
-  if (health.length === 0) {
-    return (
-      <EmptyState
-        title="No ingestion runs recorded yet."
-        hint="Run the scraper once after applying migration 015."
-      />
-    );
-  }
-  const statusColor = (status: string) =>
-    status === "success"
-      ? "var(--drf)"
-      : status === "partial"
-        ? "var(--guild)"
-        : status === "skipped"
-          ? "var(--sepia-2)"
-          : "#9c2b1b";
-  return (
-    <div>
-      {health.map((row, idx) => (
-        <div
-          key={row.source}
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            gap: "16px",
-            padding: "11px 18px",
-            borderBottom:
-              idx === health.length - 1 ? "none" : "1px solid var(--line-soft)",
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <span style={{ fontSize: "13.5px" }}>
-              {SOURCE_LABELS[row.source] || row.source}
-            </span>
-            <span
-              style={{
-                display: "block",
-                fontSize: "11px",
-                color: "var(--sepia-2)",
-                marginTop: "2px",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {row.errorMessage ||
-                `${row.recordsFound.toLocaleString()} found · ${row.recordsWritten.toLocaleString()} written` +
-                  (row.recordsFailed > 0
-                    ? ` · ${row.recordsFailed.toLocaleString()} failed`
-                    : "")}
-            </span>
-          </div>
-          <div style={{ textAlign: "right", flexShrink: 0 }}>
-            <span
-              className="label-mono"
-              style={{ fontSize: "11px", color: statusColor(row.lastStatus) }}
-            >
-              {row.lastStatus}
-            </span>
-            <span
-              className="num"
-              style={{
-                display: "block",
-                fontSize: "11px",
-                color: "var(--sepia-2)",
-                marginTop: "2px",
-              }}
-            >
-              {row.hoursSinceSuccess != null
-                ? row.hoursSinceSuccess < 1
-                  ? "just ran"
-                  : `${Math.round(row.hoursSinceSuccess)}h ago`
-                : "never"}
-            </span>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export default async function DashboardPage() {
-  const [
-    overview,
-    distribution,
-    sources,
-    schools,
-    guildTop,
-    drfTop,
-    funnel,
-    health,
-    freshness,
-  ] = await Promise.all([
-    fetchOverview(),
-    fetchScoreDistribution(),
-    fetchSourceCounts(),
-    fetchSchoolStats(6),
-    fetchTopBuilders("guild_candidate", 6),
-    fetchTopBuilders("investment_candidate", 6),
-    fetchOutreachFunnel(),
-    fetchSourceHealth(),
-    fetchFreshnessOverview(),
-  ]);
-
-  const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
-  const maxSource = Math.max(1, ...sources.map((s) => s.builders));
-  const maxSchool = Math.max(1, ...schools.map((s) => s.builders));
-  const outreachTotal = funnel.reduce((sum, row) => sum + row.records, 0);
-
-  return (
-    <div>
-      <PageHead
-        eyebrow="Overview"
-        title="Dashboard"
-        description={`${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting.`}
-        actions={
-          <>
-            <Link href="/search" className="btn">
-              Search
-            </Link>
-            <Link href="/leaderboard" className="btn btn-primary">
-              Open leaderboard
-            </Link>
-          </>
-        }
-      />
-
-      <div className="metric-grid">
-        <MetricTile
-          label="Total builders"
-          value={overview.total}
-          href="/leaderboard"
-        />
-        <MetricTile
-          label="Guild candidates"
-          value={overview.guild}
-          sub={`${overview.both.toLocaleString()} also flagged for DRF`}
-          href="/pipeline?program=guild"
-        />
-        <MetricTile
-          label="DRF candidates"
-          value={overview.investment}
-          href="/pipeline?program=drf"
-        />
-        <MetricTile
-          label="Verified students"
-          value={overview.verified}
-          href="/leaderboard?student_status=verified"
-        />
-        <MetricTile
-          label="Score 40+"
-          value={overview.highScore}
-          sub="High-conviction shortlist"
-          href="/leaderboard?min_score=40"
-        />
-        <MetricTile
-          label="Needs re-verification"
-          value={freshness.needsReverification}
-          sub={`${freshness.possiblyGraduated.toLocaleString()} possibly graduated`}
-          href="/search?freshness=needs_review"
-        />
-      </div>
-
-      <div
-        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-        style={{ marginTop: "16px" }}
-      >
-        <Panel title="Score distribution" meta={`${overview.total.toLocaleString()} builders`}>
-          <div className="space-y-3">
-            {distribution.map((bucket) => (
-              <BarRow
-                key={bucket.bucket}
-                label={`Score ${bucket.bucket}`}
-                value={bucket.builders}
-                max={maxBucket}
-              />
-            ))}
-          </div>
-        </Panel>
-
-        <Panel title="Source coverage" meta={`${sources.length} platforms`}>
-          <div className="space-y-3">
-            {sources.map((source) => (
-              <BarRow
-                key={source.platform}
-                label={SOURCE_LABELS[source.platform] || source.platform}
-                value={source.builders}
-                max={maxSource}
-              />
-            ))}
-          </div>
-        </Panel>
-      </div>
-
-      <div
-        className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-        style={{ marginTop: "16px" }}
-      >
-        <Panel title="Top Guild candidates" href="/pipeline?program=guild" flush>
-          <BuilderRows builders={guildTop} accent="guild" />
-        </Panel>
-        <Panel title="Top DRF candidates" href="/pipeline?program=drf" flush>
-          <BuilderRows builders={drfTop} accent="drf" />
-        </Panel>
-      </div>
-
-      <div
-        className="grid grid-cols-1 lg:grid-cols-3 gap-4"
-        style={{ marginTop: "16px" }}
-      >
-        <div className="lg:col-span-2">
-          <Panel title="Leading schools" href="/schools">
-            <div className="space-y-3">
-              {schools.length === 0 ? (
-                <EmptyState title="No university data yet." />
-              ) : (
-                schools.map((school) => (
-                  <BarRow
-                    key={school.university}
-                    label={`${school.university} · avg ${school.avg_score.toFixed(1)}`}
-                    value={school.builders}
-                    max={maxSchool}
-                  />
-                ))
-              )}
+        ) : (
+          <div style={{ marginTop: "22px" }}>
+            <ConversationTurns turns={state.turns} />
+            <div className="flex flex-wrap items-center justify-between gap-3" style={{ marginBottom: "12px" }}>
+              <div>
+                <p className="label-mono" style={{ fontSize: "10.5px" }}>
+                  Discovery results
+                </p>
+                <p style={{ marginTop: "4px", fontSize: "12px", color: "var(--sepia-2)" }}>
+                  Refine the current search to narrow the answer.
+                </p>
+              </div>
+              <Link href="/" className="eyebrow" style={{ color: "var(--sepia)" }}>
+                Clear conversation
+              </Link>
             </div>
-          </Panel>
-        </div>
-
-        <Panel title="Outreach" href="/outreach">
-          {outreachTotal === 0 ? (
-            <EmptyState
-              title="No outreach logged."
-              hint="Log your first contact from a builder profile."
-            />
-          ) : (
-            <div className="space-y-3">
-              <p className="metric-value">{outreachTotal.toLocaleString()}</p>
-              <p className="label-mono" style={{ color: "var(--sepia)" }}>
-                Logged touchpoints
+            <DiscoveryResults results={results} />
+            <div style={{ marginTop: "18px" }}>
+              <p className="label-mono" style={{ fontSize: "10.5px" }}>
+                Suggested refinements
               </p>
-              <div
-                className="flex flex-wrap gap-1"
-                style={{ marginTop: "12px" }}
-              >
-                {funnel.slice(0, 8).map((row) => (
-                  <span
-                    key={row.context + row.status}
-                    className={
-                      row.context === "guild"
-                        ? "badge badge-guild"
-                        : row.context === "drf"
-                          ? "badge badge-drf"
-                          : "badge"
-                    }
+              <div className="flex flex-wrap gap-2" style={{ marginTop: "9px" }}>
+                {REFINEMENTS.map((refinement) => (
+                  <Link
+                    key={refinement}
+                    href={discoveryQueryString([...state.turns, refinement])}
+                    className="chip"
                   >
-                    {row.status.replace(/_/g, " ")} · {row.records}
-                  </span>
+                    {refinement}
+                  </Link>
                 ))}
               </div>
             </div>
-          )}
-        </Panel>
-      </div>
-
-      <div style={{ marginTop: "16px" }}>
-        <Panel title="Source health" meta={`${health.length} pipelines`} flush>
-          <HealthRows health={health} />
-        </Panel>
+          </div>
+        )}
       </div>
     </div>
   );

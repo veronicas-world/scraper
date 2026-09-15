@@ -6,7 +6,7 @@ import { TopBar } from "@/components/TopBar";
 export const metadata: Metadata = {
   title: "Student Builder Discovery",
   description:
-    "Discover, score, and track top student builders for Guild recruiting and Dorm Room Fund scouting",
+    "Search public-data signals across student builders, research papers, labs, and events",
 };
 
 export default function RootLayout({

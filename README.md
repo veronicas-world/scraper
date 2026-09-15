@@ -143,7 +143,8 @@ student-builder-discovery/
 │   └── scrape.yml              # Daily cron job for automated scraping
 ├── web/                        # Next.js web dashboard
 │   ├── app/                    # App router pages
-│   │   ├── page.tsx            # Home dashboard (landing overview)
+│   │   ├── page.tsx            # Guided, URL-backed discovery landing
+│   │   ├── dashboard/          # Operational metrics and ingestion health
 │   │   ├── search/             # Advanced search with saved searches
 │   │   ├── leaderboard/        # Scoring leaderboard
 │   │   ├── schools/            # University rollup
