@@ -667,8 +667,8 @@ export const fetchFormationOverview = unstable_cache(
         totalSignals: signalRes.count || 0,
       };
     } catch (e) {
-      console.error("Failed to fetch formation overview:", e);
-      throw e;
+      console.warn("Formation overview unavailable; showing zero coverage:", e);
+      return { buildersWithSignals: 0, totalSignals: 0 };
     }
   },
   ["formation-overview"],
