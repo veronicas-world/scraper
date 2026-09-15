@@ -22,6 +22,7 @@ export type BuilderFilters = {
   degree_level?: string;
   min_papers?: string;
   min_citations?: string;
+  min_commits?: string;
   recent_papers?: string;
   min_grants?: string;
   min_patents?: string;
@@ -215,6 +216,20 @@ export function parseSearchIntent(
     next.min_papers ||= "1";
   }
 
+  if (/\b(github|git hub)\b/.test(text)) {
+    next.source ||= "github";
+  }
+  if (
+    /\b(github|git hub).{0,20}\b(activity|active|contributions?|commits?)\b/.test(
+      text
+    ) ||
+    /\b(activity|active|contributions?|commits?).{0,20}\b(github|git hub)\b/.test(
+      text
+    )
+  ) {
+    next.min_commits ||= "1";
+  }
+
   // Commercialization intent: grants, patents, funding, I-Corps, SBIR
   if (/\b(patents?|inventors?)\b/.test(text)) {
     next.min_patents ||= "1";
@@ -247,6 +262,10 @@ export function parseSearchIntent(
     "grant", "grants", "funding", "funded", "sbir", "sttr", "patent",
     "patents", "inventor", "inventors", "icorps", "spinout", "spinouts",
     "commercialization", "nih", "nsf", "richest",
+    "github", "git", "activity", "active", "contribution", "contributions",
+    "commit", "commits", "code", "coding", "lab", "labs", "paper", "papers",
+    "people", "person", "builder", "builders", "team", "teams", "event",
+    "events", "hackathon", "hackathons",
     "with",
   ]);
   let residualText = text;
@@ -277,7 +296,7 @@ export interface DiscoverySearchState {
   topics: string[];
 }
 
-function discoveryTopicMatches(text: string): string[] {
+function discoveryTopicList(text: string): string[] {
   const topicPatterns: Array<[string, string]> = [
     ["ai/ml", "machine-learning"],
     ["ai ml", "machine-learning"],
@@ -358,7 +377,7 @@ export function parseDiscoveryTurns(turns: string[]): DiscoverySearchState {
 
     const parsed = parseSearchIntent({ search: raw }).filters;
     filters = { ...filters, ...parsed };
-    discoveryTopicMatches(raw.toLowerCase()).forEach((topic) => topics.add(topic));
+    discoveryTopicList(raw.toLowerCase()).forEach((topic) => topics.add(topic));
     normalizedTurns.push(raw);
   }
 
@@ -466,6 +485,12 @@ export async function fetchBuilders(
   }
   if (effectiveFilters.min_papers) {
     query = query.gte("paper_count", parseInt(effectiveFilters.min_papers, 10));
+  }
+  if (effectiveFilters.min_commits) {
+    query = query.gte(
+      "github_total_commits",
+      parseInt(effectiveFilters.min_commits, 10)
+    );
   }
   if (effectiveFilters.min_citations) {
     query = query.gte(
@@ -1203,13 +1228,119 @@ function discoveryTextMatches(
   return true;
 }
 
-function discoveryTopicText(topic?: string): string {
-  return topic
-    ? topic
-        .replace(/-/g, " ")
-        .replace("large language models", "llm")
-        .toLowerCase()
-    : "";
+function normalizeDiscoveryText(value: string): string {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function discoveryTopicKeywords(topic: string): string[] {
+  const normalized = normalizeDiscoveryText(topic);
+  const related: Record<string, string[]> = {
+    "computer vision": [
+      "computer vision",
+      "vision",
+      "visual",
+      "image processing",
+      "image analysis",
+      "deep learning",
+      "machine learning",
+      "ai ml",
+      "artificial intelligence",
+    ],
+    "machine learning": [
+      "machine learning",
+      "ml",
+      "ai ml",
+      "deep learning",
+      "artificial intelligence",
+      "computer vision",
+      "robotics",
+    ],
+    "deep learning": [
+      "deep learning",
+      "machine learning",
+      "ml",
+      "ai ml",
+      "artificial intelligence",
+      "computer vision",
+    ],
+    "artificial intelligence": [
+      "artificial intelligence",
+      "ai ml",
+      "machine learning",
+      "deep learning",
+      "computer vision",
+      "robotics",
+    ],
+    robotics: [
+      "robotics",
+      "robot",
+      "autonomous",
+      "reinforcement learning",
+      "machine learning",
+      "ai ml",
+      "computer vision",
+    ],
+    "reinforcement learning": [
+      "reinforcement learning",
+      "robotics",
+      "robot",
+      "control",
+      "machine learning",
+      "deep learning",
+      "ai ml",
+    ],
+    "large language models": [
+      "large language models",
+      "llm",
+      "natural language processing",
+      "machine learning",
+      "artificial intelligence",
+    ],
+    "natural language processing": [
+      "natural language processing",
+      "nlp",
+      "large language models",
+      "llm",
+      "machine learning",
+      "artificial intelligence",
+    ],
+    "protein design": [
+      "protein design",
+      "protein",
+      "computational biology",
+      "synthetic biology",
+      "biotech",
+      "biology",
+    ],
+    "computational biology": [
+      "computational biology",
+      "bioinformatics",
+      "biology",
+      "genomics",
+      "biotech",
+    ],
+    biotech: [
+      "biotech",
+      "biotechnology",
+      "biology",
+      "genomics",
+      "bioinformatics",
+      "protein",
+      "medical",
+      "health",
+    ],
+  };
+  return Array.from(new Set([normalized, ...(related[normalized] || [])]));
+}
+
+function discoveryTopicMatches(value: string, topics: string[]): boolean {
+  if (topics.length === 0) return true;
+  const searchable = normalizeDiscoveryText(value);
+  return topics.some((topic) =>
+    discoveryTopicKeywords(topic).some((keyword) =>
+      searchable.includes(normalizeDiscoveryText(keyword))
+    )
+  );
 }
 
 export async function fetchDiscoveryResults(
@@ -1240,7 +1371,6 @@ export async function fetchDiscoveryResults(
     fetchEventsOverview(),
   ]);
 
-  const topicText = topicFilters.map(discoveryTopicText);
   const labs = allLabs
     .filter((lab) => {
       const searchable = [
@@ -1252,7 +1382,7 @@ export async function fetchDiscoveryResults(
         .join(" ")
         .toLowerCase();
       return (
-        (topicText.length === 0 || topicText.some((topic) => searchable.includes(topic))) &&
+        discoveryTopicMatches(searchable, topicFilters) &&
         discoveryTextMatches(searchable, filters, terms)
       );
     })
@@ -1270,25 +1400,7 @@ export async function fetchDiscoveryResults(
       ]
         .join(" ")
         .toLowerCase();
-      const topicMatch =
-        topicText.length === 0 ||
-        topicText.some((topic) => {
-          if (topic.includes("robot")) {
-            return /robot|ai|ml|machine learning/.test(searchable);
-          }
-          if (topic.includes("biotech") || topic.includes("biology")) {
-            return /bio|biology|health|medical|genom|protein/.test(searchable);
-          }
-          if (topic.includes("reinforcement")) {
-            return /reinforcement|robot|ai|ml|machine learning/.test(searchable);
-          }
-          if (topic.includes("machine") || topic.includes("artificial")) {
-            return /ai|ml|machine learning|artificial intelligence|robot/.test(
-              searchable
-            );
-          }
-          return searchable.includes(topic);
-        });
+      const topicMatch = discoveryTopicMatches(searchable, topicFilters);
       return topicMatch && discoveryTextMatches(searchable, filters, terms);
     })
     .slice(0, 6);
