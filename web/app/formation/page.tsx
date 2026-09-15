@@ -81,7 +81,15 @@ export default async function FormationPage({
 
       <Panel
         title="Signal coverage"
-        meta={`${overview.buildersWithSignals.toLocaleString()} builders · ${overview.totalSignals.toLocaleString()} evidence records`}
+        meta={
+          overview
+            ? `${overview.buildersWithSignals.toLocaleString()} builders · ${overview.totalSignals.toLocaleString()} evidence records`
+            : // The per-type counts come from their own query, so they still
+              // total correctly when the overview is unavailable.
+              `${counts
+                .reduce((sum, row) => sum + row.signals, 0)
+                .toLocaleString()} evidence records`
+        }
       >
         <div className="space-y-3">
           {FORMATION_SIGNAL_TYPES.map((type) => {

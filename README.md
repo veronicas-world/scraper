@@ -45,6 +45,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/024_freshness_refresh_timeout.sql` | 60s statement timeout for stale-flag refreshes |
 | `migrations/025_company_formation_signals.sql` | Explainable founder, product, team, commercialization, and company-formation evidence |
 | `migrations/026_formation_leaders.sql` | `get_formation_leaders()` and `get_formation_signal_counts()` RPCs behind the `/formation` ranking and coverage |
+| `migrations/027_formation_overview.sql` | `get_formation_overview()` RPC so coverage totals load in one round trip and missing data is distinguishable from zero |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 

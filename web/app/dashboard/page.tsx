@@ -253,8 +253,12 @@ export default async function DashboardPage() {
         />
         <MetricTile
           label="Formation signals"
-          value={formation.buildersWithSignals}
-          sub={`${formation.totalSignals.toLocaleString()} public evidence records`}
+          value={formation ? formation.buildersWithSignals : "—"}
+          sub={
+            formation
+              ? `${formation.totalSignals.toLocaleString()} public evidence records`
+              : "Coverage temporarily unavailable"
+          }
           href="/formation"
         />
       </div>

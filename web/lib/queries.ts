@@ -648,31 +648,32 @@ export const fetchFreshnessOverview = unstable_cache(
   { revalidate: 300 }
 );
 
+export interface FormationOverview {
+  buildersWithSignals: number;
+  totalSignals: number;
+}
+
 export const fetchFormationOverview = unstable_cache(
-  async (): Promise<{ buildersWithSignals: number; totalSignals: number }> => {
+  async (): Promise<FormationOverview | null> => {
     try {
-      const [builderRes, signalRes] = await Promise.all([
-        supabase
-          .from("builders")
-          .select("id", { count: "exact", head: true })
-          .gt("company_formation_score", 0),
-        supabase
-          .from("company_formation_signals")
-          .select("id", { count: "exact", head: true }),
-      ]);
-      if (builderRes.error) throw builderRes.error;
-      if (signalRes.error) throw signalRes.error;
+      const { data, error } = await supabase.rpc("get_formation_overview");
+      if (error) throw error;
+      const row = (data || [])[0];
+      if (!row) throw new Error("get_formation_overview returned no rows");
       return {
-        buildersWithSignals: builderRes.count || 0,
-        totalSignals: signalRes.count || 0,
+        buildersWithSignals: Number(row.builders_with_signals),
+        totalSignals: Number(row.total_signals),
       };
     } catch (e) {
-      console.warn("Formation overview unavailable; showing zero coverage:", e);
-      return { buildersWithSignals: 0, totalSignals: 0 };
+      // Returning zeros here would be cached and rendered as "no coverage"
+      // beside a populated ranking, so report the gap instead. Throwing is
+      // not an option either: this runs during dashboard prerendering.
+      console.warn("Formation overview unavailable:", e);
+      return null;
     }
   },
   ["formation-overview"],
-  { revalidate: 300 }
+  { revalidate: 60 }
 );
 
 /* --------------------------------- schools ------------------------------- */
