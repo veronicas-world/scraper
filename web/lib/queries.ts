@@ -964,6 +964,90 @@ export async function fetchBuilderFormationSignals(
   }
 }
 
+export const FORMATION_SIGNAL_TYPES = [
+  "founder_language",
+  "company_affiliation",
+  "public_project",
+  "shipping_activity",
+  "hackathon_win",
+  "team_formation",
+  "accelerator_participation",
+  "grant_award",
+  "patent",
+] as const;
+
+export async function fetchFormationLeaders(
+  signalType?: string,
+  limit = 40
+): Promise<Array<{ builder: Builder; signals: CompanyFormationSignal[] }>> {
+  try {
+    let signalQuery = supabase
+      .from("company_formation_signals")
+      .select("*")
+      .order("confidence", { ascending: false })
+      .order("observed_at", { ascending: false })
+      .limit(Math.max(limit * 8, 100));
+    if (signalType && FORMATION_SIGNAL_TYPES.includes(signalType as typeof FORMATION_SIGNAL_TYPES[number])) {
+      signalQuery = signalQuery.eq("signal_type", signalType);
+    }
+
+    const { data: signalData, error: signalError } = await signalQuery;
+    if (signalError) throw signalError;
+    const signals = (signalData || []) as CompanyFormationSignal[];
+    const builderIds = Array.from(
+      new Set(signals.map((signal) => signal.builder_id))
+    );
+    if (builderIds.length === 0) return [];
+
+    const { data: builderData, error: builderError } = await supabase
+      .from("builders")
+      .select("*")
+      .in("id", builderIds)
+      .gt("company_formation_score", 0)
+      .order("company_formation_score", { ascending: false })
+      .limit(limit);
+    if (builderError) throw builderError;
+
+    const byBuilder = new Map<string, CompanyFormationSignal[]>();
+    for (const signal of signals) {
+      const current = byBuilder.get(signal.builder_id) || [];
+      current.push(signal);
+      byBuilder.set(signal.builder_id, current);
+    }
+    return ((builderData || []) as Builder[]).map((builder) => ({
+      builder,
+      signals: byBuilder.get(builder.id) || [],
+    }));
+  } catch (e) {
+    console.error("Failed to fetch formation leaders:", e);
+    return [];
+  }
+}
+
+export async function fetchFormationSignalCounts(): Promise<
+  Array<{ signal_type: string; count: number }>
+> {
+  try {
+    const { data, error } = await supabase
+      .from("company_formation_signals")
+      .select("signal_type")
+      .limit(50000);
+    if (error) throw error;
+    const counts = new Map<string, number>();
+    for (const row of data || []) {
+      const type = String((row as { signal_type: string }).signal_type);
+      counts.set(type, (counts.get(type) || 0) + 1);
+    }
+    return Array.from(counts.entries()).map(([signal_type, count]) => ({
+      signal_type,
+      count,
+    }));
+  } catch (e) {
+    console.error("Failed to fetch formation signal counts:", e);
+    return [];
+  }
+}
+
 /* --------------------------------- labs ---------------------------------- */
 
 export interface LabOverview {

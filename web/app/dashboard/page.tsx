@@ -255,7 +255,7 @@ export default async function DashboardPage() {
           label="Formation signals"
           value={formation.buildersWithSignals}
           sub={`${formation.totalSignals.toLocaleString()} public evidence records`}
-          href="/search?min_formation_score=20&sort=formation"
+          href="/formation"
         />
       </div>
 

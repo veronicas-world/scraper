@@ -20,6 +20,7 @@ const groups: {
     items: [
       { href: "/search", label: "Search" },
       { href: "/leaderboard", label: "Scoring Leaderboard" },
+      { href: "/formation", label: "Company Formation" },
       { href: "/schools", label: "Schools" },
       { href: "/labs", label: "Labs" },
       { href: "/papers", label: "Papers" },
