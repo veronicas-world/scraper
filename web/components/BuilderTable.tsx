@@ -113,6 +113,17 @@ export function BuilderTable({
                 )}
               </td>
               <td>
+                {builder.company_formation_score > 0 && (
+                  <div
+                    className="num"
+                    style={{ fontSize: "11px", color: "var(--guild)", marginTop: "3px" }}
+                  >
+                    {builder.company_formation_score.toFixed(0)} formation signal score
+                    {builder.formation_company
+                      ? ` · ${builder.formation_company}`
+                      : ""}
+                  </div>
+                )}
                 <span
                   className="num"
                   style={{ fontSize: "17px", fontWeight: 400 }}

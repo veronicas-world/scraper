@@ -45,6 +45,7 @@ from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
 from scrapers.enrichment.linkedin_enricher import LinkedInEnricher, LinkedInEnrichment
 from scrapers.identity.identity_merger import IdentityMerger, UnifiedBuilder
 from scrapers.identity.student_detector import StudentDetector, StudentVerification
+from scrapers.scoring.company_formation import extract_company_formation_signals
 from scrapers.scoring.builder_scorer import BuilderScorer, BuilderScore
 from scrapers.scoring.tagger import Tagger
 from scrapers.storage.supabase_client import SupabaseStorage
@@ -462,6 +463,13 @@ def store_results(
 
         builder_id = storage.store_builder_full(builder_data, projects_data, sources_data)
         if builder_id:
+            formation_signals = extract_company_formation_signals(
+                builder, enrichment
+            )
+            for signal in formation_signals:
+                signal["builder_id"] = builder_id
+            storage.upsert_company_formation_signals(formation_signals)
+
             for record in builder.raw_records:
                 extra = record.extra or {}
                 openalex_author_id = extra.get("openalex_author_id")

@@ -10,6 +10,7 @@ import {
 } from "@/lib/supabase";
 import {
   fetchBuilderGrants,
+  fetchBuilderFormationSignals,
   fetchBuilderPatents,
   formatMoney,
   grantSourceLabel,
@@ -34,6 +35,9 @@ export default async function BuilderProfilePage({
   let snapshots: BuilderSnapshot[] = [];
   let grants: Grant[] = [];
   let patents: Patent[] = [];
+  let formationSignals: Awaited<
+    ReturnType<typeof fetchBuilderFormationSignals>
+  > = [];
 
   try {
     const { data: builderData } = await supabase
@@ -44,7 +48,7 @@ export default async function BuilderProfilePage({
     builder = builderData as Builder;
 
     if (builder) {
-      const [projRes, outreachRes, snapRes] = await Promise.all([
+      const [projRes, outreachRes, snapRes, signalRows] = await Promise.all([
         supabase
           .from("projects")
           .select("*")
@@ -61,10 +65,12 @@ export default async function BuilderProfilePage({
           .eq("builder_id", params.id)
           .order("snapshot_at", { ascending: true })
           .limit(30),
+        fetchBuilderFormationSignals(params.id),
       ]);
       projects = (projRes.data || []) as Project[];
       outreach = (outreachRes.data || []) as Outreach[];
       snapshots = (snapRes.data || []) as BuilderSnapshot[];
+      formationSignals = signalRows;
 
       if (builder.grant_count > 0) {
         grants = await fetchBuilderGrants(builder.name, builder.university);
@@ -107,6 +113,9 @@ export default async function BuilderProfilePage({
       : null,
     builder.patent_count > 0
       ? `${builder.patent_count} patent${builder.patent_count !== 1 ? "s" : ""}`
+      : null,
+    builder.company_formation_score > 0
+      ? `${builder.company_formation_score.toFixed(0)} formation signal score`
       : null,
     `${Math.round(builder.student_confidence * 100)}% student confidence`,
   ].filter(Boolean) as string[];
@@ -269,6 +278,67 @@ export default async function BuilderProfilePage({
               >
                 Evidence: {builder.student_signals.join(" · ")}
               </p>
+            )}
+          </Panel>
+
+          <Panel
+            title="Company formation evidence"
+            meta={
+              builder.formation_signal_count > 0
+                ? `${builder.formation_signal_count} public signals`
+                : "No public signals yet"
+            }
+          >
+            {formationSignals.length === 0 ? (
+              <EmptyState
+                title="No company-formation evidence recorded."
+                hint="Signals appear when public profiles, projects, grants, patents, or teams indicate company-building activity."
+              />
+            ) : (
+              <div className="space-y-3">
+                {formationSignals.slice(0, 12).map((signal) => (
+                  <div
+                    key={signal.id}
+                    style={{
+                      borderBottom: "1px solid var(--line-soft)",
+                      paddingBottom: "10px",
+                    }}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <p style={{ fontSize: "13px" }}>
+                        {signal.evidence}
+                      </p>
+                      <span className="badge">
+                        {Math.round(signal.confidence * 100)}%
+                      </span>
+                    </div>
+                    <p
+                      className="label-mono"
+                      style={{
+                        marginTop: "5px",
+                        fontSize: "9px",
+                        color: "var(--sepia-2)",
+                      }}
+                    >
+                      {signal.signal_type.replace(/_/g, " ")} · observed{" "}
+                      {new Date(signal.observed_at).toLocaleDateString()}
+                      {signal.source_url ? (
+                        <>
+                          {" · "}
+                          <a
+                            href={signal.source_url}
+                            target="_blank"
+                            rel="noopener"
+                            className="inline-link"
+                          >
+                            source
+                          </a>
+                        </>
+                      ) : null}
+                    </p>
+                  </div>
+                ))}
+              </div>
             )}
           </Panel>
 

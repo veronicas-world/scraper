@@ -27,6 +27,7 @@ from typing import Any
 import httpx
 
 from scrapers.collectors.base import BaseCollector, RawRecord
+from scrapers.scoring.company_formation import github_profile_signals
 from scrapers.storage.supabase_client import SupabaseStorage
 
 logger = logging.getLogger(__name__)
@@ -160,7 +161,16 @@ class ReverifyCollector(BaseCollector):
                 ) = await self._poll_openalex(client, openalex_candidates)
 
         update_rows = self._merge_updates(github_updates + openalex_updates)
+        formation_signals: list[dict[str, Any]] = []
+        for update in update_rows:
+            for signal in update.pop("_formation_signals", []):
+                formation_signals.append(
+                    {"builder_id": update["id"], **signal}
+                )
         builders_written = self.storage.upsert_builder_freshness(update_rows)
+        formation_signals_written = (
+            self.storage.upsert_company_formation_signals(formation_signals)
+        )
         snapshots_written = self.storage.upsert_affiliation_snapshots(snapshots)
 
         found = len(github_candidates) + len(openalex_candidates)
@@ -181,6 +191,8 @@ class ReverifyCollector(BaseCollector):
                 "openalex_no_evidence": openalex_no_evidence,
                 "builders_written": builders_written,
                 "builder_write_failures": write_failures,
+                "formation_signals_found": len(formation_signals),
+                "formation_signals_written": formation_signals_written,
                 "snapshots_written": snapshots_written,
             },
         }
@@ -290,6 +302,13 @@ class ReverifyCollector(BaseCollector):
         }
         if STUDENT_MARKERS.search(bio):
             update["last_student_evidence_at"] = checked_at.isoformat()
+        update["_formation_signals"] = github_profile_signals(
+            username=candidate.get("github_username"),
+            bio=bio,
+            company=company,
+            website_url=user.get("websiteUrl"),
+            observed_at=checked_at.isoformat(),
+        )
         return update
 
     async def _poll_openalex(

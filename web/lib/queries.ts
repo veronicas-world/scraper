@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import {
   supabase,
   Builder,
+  CompanyFormationSignal,
   Event,
   EventResult,
   Grant,
@@ -26,6 +27,7 @@ export type BuilderFilters = {
   recent_papers?: string;
   min_grants?: string;
   min_patents?: string;
+  min_formation_score?: string;
   min_score?: string;
   search?: string;
   source?: string;
@@ -44,6 +46,7 @@ export const SORT_FIELDS: Record<string, string> = {
   research: "research_impact_score",
   funding: "funding_total",
   grants: "grant_count",
+  formation: "company_formation_score",
 };
 
 const TOPIC_ALIASES: Record<string, string> = {
@@ -235,6 +238,13 @@ export function parseSearchIntent(
     next.min_patents ||= "1";
   }
   if (
+    /\b(founder|founders|co-?founder|startup|startups|entrepreneur|building a company|company builder|product launch|commercialization|spin-?out|spin-?off|venture)\b/.test(
+      text
+    )
+  ) {
+    next.min_formation_score ||= "20";
+  }
+  if (
     /\b(sbir|sttr|i-?corps|grants?|funded|funding|nih|nsf|commercialization|spin-?outs?|spinoffs?)\b/.test(
       text
     )
@@ -266,6 +276,10 @@ export function parseSearchIntent(
     "commit", "commits", "code", "coding", "lab", "labs", "paper", "papers",
     "people", "person", "builder", "builders", "team", "teams", "event",
     "events", "hackathon", "hackathons",
+    "founder", "founders", "cofounder", "startup", "startups",
+    "entrepreneur", "entrepreneurs", "building", "company", "companies",
+    "product", "launch", "launches", "commercialization", "spinout",
+    "spinouts", "spinoff", "spinoffs", "venture",
     "with",
   ]);
   let residualText = text;
@@ -510,6 +524,12 @@ export async function fetchBuilders(
       parseInt(effectiveFilters.min_patents, 10)
     );
   }
+  if (effectiveFilters.min_formation_score) {
+    query = query.gte(
+      "company_formation_score",
+      parseFloat(effectiveFilters.min_formation_score)
+    );
+  }
   if (effectiveFilters.search) {
     query = query.or(
       `name.ilike.%${effectiveFilters.search}%,github_username.ilike.%${effectiveFilters.search}%,university.ilike.%${effectiveFilters.search}%`
@@ -625,6 +645,33 @@ export const fetchFreshnessOverview = unstable_cache(
     }
   },
   ["freshness-overview"],
+  { revalidate: 300 }
+);
+
+export const fetchFormationOverview = unstable_cache(
+  async (): Promise<{ buildersWithSignals: number; totalSignals: number }> => {
+    try {
+      const [builderRes, signalRes] = await Promise.all([
+        supabase
+          .from("builders")
+          .select("id", { count: "exact", head: true })
+          .gt("company_formation_score", 0),
+        supabase
+          .from("company_formation_signals")
+          .select("id", { count: "exact", head: true }),
+      ]);
+      if (builderRes.error) throw builderRes.error;
+      if (signalRes.error) throw signalRes.error;
+      return {
+        buildersWithSignals: builderRes.count || 0,
+        totalSignals: signalRes.count || 0,
+      };
+    } catch (e) {
+      console.error("Failed to fetch formation overview:", e);
+      throw e;
+    }
+  },
+  ["formation-overview"],
   { revalidate: 300 }
 );
 
@@ -895,6 +942,24 @@ export async function fetchBuilderPatents(
     return (data || []) as Patent[];
   } catch (e) {
     console.error("Failed to fetch builder patents:", e);
+    return [];
+  }
+}
+
+export async function fetchBuilderFormationSignals(
+  builderId: string
+): Promise<CompanyFormationSignal[]> {
+  try {
+    const { data, error } = await supabase
+      .from("company_formation_signals")
+      .select("*")
+      .eq("builder_id", builderId)
+      .order("confidence", { ascending: false })
+      .order("observed_at", { ascending: false });
+    if (error) throw error;
+    return (data || []) as CompanyFormationSignal[];
+  } catch (e) {
+    console.error("Failed to fetch company formation signals:", e);
     return [];
   }
 }

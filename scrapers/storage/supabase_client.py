@@ -218,6 +218,16 @@ class SupabaseStorage:
         """Batch upsert patent records. Dedupes on patent number."""
         return self._batch_upsert("patents", patents, "patent_number")
 
+    def upsert_company_formation_signals(
+        self, signals: list[dict[str, Any]]
+    ) -> int:
+        """Upsert explainable public company-formation signals."""
+        return self._batch_upsert(
+            "company_formation_signals",
+            signals,
+            "builder_id,fingerprint",
+        )
+
     def _batch_upsert(
         self, table: str, rows: list[dict[str, Any]], on_conflict: str
     ) -> int:

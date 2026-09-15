@@ -4,6 +4,7 @@ import type { SourceHealth } from "@/lib/queries";
 import {
   fetchOutreachFunnel,
   fetchFreshnessOverview,
+  fetchFormationOverview,
   fetchOverview,
   fetchSchoolStats,
   fetchScoreDistribution,
@@ -179,6 +180,7 @@ export default async function DashboardPage() {
     funnel,
     health,
     freshness,
+    formation,
   ] = await Promise.all([
     fetchOverview(),
     fetchScoreDistribution(),
@@ -189,6 +191,7 @@ export default async function DashboardPage() {
     fetchOutreachFunnel(),
     fetchSourceHealth(),
     fetchFreshnessOverview(),
+    fetchFormationOverview(),
   ]);
 
   const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
@@ -247,6 +250,12 @@ export default async function DashboardPage() {
           value={freshness.needsReverification}
           sub={`${freshness.possiblyGraduated.toLocaleString()} possibly graduated`}
           href="/search?freshness=needs_review"
+        />
+        <MetricTile
+          label="Formation signals"
+          value={formation.buildersWithSignals}
+          sub={`${formation.totalSignals.toLocaleString()} public evidence records`}
+          href="/search?min_formation_score=20&sort=formation"
         />
       </div>
 

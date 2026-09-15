@@ -47,6 +47,11 @@ const SAVED_SEARCHES = [
     href: "/search?source=arxiv&min_score=30",
     hint: "arXiv sourced, score 30+",
   },
+  {
+    label: "Potential founders",
+    href: "/search?min_formation_score=20&sort=formation",
+    hint: "Public founder, product, team, or commercialization evidence",
+  },
 ];
 
 export default async function SearchPage({
@@ -71,6 +76,7 @@ export default async function SearchPage({
       filters.student_status ||
       filters.freshness ||
       filters.min_score ||
+      filters.min_formation_score ||
       filters.sort
   );
 

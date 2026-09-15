@@ -33,6 +33,10 @@ export interface Builder {
   grant_count: number;
   patent_count: number;
   funding_total: number;
+  formation_signal_count: number;
+  company_formation_score: number;
+  formation_company: string | null;
+  formation_role: string | null;
   student_status: string;
   student_confidence: number;
   student_signals: string[];
@@ -191,6 +195,19 @@ export interface Patent {
   assignee: string | null;
   patent_date: string | null;
   url: string | null;
+}
+
+export interface CompanyFormationSignal {
+  id: string;
+  builder_id: string;
+  signal_type: string;
+  company_name: string | null;
+  role: string | null;
+  evidence: string;
+  source_url: string | null;
+  observed_at: string;
+  confidence: number;
+  metadata: Record<string, unknown>;
 }
 
 export interface Event {

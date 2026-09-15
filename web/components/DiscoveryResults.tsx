@@ -65,6 +65,14 @@ function PersonCard({ builder }: { builder: Builder }) {
       </div>
       <div className="flex flex-wrap items-center gap-2" style={{ marginTop: "10px" }}>
         <TagBadges tags={builder.tags || []} />
+        {builder.company_formation_score > 0 && (
+          <span className="badge" style={{ color: "var(--guild)" }}>
+            {builder.company_formation_score.toFixed(0)} formation signal
+            {builder.formation_company
+              ? ` · ${builder.formation_company}`
+              : ""}
+          </span>
+        )}
         {builder.paper_count > 0 && (
           <span className="badge">
             {builder.paper_count} papers · {builder.total_citations.toLocaleString()} citations

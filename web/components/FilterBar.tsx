@@ -20,6 +20,7 @@ export function FilterBar({
       filters.recent_papers ||
       filters.min_grants ||
       filters.min_patents ||
+      filters.min_formation_score ||
       filters.min_score ||
       filters.search ||
       filters.source ||
@@ -149,6 +150,19 @@ export function FilterBar({
           </div>
           <div className="md:col-span-2">
             <select
+              name="min_formation_score"
+              defaultValue={filters.min_formation_score || ""}
+              className="field"
+              aria-label="Company formation signal"
+            >
+              <option value="">Any company signal</option>
+              <option value="20">Potential founder</option>
+              <option value="40">Strong founder signal</option>
+              <option value="60">Multiple formation signals</option>
+            </select>
+          </div>
+          <div className="md:col-span-2">
+            <select
               name="min_score"
               defaultValue={filters.min_score || ""}
               className="field"
@@ -201,6 +215,7 @@ export function FilterBar({
               <option value="research">Research impact</option>
               <option value="funding">Total funding</option>
               <option value="grants">Grant count</option>
+              <option value="formation">Company formation signals</option>
             </select>
           </div>
           <div className="md:col-span-2">
