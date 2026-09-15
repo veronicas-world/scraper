@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import os
 import time
-from typing import Any
+from typing import Any, Iterator
 
 logger = logging.getLogger(__name__)
 
@@ -222,9 +222,15 @@ class SupabaseStorage:
         self, signals: list[dict[str, Any]]
     ) -> int:
         """Upsert explainable public company-formation signals."""
+        # Several collectors can observe the same evidence in one run. A
+        # repeated conflict target inside a single upsert aborts the whole
+        # batch, so collapse duplicates before writing.
+        deduped: dict[tuple[Any, Any], dict[str, Any]] = {}
+        for signal in signals:
+            deduped[(signal.get("builder_id"), signal.get("fingerprint"))] = signal
         return self._batch_upsert(
             "company_formation_signals",
-            signals,
+            list(deduped.values()),
             "builder_id,fingerprint",
         )
 
@@ -401,6 +407,121 @@ class SupabaseStorage:
         except Exception as e:
             logger.error(f"Failed to insert builder snapshot: {e}")
             return None
+
+    def iter_builders_for_formation(
+        self, page_size: int = 1000, limit: int | None = None
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Yield pages of builders with the columns formation signals need.
+
+        Keyset paging on the primary key keeps pages stable while a nightly
+        ingest writes to the same table; offset paging would skip or repeat
+        rows as scores change underneath the cursor.
+        """
+        if not self._client:
+            return
+
+        columns = (
+            "id,name,github_username,bio,website_url,university,"
+            "source_platforms,github_total_repos,github_total_commits,"
+            "grant_count,patent_count,openalex_author_id,current_organization,"
+            "current_organization_type,current_organization_source,"
+            "current_organization_seen_at"
+        )
+        cursor = ""
+        yielded = 0
+        while True:
+            size = page_size
+            if limit is not None:
+                size = min(page_size, limit - yielded)
+                if size <= 0:
+                    return
+            try:
+                query = (
+                    self._client.table("builders")
+                    .select(columns)
+                    .order("id", desc=False)
+                    .limit(size)
+                )
+                if cursor:
+                    query = query.gt("id", cursor)
+                page = (query.execute()).data or []
+            except Exception as e:
+                logger.error(f"Failed to page builders for formation: {e}")
+                return
+
+            if not page:
+                return
+            yield page
+            yielded += len(page)
+            cursor = str(page[-1].get("id") or "")
+            if len(page) < size or not cursor:
+                return
+
+    def get_projects_for_builders(
+        self, builder_ids: list[str]
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Return stored projects grouped by builder for a batch of builders."""
+        if not self._client or not builder_ids:
+            return {}
+
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        try:
+            for i in range(0, len(builder_ids), 200):
+                batch = builder_ids[i:i + 200]
+                rows = (
+                    self._client.table("projects")
+                    .select("builder_id,name,url,is_winner,hackathon_name")
+                    .in_("builder_id", batch)
+                    .execute()
+                ).data or []
+                for row in rows:
+                    builder_id = row.get("builder_id")
+                    if builder_id:
+                        grouped.setdefault(builder_id, []).append(row)
+        except Exception as e:
+            logger.error(f"Failed to fetch projects for formation backfill: {e}")
+        return grouped
+
+    def get_grant_pi_index(self) -> dict[tuple[str, str], dict[str, Any]]:
+        """Index the best grant per (PI name, organization).
+
+        Mirrors the get_builder_grants RPC match: exact lowercase PI name
+        within the same organization. Loading the table once avoids one
+        round trip per builder during a full backfill.
+        """
+        if not self._client:
+            return {}
+
+        index: dict[tuple[str, str], dict[str, Any]] = {}
+        try:
+            page_size = 1000
+            offset = 0
+            while True:
+                rows = (
+                    self._client.table("grants")
+                    .select("source,title,organization,award_amount,url,pi_names")
+                    .range(offset, offset + page_size - 1)
+                    .execute()
+                ).data or []
+                for row in rows:
+                    organization = (row.get("organization") or "").strip()
+                    for pi in row.get("pi_names") or []:
+                        name = (pi or {}).get("name") if isinstance(pi, dict) else None
+                        if not name:
+                            continue
+                        key = (str(name).strip().lower(), organization)
+                        current = index.get(key)
+                        amount = float(row.get("award_amount") or 0)
+                        if current is None or amount > float(
+                            current.get("award_amount") or 0
+                        ):
+                            index[key] = row
+                if len(rows) < page_size:
+                    break
+                offset += page_size
+        except Exception as e:
+            logger.error(f"Failed to index grants by PI: {e}")
+        return index
 
     def get_reverification_github_candidates(
         self,

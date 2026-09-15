@@ -981,40 +981,44 @@ export async function fetchFormationLeaders(
   limit = 40
 ): Promise<Array<{ builder: Builder; signals: CompanyFormationSignal[] }>> {
   try {
-    let signalQuery = supabase
-      .from("company_formation_signals")
-      .select("*")
-      .order("confidence", { ascending: false })
-      .order("observed_at", { ascending: false })
-      .limit(Math.max(limit * 8, 100));
-    if (signalType && FORMATION_SIGNAL_TYPES.includes(signalType as typeof FORMATION_SIGNAL_TYPES[number])) {
-      signalQuery = signalQuery.eq("signal_type", signalType);
-    }
+    const isKnownType =
+      !!signalType &&
+      FORMATION_SIGNAL_TYPES.includes(
+        signalType as (typeof FORMATION_SIGNAL_TYPES)[number]
+      );
 
-    const { data: signalData, error: signalError } = await signalQuery;
-    if (signalError) throw signalError;
-    const signals = (signalData || []) as CompanyFormationSignal[];
-    const builderIds = Array.from(
-      new Set(signals.map((signal) => signal.builder_id))
+    // Rank in SQL: a signal type can cover thousands of builders, which is far
+    // more ids than a PostgREST filter list can carry in a request URL.
+    const { data: builderData, error: builderError } = await supabase.rpc(
+      "get_formation_leaders",
+      {
+        p_signal_type: isKnownType ? signalType : null,
+        limit_count: limit,
+      }
     );
-    if (builderIds.length === 0) return [];
-
-    const { data: builderData, error: builderError } = await supabase
-      .from("builders")
-      .select("*")
-      .in("id", builderIds)
-      .gt("company_formation_score", 0)
-      .order("company_formation_score", { ascending: false })
-      .limit(limit);
     if (builderError) throw builderError;
 
+    const builders = (builderData || []) as Builder[];
+    if (builders.length === 0) return [];
+
+    const { data: signalData, error: signalError } = await supabase
+      .from("company_formation_signals")
+      .select("*")
+      .in(
+        "builder_id",
+        builders.map((builder) => builder.id)
+      )
+      .order("confidence", { ascending: false })
+      .order("observed_at", { ascending: false });
+    if (signalError) throw signalError;
+
     const byBuilder = new Map<string, CompanyFormationSignal[]>();
-    for (const signal of signals) {
+    for (const signal of (signalData || []) as CompanyFormationSignal[]) {
       const current = byBuilder.get(signal.builder_id) || [];
       current.push(signal);
       byBuilder.set(signal.builder_id, current);
     }
-    return ((builderData || []) as Builder[]).map((builder) => ({
+    return builders.map((builder) => ({
       builder,
       signals: byBuilder.get(builder.id) || [],
     }));
@@ -1025,22 +1029,15 @@ export async function fetchFormationLeaders(
 }
 
 export async function fetchFormationSignalCounts(): Promise<
-  Array<{ signal_type: string; count: number }>
+  Array<{ signal_type: string; signals: number; builders: number }>
 > {
   try {
-    const { data, error } = await supabase
-      .from("company_formation_signals")
-      .select("signal_type")
-      .limit(50000);
+    const { data, error } = await supabase.rpc("get_formation_signal_counts");
     if (error) throw error;
-    const counts = new Map<string, number>();
-    for (const row of data || []) {
-      const type = String((row as { signal_type: string }).signal_type);
-      counts.set(type, (counts.get(type) || 0) + 1);
-    }
-    return Array.from(counts.entries()).map(([signal_type, count]) => ({
-      signal_type,
-      count,
+    return (data || []).map((row: Record<string, unknown>) => ({
+      signal_type: String(row.signal_type),
+      signals: Number(row.signals),
+      builders: Number(row.builders),
     }));
   } catch (e) {
     console.error("Failed to fetch formation signal counts:", e);

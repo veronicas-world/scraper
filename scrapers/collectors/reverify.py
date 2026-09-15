@@ -27,7 +27,10 @@ from typing import Any
 import httpx
 
 from scrapers.collectors.base import BaseCollector, RawRecord
-from scrapers.scoring.company_formation import github_profile_signals
+from scrapers.scoring.company_formation import (
+    github_profile_signals,
+    organization_affiliation_signals,
+)
 from scrapers.storage.supabase_client import SupabaseStorage
 
 logger = logging.getLogger(__name__)
@@ -409,6 +412,13 @@ class ReverifyCollector(BaseCollector):
                 "current_organization_seen_at": checked_at.isoformat(),
                 "graduation_flag": graduation_flag,
                 "graduation_evidence": evidence,
+                "_formation_signals": organization_affiliation_signals(
+                    organization=name,
+                    organization_type=org_type,
+                    source="OpenAlex",
+                    source_url=f"https://openalex.org/{author_id}",
+                    observed_at=checked_at.isoformat(),
+                ),
                 **(
                     {"last_student_evidence_at": checked_at.isoformat()}
                     if graduation_flag == "current_student"
@@ -541,7 +551,14 @@ class ReverifyCollector(BaseCollector):
         for update in updates:
             builder_id = update["id"]
             current = merged.setdefault(builder_id, {})
+            # Both lanes can observe company evidence, so accumulate the
+            # signals instead of letting the later lane overwrite them.
+            signals = current.get("_formation_signals", []) + update.get(
+                "_formation_signals", []
+            )
             current.update(update)
+            if signals:
+                current["_formation_signals"] = signals
             if update.get("last_student_evidence_at"):
                 current["last_student_evidence_at"] = update[
                     "last_student_evidence_at"

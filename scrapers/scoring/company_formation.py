@@ -27,6 +27,20 @@ ACADEMIC_OR_GENERIC_COMPANY_RE = re.compile(
     r"research|student|self[- ]employed|freelance|independent|none|n/?a)\b",
     re.IGNORECASE,
 )
+ACCELERATOR_EVENT_RE = re.compile(
+    r"\b(accelerator|demo day|incubator|techstars|yc)\b",
+    re.IGNORECASE,
+)
+
+# A profile with several repositories and sustained commit volume is shipping
+# in public, which is weak on its own but corroborates other evidence.
+SHIPPING_MIN_REPOS = 3
+SHIPPING_MIN_COMMITS = 50
+
+# Public affiliation registries type organizations. Only a company type is
+# evidence of company formation; education, healthcare, government, and
+# facility types are not.
+COMPANY_ORGANIZATION_TYPES = {"company"}
 
 SIGNAL_WEIGHTS = {
     "founder_language": 35.0,
@@ -175,6 +189,184 @@ def github_profile_signals(
     return signals
 
 
+def organization_affiliation_signals(
+    *,
+    organization: str | None,
+    organization_type: str | None,
+    source: str,
+    source_url: str | None = None,
+    observed_at: str | None = None,
+    confidence: float = 0.6,
+) -> list[dict[str, Any]]:
+    """Extract company evidence from a typed public affiliation record."""
+    if (organization_type or "").strip().lower() not in COMPANY_ORGANIZATION_TYPES:
+        return []
+
+    company_name = _clean_company(organization)
+    if not company_name:
+        return []
+
+    return [
+        _signal(
+            "company_affiliation",
+            f"{source} lists a company affiliation: {company_name}",
+            source_url,
+            confidence,
+            company_name=company_name,
+            observed_at=observed_at,
+            metadata={"organization_type": organization_type, "source": source},
+        )
+    ]
+
+
+def grant_award_signal(
+    *,
+    grant_count: int,
+    source_url: str | None,
+    observed_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Public funding evidence for research that already reached award stage."""
+    if grant_count <= 0:
+        return []
+    return [
+        _signal(
+            "grant_award",
+            f"Public grant record lists {grant_count} award(s)",
+            source_url,
+            0.75,
+            company_name=None,
+            observed_at=observed_at,
+            metadata={"grant_count": grant_count},
+        )
+    ]
+
+
+def patent_signal(
+    *,
+    patent_count: int,
+    source_url: str | None,
+    observed_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Public patent evidence for protected, commercializable invention."""
+    if patent_count <= 0:
+        return []
+    return [
+        _signal(
+            "patent",
+            f"Public patent record lists {patent_count} patent(s)",
+            source_url,
+            0.75,
+            observed_at=observed_at,
+            metadata={"patent_count": patent_count},
+        )
+    ]
+
+
+def team_formation_signal(
+    *,
+    team_size: int,
+    source_url: str | None,
+    observed_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Evidence that the person builds with a team rather than alone."""
+    if team_size <= 1:
+        return []
+    return [
+        _signal(
+            "team_formation",
+            f"Public project shows a team of {team_size} contributors",
+            source_url,
+            0.5,
+            company_name=None,
+            observed_at=observed_at,
+            metadata={"team_size": team_size},
+        )
+    ]
+
+
+def shipping_activity_signal(
+    *,
+    username: str | None,
+    total_repos: int,
+    total_commits: int,
+    observed_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Sustained public shipping volume on a GitHub profile."""
+    if not username:
+        return []
+    if total_repos < SHIPPING_MIN_REPOS or total_commits < SHIPPING_MIN_COMMITS:
+        return []
+    return [
+        _signal(
+            "shipping_activity",
+            "GitHub profile shows sustained public shipping activity",
+            f"https://github.com/{username}",
+            0.4,
+            observed_at=observed_at,
+            metadata={
+                "total_repos": total_repos,
+                "total_commits": total_commits,
+            },
+        )
+    ]
+
+
+def project_signals(
+    *,
+    project_name: str | None,
+    source_url: str | None,
+    event_name: str | None = None,
+    is_winner: bool = False,
+    is_public_submission: bool = False,
+    platform: str | None = None,
+    observed_at: str | None = None,
+) -> list[dict[str, Any]]:
+    """Evidence carried by a single public project record."""
+    signals: list[dict[str, Any]] = []
+    name = project_name or "public project"
+    event = event_name or ""
+
+    if is_winner:
+        signals.append(
+            _signal(
+                "hackathon_win",
+                f"Won or placed in public hackathon project: {name}",
+                source_url,
+                0.7,
+                observed_at=observed_at,
+                metadata={"event": event},
+            )
+        )
+    if event and ACCELERATOR_EVENT_RE.search(event):
+        signals.append(
+            _signal(
+                "accelerator_participation",
+                f"Public project is associated with {event}",
+                source_url,
+                0.65,
+                observed_at=observed_at,
+                metadata={"event": event},
+            )
+        )
+    if is_public_submission and source_url:
+        metadata: dict[str, Any] = {}
+        if platform:
+            metadata["source_platform"] = platform
+        elif event:
+            metadata["event"] = event
+        signals.append(
+            _signal(
+                "public_project",
+                f"Publicly shipped project: {name}",
+                source_url,
+                0.45,
+                observed_at=observed_at,
+                metadata=metadata,
+            )
+        )
+    return signals
+
+
 def extract_company_formation_signals(
     builder: UnifiedBuilder,
     enrichment: GitHubEnrichment | None = None,
@@ -195,107 +387,49 @@ def extract_company_formation_signals(
                 )
             )
 
-        grant_count = int(extra.get("grant_count", 0) or 0)
-        if grant_count:
-            signals.append(
-                _signal(
-                    "grant_award",
-                    f"Public grant record lists {grant_count} award(s)",
-                    record.source_url,
-                    0.75,
-                    company_name=None,
-                    observed_at=record.scraped_at.isoformat(),
-                    metadata={"grant_count": grant_count},
-                )
-            )
-
-        patent_count = int(extra.get("patent_count", 0) or 0)
-        if patent_count:
-            signals.append(
-                _signal(
-                    "patent",
-                    f"Public patent record lists {patent_count} patent(s)",
-                    record.source_url,
-                    0.75,
-                    observed_at=record.scraped_at.isoformat(),
-                    metadata={"patent_count": patent_count},
-                )
-            )
-
-        team_members = extra.get("team_members") or []
-        if len(team_members) > 1:
-            signals.append(
-                _signal(
-                    "team_formation",
-                    f"Public project shows a team of {len(team_members)} contributors",
-                    record.source_url,
-                    0.5,
-                    company_name=None,
-                    observed_at=record.scraped_at.isoformat(),
-                    metadata={"team_size": len(team_members)},
-                )
-            )
-
-    for project in builder.projects:
-        source_event = project.get("source_event") or ""
-        project_name = project.get("name") or "public project"
-        source_url = project.get("url")
-        if project.get("is_winner"):
-            signals.append(
-                _signal(
-                    "hackathon_win",
-                    f"Won or placed in public hackathon project: {project_name}",
-                    source_url,
-                    0.7,
-                    observed_at=_now(),
-                    metadata={"event": source_event},
-                )
-            )
-        if source_event and re.search(
-            r"\b(accelerator|accelerator|demo day|incubator|techstars|yc)\b",
-            source_event,
-            re.IGNORECASE,
-        ):
-            signals.append(
-                _signal(
-                    "accelerator_participation",
-                    f"Public project is associated with {source_event}",
-                    source_url,
-                    0.65,
-                    observed_at=_now(),
-                    metadata={"event": source_event},
-                )
-            )
-        if project.get("source_platform") == "devpost" and source_url:
-            signals.append(
-                _signal(
-                    "public_project",
-                    f"Publicly shipped project: {project_name}",
-                    source_url,
-                    0.45,
-                    observed_at=_now(),
-                    metadata={"source_platform": "devpost"},
-                )
-            )
-
-    if (
-        builder.github_username
-        and builder.github_total_repos >= 3
-        and builder.github_total_commits >= 50
-    ):
-        signals.append(
-            _signal(
-                "shipping_activity",
-                "GitHub profile shows sustained public shipping activity",
-                f"https://github.com/{builder.github_username}",
-                0.4,
-                observed_at=_now(),
-                metadata={
-                    "total_repos": builder.github_total_repos,
-                    "total_commits": builder.github_total_commits,
-                },
+        observed_at = record.scraped_at.isoformat()
+        signals.extend(
+            grant_award_signal(
+                grant_count=int(extra.get("grant_count", 0) or 0),
+                source_url=record.source_url,
+                observed_at=observed_at,
             )
         )
+        signals.extend(
+            patent_signal(
+                patent_count=int(extra.get("patent_count", 0) or 0),
+                source_url=record.source_url,
+                observed_at=observed_at,
+            )
+        )
+        signals.extend(
+            team_formation_signal(
+                team_size=len(extra.get("team_members") or []),
+                source_url=record.source_url,
+                observed_at=observed_at,
+            )
+        )
+
+    for project in builder.projects:
+        is_devpost = project.get("source_platform") == "devpost"
+        signals.extend(
+            project_signals(
+                project_name=project.get("name"),
+                source_url=project.get("url"),
+                event_name=project.get("source_event"),
+                is_winner=bool(project.get("is_winner")),
+                is_public_submission=is_devpost,
+                platform="devpost" if is_devpost else None,
+            )
+        )
+
+    signals.extend(
+        shipping_activity_signal(
+            username=builder.github_username,
+            total_repos=builder.github_total_repos,
+            total_commits=builder.github_total_commits,
+        )
+    )
 
     deduped: dict[str, dict[str, Any]] = {}
     for signal in signals:

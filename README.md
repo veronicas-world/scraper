@@ -44,6 +44,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/023_freshness_rpc_timeout.sql` | 60s statement timeout for the freshness overview RPC |
 | `migrations/024_freshness_refresh_timeout.sql` | 60s statement timeout for stale-flag refreshes |
 | `migrations/025_company_formation_signals.sql` | Explainable founder, product, team, commercialization, and company-formation evidence |
+| `migrations/026_formation_leaders.sql` | `get_formation_leaders()` and `get_formation_signal_counts()` RPCs behind the `/formation` ranking and coverage |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -74,6 +75,11 @@ python -m scrapers.main --sources github
 
 # Dry run (scrape but don't store to Supabase)
 python -m scrapers.main --dry-run --export output/builders.json
+
+# Derive company-formation signals for builders already stored, without
+# calling any external API. Idempotent, so it is safe to re-run.
+python -m scrapers.backfill_formation --dry-run
+python -m scrapers.backfill_formation
 ```
 
 ### 5. Set up the web dashboard

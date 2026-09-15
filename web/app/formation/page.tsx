@@ -56,8 +56,8 @@ export default async function FormationPage({
     })),
   ];
 
-  const countByType = new Map(counts.map((row) => [row.signal_type, row.count]));
-  const maxTypeCount = Math.max(0, ...counts.map((row) => row.count));
+  const countByType = new Map(counts.map((row) => [row.signal_type, row]));
+  const maxTypeCount = Math.max(0, ...counts.map((row) => row.signals));
 
   return (
     <div>
@@ -84,14 +84,22 @@ export default async function FormationPage({
         meta={`${overview.buildersWithSignals.toLocaleString()} builders · ${overview.totalSignals.toLocaleString()} evidence records`}
       >
         <div className="space-y-3">
-          {FORMATION_SIGNAL_TYPES.map((type) => (
-            <BarRow
-              key={type}
-              label={signalLabel(type)}
-              value={countByType.get(type) || 0}
-              max={maxTypeCount}
-            />
-          ))}
+          {FORMATION_SIGNAL_TYPES.map((type) => {
+            const row = countByType.get(type);
+            return (
+              <BarRow
+                key={type}
+                label={signalLabel(type)}
+                value={row?.signals || 0}
+                max={maxTypeCount}
+                suffix={
+                  row && row.builders !== row.signals
+                    ? ` · ${row.builders.toLocaleString()} builders`
+                    : undefined
+                }
+              />
+            );
+          })}
         </div>
       </Panel>
 
@@ -114,8 +122,16 @@ export default async function FormationPage({
         <div className="panel-body-flush">
           {leaders.length === 0 ? (
             <EmptyState
-              title="No company-formation signals recorded yet."
-              hint="Evidence appears here after the next nightly scraper or GitHub re-verification run examines profiles. Every signal is stored with its public source, so rankings appear only once real evidence is recorded."
+              title={
+                requestedType
+                  ? `No builder has a ${signalLabel(requestedType).toLowerCase()} signal yet.`
+                  : "No company-formation signals recorded yet."
+              }
+              hint={
+                requestedType
+                  ? "This evidence type depends on a source that has not produced a match yet. Coverage above shows which types are populated."
+                  : "Evidence appears here after the next nightly scraper or GitHub re-verification run examines profiles. Every signal is stored with its public source, so rankings appear only once real evidence is recorded."
+              }
             />
           ) : (
             <ol
