@@ -11,6 +11,7 @@ reverify:
   # the high-conviction and Guild shortlist.
   max_github_profiles: 500
   github_min_score: 40
+  github_include_all: true
   github_stale_days: 30
   max_openalex_builders: 3000
   openalex_stale_days: 90

@@ -393,9 +393,16 @@ class SupabaseStorage:
             return None
 
     def get_reverification_github_candidates(
-        self, limit: int = 500, min_score: float = 40
+        self,
+        limit: int = 500,
+        min_score: float = 40,
+        include_all: bool = False,
     ) -> list[dict[str, Any]]:
-        """Return high-priority builders whose GitHub profiles can be checked."""
+        """Return due-priority builders whose GitHub profiles can be checked.
+
+        The high-score/Guild lanes stay first, while ``include_all`` adds a
+        rotating fallback over the rest of the known GitHub population.
+        """
         if not self._client:
             return []
 
@@ -405,7 +412,7 @@ class SupabaseStorage:
         )
         candidates: dict[str, dict[str, Any]] = {}
         try:
-            for query in (
+            queries = (
                 self._client.table("builders")
                 .select(columns)
                 .gte("builder_score", min_score)
@@ -418,7 +425,17 @@ class SupabaseStorage:
                 .neq("github_username", "")
                 .order("builder_score", desc=True)
                 .limit(limit),
-            ):
+            )
+            if include_all:
+                queries += (
+                    self._client.table("builders")
+                    .select(columns)
+                    .neq("github_username", "")
+                    .order("last_github_checked_at", desc=False, nullsfirst=True)
+                    .order("builder_score", desc=True)
+                    .limit(limit),
+                )
+            for query in queries:
                 result = query.execute()
                 for row in result.data or []:
                     if row.get("id") and row.get("github_username"):
@@ -429,8 +446,10 @@ class SupabaseStorage:
 
         return sorted(
             candidates.values(),
-            key=lambda row: float(row.get("builder_score") or 0),
-            reverse=True,
+            key=lambda row: (
+                row.get("last_github_checked_at") is not None,
+                -float(row.get("builder_score") or 0),
+            ),
         )[:limit]
 
     def get_reverification_openalex_candidates(
@@ -499,15 +518,24 @@ class SupabaseStorage:
             return 0
 
         stored = 0
-        for i in range(0, len(rows), 100):
+        for row in rows:
             try:
-                self._client.table("builders").upsert(
-                    rows[i:i + 100],
-                    on_conflict="id",
+                builder_id = row.get("id")
+                if not builder_id:
+                    continue
+                payload = {
+                    key: value for key, value in row.items() if key != "id"
+                }
+                self._client.table("builders").update(payload).eq(
+                    "id", builder_id
                 ).execute()
-                stored += len(rows[i:i + 100])
+                stored += 1
             except Exception as e:
-                logger.error(f"Failed to update builder freshness batch: {e}")
+                logger.error(
+                    "Failed to update builder freshness for %s: %s",
+                    row.get("id"),
+                    e,
+                )
         logger.info(f"Updated freshness for {stored}/{len(rows)} builders")
         return stored
 

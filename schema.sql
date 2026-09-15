@@ -670,6 +670,7 @@ END;
 $$;
 
 GRANT EXECUTE ON FUNCTION refresh_freshness(integer) TO anon;
+ALTER FUNCTION refresh_freshness(integer) SET statement_timeout = '60s';
 
 CREATE OR REPLACE FUNCTION get_freshness_overview()
 RETURNS TABLE (

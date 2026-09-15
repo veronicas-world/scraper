@@ -4,7 +4,8 @@ This collector does not discover new people. It re-checks public profile
 evidence already in the database:
 
 * GitHub GraphQL refreshes the public company, bio, and location fields for
-  the high-score/Guild shortlist.
+  the high-score/Guild shortlist, then rotates through the wider known
+  GitHub population.
 * OpenAlex author refreshes dated affiliations for builders linked from the
   lab roster graph.
 
@@ -108,6 +109,7 @@ class ReverifyCollector(BaseCollector):
         github_limit = int(cfg.get("max_github_profiles", 500))
         github_min_score = float(cfg.get("github_min_score", 40))
         github_stale_days = int(cfg.get("github_stale_days", 30))
+        github_include_all = bool(cfg.get("github_include_all", True))
         openalex_limit = int(cfg.get("max_openalex_builders", 3000))
         openalex_stale_days = int(cfg.get("openalex_stale_days", 90))
         refreshed = self.storage.refresh_freshness(
@@ -119,7 +121,7 @@ class ReverifyCollector(BaseCollector):
         github_candidates = [
             row
             for row in self.storage.get_reverification_github_candidates(
-                github_limit, github_min_score
+                github_limit, github_min_score, github_include_all
             )
             if _is_due(row.get("last_github_checked_at"), github_stale_days)
         ]
@@ -147,12 +149,14 @@ class ReverifyCollector(BaseCollector):
         openalex_updates: list[dict[str, Any]] = []
         snapshots: list[dict[str, Any]] = []
         openalex_failures = 0
+        openalex_no_evidence = 0
         if openalex_candidates:
             async with httpx.AsyncClient(timeout=45) as client:
                 (
                     openalex_updates,
                     snapshots,
                     openalex_failures,
+                    openalex_no_evidence,
                 ) = await self._poll_openalex(client, openalex_candidates)
 
         update_rows = self._merge_updates(github_updates + openalex_updates)
@@ -160,8 +164,9 @@ class ReverifyCollector(BaseCollector):
         snapshots_written = self.storage.upsert_affiliation_snapshots(snapshots)
 
         found = len(github_candidates) + len(openalex_candidates)
-        failed = github_failures + openalex_failures
-        successful = len(update_rows)
+        write_failures = max(0, len(update_rows) - builders_written)
+        failed = github_failures + openalex_failures + write_failures
+        successful = builders_written
         self.run_stats = {
             "records_found": found,
             "records_written": successful,
@@ -173,15 +178,19 @@ class ReverifyCollector(BaseCollector):
                 "openalex_candidates": len(openalex_candidates),
                 "openalex_updated": len(openalex_updates),
                 "openalex_failures": openalex_failures,
+                "openalex_no_evidence": openalex_no_evidence,
                 "builders_written": builders_written,
+                "builder_write_failures": write_failures,
                 "snapshots_written": snapshots_written,
             },
         }
         logger.info(
-            "Reverify: %s candidates, %s builder updates, %s failures",
+            "Reverify: %s candidates, %s builder updates, %s failures, "
+            "%s no-evidence responses",
             found,
             successful,
             failed,
+            openalex_no_evidence,
         )
         return []
 
@@ -287,7 +296,7 @@ class ReverifyCollector(BaseCollector):
         self,
         client: httpx.AsyncClient,
         candidates: list[dict[str, Any]],
-    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int]:
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], int, int]:
         author_to_builders: dict[str, list[dict[str, Any]]] = {}
         for candidate in candidates:
             for author_id in candidate.get("openalex_author_ids", []):
@@ -296,6 +305,7 @@ class ReverifyCollector(BaseCollector):
         author_ids = list(author_to_builders)
         details: dict[str, dict[str, Any]] = {}
         failures = 0
+        no_evidence = 0
         for i in range(0, len(author_ids), 50):
             batch = author_ids[i:i + 50]
             params = {
@@ -308,17 +318,14 @@ class ReverifyCollector(BaseCollector):
             }
             if self.email:
                 params["mailto"] = self.email
-            try:
-                response = await client.get(f"{OPENALEX_API}/authors", params=params)
-                response.raise_for_status()
-                payload = response.json()
+            payload = await self._openalex_get_with_retries(client, params)
+            if payload is None:
+                failures += len(batch)
+            else:
                 for author in payload.get("results") or []:
                     short_id = (author.get("id") or "").rsplit("/", 1)[-1]
                     if short_id:
                         details[short_id] = author
-            except Exception as exc:
-                failures += len(batch)
-                logger.warning("Reverify: OpenAlex batch failed: %s", exc)
             await asyncio.sleep(0.15)
 
         updates: list[dict[str, Any]] = []
@@ -331,12 +338,29 @@ class ReverifyCollector(BaseCollector):
                 if author_id in details
             ]
             if not author_details:
-                failures += 1
+                no_evidence += 1
+                updates.append(self._openalex_checked_update(candidate, checked_at))
+                snapshots.append(
+                    self._openalex_no_evidence_snapshot(
+                        candidate["openalex_author_ids"][0],
+                        candidate["id"],
+                        checked_at,
+                    )
+                )
                 continue
             author_id, detail = self._choose_author_detail(author_details)
             institution, latest_year = self._current_institution(detail)
             if not institution:
-                failures += 1
+                no_evidence += 1
+                updates.append(self._openalex_checked_update(candidate, checked_at))
+                snapshots.append(
+                    self._openalex_no_evidence_snapshot(
+                        author_id,
+                        candidate["id"],
+                        checked_at,
+                        detail,
+                    )
+                )
                 continue
 
             name = _institution_name(institution) or "Unknown institution"
@@ -391,7 +415,72 @@ class ReverifyCollector(BaseCollector):
                     "affiliations": detail.get("affiliations", []),
                 },
             })
-        return updates, snapshots, failures
+        return updates, snapshots, failures, no_evidence
+
+    def _openalex_checked_update(
+        self, candidate: dict[str, Any], checked_at: datetime
+    ) -> dict[str, Any]:
+        """Record a successful empty author response without inventing a role."""
+        return {
+            "id": candidate["id"],
+            "last_openalex_checked_at": checked_at.isoformat(),
+            "last_reverified_at": checked_at.isoformat(),
+            "needs_reverification": False,
+        }
+
+    def _openalex_no_evidence_snapshot(
+        self,
+        author_id: str,
+        builder_id: str,
+        checked_at: datetime,
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return {
+            "builder_id": builder_id,
+            "source": "openalex",
+            "external_id": author_id,
+            "observed_on": checked_at.date().isoformat(),
+            "evidence": {
+                "status": "no_affiliation_data",
+                "author_id": author_id,
+                "author_name": (detail or {}).get("display_name"),
+                "updated_date": (detail or {}).get("updated_date"),
+            },
+        }
+
+    async def _openalex_get_with_retries(
+        self,
+        client: httpx.AsyncClient,
+        params: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """Retry transient OpenAlex responses without retrying empty authors."""
+        for attempt in range(4):
+            try:
+                response = await client.get(
+                    f"{OPENALEX_API}/authors", params=params
+                )
+                if response.status_code == 200:
+                    return response.json()
+                if response.status_code not in {429, 500, 502, 503, 504}:
+                    logger.warning(
+                        "Reverify: OpenAlex returned %s: %s",
+                        response.status_code,
+                        response.text[:160],
+                    )
+                    return None
+                wait = min(2 ** attempt, 12)
+                logger.warning(
+                    "Reverify: OpenAlex returned %s, retrying in %ss",
+                    response.status_code,
+                    wait,
+                )
+                await asyncio.sleep(wait)
+            except httpx.HTTPError as exc:
+                if attempt == 3:
+                    logger.warning("Reverify: OpenAlex request failed: %s", exc)
+                    return None
+                await asyncio.sleep(min(2 ** attempt, 12))
+        return None
 
     def _choose_author_detail(
         self, details: list[tuple[str, dict[str, Any]]]
