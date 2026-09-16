@@ -695,13 +695,40 @@ nsf_awards:
     - {query: "Arizona State", name: "Arizona State University"}
     - {query: "Colorado Boulder", name: "University of Colorado Boulder"}
 
-patentsview:
-  # USPTO PatentsView search API. Free API key required; set the
-  # PATENTSVIEW_API_KEY env var. Without a key this source skips cleanly.
+uspto_odp:
+  # USPTO Open Data Portal (ODP) bulk datasets — replaces the retired
+  # PatentsView search API (search.patentsview.org), which is migrating to
+  # ODP and is temporarily unavailable. Old PATENTSVIEW_API_KEY values do not
+  # work on ODP; obtain an ODP API key by linking a USPTO.gov account with
+  # ID.me (https://data.uspto.gov/apis/getting-started) and viewing it at
+  # https://data.uspto.gov/apikey/key-reveal. Set it as ODP_API_KEY in .env /
+  # GitHub Actions secrets. Without a key this source skips cleanly.
   api_key: ""
-  days_back: 730
-  max_patents_per_university: 100
+  # Datasets to ingest. Each is served as zipped TSVs through the Bulk
+  # DataSets API (https://api.uspto.gov/api/v1/datasets/products/...).
+  #   pvgpatdis   granted patents     g_patent, g_assignee_disambiguated, ...
+  #   pvpgpubdis  pre-grant pubs      pg_published_application, ...
+  products:
+    - {product: "pvgpatdis", kind: "grant"}
+    - {product: "pvpgpubdis", kind: "pregrant"}
+  # Years of patent/application dates to consider (assignee-table scan is
+  # full-history; the patent table keeps only rows at or after this cutoff).
+  years_back: 10
+  # Local cache for downloaded zips (resumable + size-checked). GitHub
+  # Actions caches this path between runs.
+  cache_dir: "tmp/odp"
   university_queries: *translation_universities
+  # US-granted patents assigned to Canadian institutions are just as strong
+  # a spinout signal as US-university assignments.
+  canadian_university_queries:
+    - {query: "University of Toronto", name: "University of Toronto"}
+    - {query: "University of British Columbia", name: "University of British Columbia"}
+    - {query: "McGill", name: "McGill University"}
+    - {query: "University of Alberta", name: "University of Alberta"}
+    - {query: "Universite de Montreal", name: "Université de Montréal"}
+    - {query: "Waterloo", name: "University of Waterloo"}
+    - {query: "Queen's University", name: "Queen's University"}
+    - {query: "Queen's University at Kingston", name: "Queen's University"}
 
 twitter:
   # Search bios for student + building keywords

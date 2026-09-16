@@ -57,6 +57,7 @@ def signals_for_builder(
     builder: dict[str, Any],
     projects: list[dict[str, Any]],
     grant_index: dict[tuple[str, str], dict[str, Any]],
+    patent_index: dict[tuple[str, str], dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Derive formation signals for one builder from stored evidence."""
     signals: list[dict[str, Any]] = []
@@ -143,12 +144,22 @@ def signals_for_builder(
 
     patent_count = int(builder.get("patent_count") or 0)
     if patent_count:
-        signals.extend(
-            patent_signal(
-                patent_count=patent_count,
-                source_url="https://patentsview.org",
+        patent = patent_index.get(
+            (
+                (builder.get("name") or "").strip().lower(),
+                (builder.get("university") or "").strip().lower(),
             )
         )
+        # Without a matching patent row there is no public patent page to
+        # cite, so the signal is left to the USPTO ODP collector rather than
+        # stored with a generic or empty source.
+        if patent and patent.get("url"):
+            signals.extend(
+                patent_signal(
+                    patent_count=patent_count,
+                    source_url=patent["url"],
+                )
+            )
 
     deduped: dict[str, dict[str, Any]] = {}
     for signal in signals:
@@ -170,6 +181,9 @@ def run(
     logger.info("Indexing grants by principal investigator")
     grant_index = storage.get_grant_pi_index()
     logger.info("Indexed %s PI/organization grant keys", len(grant_index))
+    logger.info("Indexing patents by inventor/assignee")
+    patent_index = storage.get_patent_inventor_index()
+    logger.info("Indexed %s inventor/assignee patent keys", len(patent_index))
 
     scanned = 0
     builders_with_signals = 0
@@ -187,6 +201,7 @@ def run(
                 builder,
                 projects_by_builder.get(builder["id"], []),
                 grant_index,
+                patent_index,
             )
             if not signals:
                 continue

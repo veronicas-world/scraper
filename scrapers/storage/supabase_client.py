@@ -523,6 +523,47 @@ class SupabaseStorage:
             logger.error(f"Failed to index grants by PI: {e}")
         return index
 
+    def get_patent_inventor_index(
+        self,
+    ) -> dict[tuple[str, str], dict[str, Any]]:
+        """Index the first stored patent per (inventor name, assignee).
+
+        Mirrors the get_builder_patents RPC match: exact lowercase inventor
+        name within the same assignee (the canonical university). Gives the
+        formation backfill a concrete public patent page to cite instead of a
+        generic platform URL.
+        """
+        if not self._client:
+            return {}
+        index: dict[tuple[str, str], dict[str, Any]] = {}
+        try:
+            page_size = 1000
+            offset = 0
+            while True:
+                rows = (
+                    self._client.table("patents")
+                    .select("patent_number,title,assignee,patent_date,url,inventors")
+                    .range(offset, offset + page_size - 1)
+                    .execute()
+                ).data or []
+                for row in rows:
+                    assignee = (row.get("assignee") or "").strip()
+                    if not assignee:
+                        continue
+                    for inv in row.get("inventors") or []:
+                        name = inv.get("name") if isinstance(inv, dict) else None
+                        if not name:
+                            continue
+                        key = (str(name).strip().lower(), assignee.lower())
+                        if key not in index:
+                            index[key] = row
+                if len(rows) < page_size:
+                    break
+                offset += page_size
+        except Exception as e:
+            logger.error(f"Failed to index patents by inventor: {e}")
+        return index
+
     def get_reverification_github_candidates(
         self,
         limit: int = 500,

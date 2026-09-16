@@ -117,7 +117,7 @@ does not require a paid AI API.
    - `SUPABASE_KEY` — your Supabase anon key
    - `SEMANTIC_SCHOLAR_API_KEY` — optional key for higher Semantic Scholar limits
    - `OPENALEX_EMAIL` — optional contact email for the OpenAlex polite pool
-   - `PATENTSVIEW_API_KEY` — optional free key for the PatentsView patent source
+   - `ODP_API_KEY` — optional USPTO Open Data Portal API key for the patent source (link a USPTO.gov account with ID.me, then view your key at https://data.uspto.gov/apikey/key-reveal; old `PATENTSVIEW_API_KEY` values are not accepted)
    - `GITHUB_TOKEN` is automatically provided by GitHub Actions
 3. The scraper runs automatically every day at 6:00 AM UTC
 4. You can also trigger it manually from the Actions tab
@@ -186,7 +186,7 @@ student-builder-discovery/
 - **bioRxiv / medRxiv** — captures recent preprints in biotech categories (bioinformatics, genomics, neuroscience, synthetic biology, bioengineering, systems biology) as an early-signal lane; powers paper/topic momentum rather than identity discovery
 - **NIH RePORTER** — finds PIs with active federal grants in AI/biotech topics at US/Canada organizations; grants and funding totals roll up onto builder profiles
 - **NSF Awards** — tracks I-Corps and Partnerships for Innovation awards at target universities, an explicit commercialization signal, including public PI contact info
-- **PatentsView** — tracks university-assigned patents and their inventors (requires a free `PATENTSVIEW_API_KEY`; skips cleanly without one)
+- **USPTO ODP** — tracks university-assigned patents and their inventors from the USPTO Open Data Portal bulk datasets, replacing the retired PatentsView search API (requires an ODP API key via USPTO.gov + ID.me; skips cleanly without one)
 - **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`
 - **Reverification** — refreshes public GitHub company/bio fields for the high-conviction shortlist, then rotates through the wider known GitHub population, plus dated OpenAlex affiliations for lab-linked builders; it records evidence without silently changing scores or student status
 - **Company formation signals** — records public founder language, company affiliations, shipped projects, team formation, hackathon wins, accelerators, grants, and patents as source-linked evidence separate from research impact

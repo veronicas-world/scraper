@@ -38,7 +38,7 @@ from scrapers.collectors.openalex import OpenAlexCollector
 from scrapers.collectors.preprints import PreprintCollector
 from scrapers.collectors.nih_reporter import NIHReporterCollector
 from scrapers.collectors.nsf_awards import NSFAwardCollector
-from scrapers.collectors.patentsview import PatentsViewCollector
+from scrapers.collectors.uspto_odp import UsptoOdpCollector
 from scrapers.collectors.sbir import SbirCollector
 from scrapers.collectors.reverify import ReverifyCollector
 from scrapers.enrichment.github_enricher import GitHubEnricher, GitHubEnrichment
@@ -161,7 +161,7 @@ async def run_collectors(
         "preprints": PreprintCollector,
         "nih_reporter": NIHReporterCollector,
         "nsf_awards": NSFAwardCollector,
-        "patentsview": PatentsViewCollector,
+        "uspto_odp": UsptoOdpCollector,
         "sbir": SbirCollector,
         "reverify": ReverifyCollector,
     }

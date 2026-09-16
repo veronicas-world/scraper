@@ -28,6 +28,14 @@ jobs:
         run: |
           pip install -r requirements.txt
 
+      - name: Restore cached USPTO bulk downloads
+        uses: actions/cache@v4
+        with:
+          path: tmp/odp
+          key: odp-${{ github.run_id }}
+          restore-keys: |
+            odp-
+
       - name: Run scrapers
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -35,12 +43,12 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
-          PATENTSVIEW_API_KEY: ${{ secrets.PATENTSVIEW_API_KEY }}
+          ODP_API_KEY: ${{ secrets.ODP_API_KEY }}
           # Read through the environment rather than interpolating the input
           # straight into the shell command.
           SOURCES: ${{ inputs.sources }}
         run: |
-          python -m scrapers.main --sources ${SOURCES:-devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards patentsview sbir reverify}
+          python -m scrapers.main --sources ${SOURCES:-devpost github arxiv semantic_scholar lab_rosters openalex preprints nih_reporter nsf_awards uspto_odp sbir reverify}
 
       - name: Upload results artifact
         if: always()
