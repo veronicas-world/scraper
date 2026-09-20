@@ -24,7 +24,9 @@ from typing import Any
 
 from dotenv import load_dotenv
 
+from scrapers.academic import is_academic_organization
 from scrapers.scoring.company_formation import (
+    finalize_signals,
     github_profile_signals,
     grant_award_signal,
     organization_affiliation_signals,
@@ -161,22 +163,63 @@ def signals_for_builder(
                 )
             )
 
-    deduped: dict[str, dict[str, Any]] = {}
-    for signal in signals:
-        deduped[signal["fingerprint"]] = signal
-    return list(deduped.values())
+    return finalize_signals(signals)
+
+
+def purge_academic_affiliations(
+    storage: SupabaseStorage, dry_run: bool = False
+) -> dict[str, Any]:
+    """Delete stored company-affiliation signals that name a school.
+
+    Earlier extractors only recognized academic names containing words like
+    "university", so short forms ("MIT", "UCSD") were stored as company
+    evidence. Those rows are unrecoverable noise: the catalog matcher now
+    suppresses them at extraction time, and this removes the ones already
+    persisted.
+    """
+    scanned = 0
+    matched = 0
+    stale_ids: list[str] = []
+    for page in storage.iter_company_affiliation_signals():
+        for row in page:
+            scanned += 1
+            if row.get("id") and is_academic_organization(row.get("company_name")):
+                matched += 1
+                stale_ids.append(row["id"])
+        if stale_ids and not dry_run:
+            storage.delete_formation_signals(stale_ids)
+            stale_ids = []
+        logger.info(
+            "Scanned %s company-affiliation signals, %s academic %s",
+            scanned,
+            matched,
+            "matched (dry run)" if dry_run else "purged",
+        )
+    if stale_ids and not dry_run:
+        storage.delete_formation_signals(stale_ids)
+    return {
+        "signals_scanned": scanned,
+        "academic_signals_matched": matched,
+        "dry_run": dry_run,
+    }
 
 
 def run(
     limit: int | None = None,
     page_size: int = 1000,
     dry_run: bool = False,
+    purge_academic: bool = False,
 ) -> dict[str, Any]:
     """Walk stored builders and persist derived formation signals."""
     storage = SupabaseStorage()
     if not storage.is_connected:
         logger.error("Supabase is not configured; set SUPABASE_URL and SUPABASE_KEY")
         return {"status": "skipped", "reason": "supabase not configured"}
+
+    purge_summary = None
+    if purge_academic:
+        logger.info("Purging academic organizations from company-affiliation signals")
+        purge_summary = purge_academic_affiliations(storage, dry_run)
 
     logger.info("Indexing grants by principal investigator")
     grant_index = storage.get_grant_pi_index()
@@ -227,6 +270,7 @@ def run(
         "signals_derived": sum(by_type.values()),
         "signals_written": written,
         "by_type": dict(by_type.most_common()),
+        "academic_purge": purge_summary,
     }
     logger.info("Backfill complete: %s", summary)
     return summary
@@ -247,6 +291,11 @@ def main() -> None:
         action="store_true",
         help="Report what would be written without writing",
     )
+    parser.add_argument(
+        "--purge-academic",
+        action="store_true",
+        help="Delete stored company-affiliation signals that name a school",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -256,7 +305,12 @@ def main() -> None:
     # One request line per page and per project batch buries the progress
     # summary across a full-population walk.
     logging.getLogger("httpx").setLevel(logging.WARNING)
-    run(limit=args.limit, page_size=args.page_size, dry_run=args.dry_run)
+    run(
+        limit=args.limit,
+        page_size=args.page_size,
+        dry_run=args.dry_run,
+        purge_academic=args.purge_academic,
+    )
 
 
 if __name__ == "__main__":

@@ -453,9 +453,33 @@ export async function fetchBuilders(
   const page = Math.max(1, parseInt(effectiveFilters.page || "1", 10) || 1);
   const offset = (page - 1) * pageSize;
 
+  // An exact count over the full builders table requires scanning every row
+  // and exceeds the API statement timeout, which used to surface as "0
+  // builders" on the unfiltered leaderboard. The planner's estimate is
+  // instant and close enough for a total; narrowed queries stay exact.
+  const hasNarrowingFilters = Boolean(
+    effectiveFilters.tag ||
+      effectiveFilters.min_score ||
+      effectiveFilters.university ||
+      effectiveFilters.topic ||
+      effectiveFilters.topics ||
+      effectiveFilters.degree_level ||
+      effectiveFilters.min_papers ||
+      effectiveFilters.min_commits ||
+      effectiveFilters.min_citations ||
+      effectiveFilters.recent_papers === "true" ||
+      effectiveFilters.min_grants ||
+      effectiveFilters.min_patents ||
+      effectiveFilters.min_formation_score ||
+      effectiveFilters.search ||
+      effectiveFilters.source ||
+      effectiveFilters.student_status ||
+      effectiveFilters.freshness
+  );
+
   let query = supabase
     .from("builders")
-    .select("*", { count: "exact" })
+    .select("*", { count: hasNarrowingFilters ? "exact" : "planned" })
     .range(offset, offset + pageSize - 1)
     .order(SORT_FIELDS[effectiveFilters.sort || "score"] || "builder_score", {
       ascending: false,
@@ -974,6 +998,7 @@ export const FORMATION_SIGNAL_TYPES = [
   "hackathon_win",
   "team_formation",
   "accelerator_participation",
+  "hiring_signal",
   "grant_award",
   "patent",
 ] as const;

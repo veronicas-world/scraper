@@ -8,8 +8,10 @@ import re
 from datetime import datetime, timezone
 from typing import Any
 
+from scrapers.academic import is_academic_organization
 from scrapers.enrichment.github_enricher import GitHubEnrichment
 from scrapers.identity.identity_merger import UnifiedBuilder
+from scrapers.url_utils import normalize_url
 
 FOUNDER_ROLE_RE = re.compile(
     r"\b(co[\s-]?founder|founder|ceo|cto|coo|cpo|"
@@ -22,13 +24,26 @@ FORMATION_LANGUAGE_RE = re.compile(
     r"ceo|cto|incubator|accelerator)\b",
     re.IGNORECASE,
 )
-ACADEMIC_OR_GENERIC_COMPANY_RE = re.compile(
-    r"\b(university|college|institute|school|laboratory|lab|"
-    r"research|student|self[- ]employed|freelance|independent|none|n/?a)\b",
+# Values that are not organizations at all; academic institutions are caught
+# separately by the universities catalog so short forms like "MIT" count.
+NOT_A_COMPANY_RE = re.compile(
+    r"\b(student|self[- ]employed|freelance|independent|none|n/?a)\b",
     re.IGNORECASE,
 )
 ACCELERATOR_EVENT_RE = re.compile(
     r"\b(accelerator|demo day|incubator|techstars|yc)\b",
+    re.IGNORECASE,
+)
+# Named accelerator batches in a bio ("YC W24", "Techstars '23") are among the
+# strongest public formation signals a student profile can carry.
+ACCELERATOR_BIO_RE = re.compile(
+    r"\b(?:y\s?combinator|yc)\s*[fsw]['’]?\s?\d{2}\b|"
+    r"\b(?:techstars|antler|entrepreneur first|south park commons|"
+    r"on deck|z fellows|1517|neo|pear)\b",
+    re.IGNORECASE,
+)
+HIRING_RE = re.compile(
+    r"\b(?:we'?re|we are|i'?m|i am)\s+hiring\b",
     re.IGNORECASE,
 )
 
@@ -51,6 +66,7 @@ SIGNAL_WEIGHTS = {
     "patent": 16.0,
     "grant_award": 16.0,
     "hackathon_win": 14.0,
+    "hiring_signal": 12.0,
     "team_formation": 10.0,
     "shipping_activity": 8.0,
 }
@@ -64,7 +80,13 @@ def _clean_company(value: str | None) -> str | None:
     if not value:
         return None
     company = value.strip().lstrip("@").strip()
-    if not company or ACADEMIC_OR_GENERIC_COMPANY_RE.search(company):
+    if (
+        not company
+        or NOT_A_COMPANY_RE.search(company)
+        # A school in the company field is enrollment evidence, not company
+        # formation; the catalog catches short forms like "MIT" or "UCSD".
+        or is_academic_organization(company)
+    ):
         return None
     return company
 
@@ -130,6 +152,7 @@ def github_profile_signals(
         return []
 
     source_url = f"https://github.com/{username}"
+    website_url = normalize_url(website_url)
     company_name = _clean_company(company)
     role = _role(bio)
     signals: list[dict[str, Any]] = []
@@ -160,6 +183,31 @@ def github_profile_signals(
                 observed_at=observed_at,
             )
         )
+
+    if bio:
+        accelerator = ACCELERATOR_BIO_RE.search(bio)
+        if accelerator:
+            signals.append(
+                _signal(
+                    "accelerator_participation",
+                    f"GitHub bio references accelerator: {accelerator.group(0).strip()}",
+                    source_url,
+                    0.8,
+                    company_name=company_name,
+                    observed_at=observed_at,
+                )
+            )
+        if HIRING_RE.search(bio):
+            signals.append(
+                _signal(
+                    "hiring_signal",
+                    "GitHub bio says the person is hiring",
+                    source_url,
+                    0.5,
+                    company_name=company_name,
+                    observed_at=observed_at,
+                )
+            )
 
     if bio and FORMATION_LANGUAGE_RE.search(bio) and not role:
         signals.append(
@@ -431,7 +479,31 @@ def extract_company_formation_signals(
         )
     )
 
-    deduped: dict[str, dict[str, Any]] = {}
+    return finalize_signals(signals)
+
+
+def finalize_signals(signals: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse duplicate evidence before it is stored.
+
+    Two extractors can record the same underlying fact with different
+    wording — a GitHub company field surfaces as both a profile signal and a
+    typed organization affiliation — so identical (type, company) pairs keep
+    only their most confident record. Exact fingerprint duplicates collapse
+    as before.
+    """
+    by_fingerprint: dict[str, dict[str, Any]] = {}
     for signal in signals:
-        deduped[signal["fingerprint"]] = signal
-    return list(deduped.values())
+        by_fingerprint[signal["fingerprint"]] = signal
+
+    by_fact: dict[tuple[str, str], dict[str, Any]] = {}
+    rest: list[dict[str, Any]] = []
+    for signal in by_fingerprint.values():
+        company = (signal.get("company_name") or "").strip().lower()
+        if signal.get("signal_type") == "company_affiliation" and company:
+            key = (signal["signal_type"], company)
+            current = by_fact.get(key)
+            if current is None or signal["confidence"] > current["confidence"]:
+                by_fact[key] = signal
+        else:
+            rest.append(signal)
+    return rest + list(by_fact.values())

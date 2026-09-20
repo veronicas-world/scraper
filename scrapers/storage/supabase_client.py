@@ -457,6 +457,97 @@ class SupabaseStorage:
             if len(page) < size or not cursor:
                 return
 
+    def iter_builders_for_freshness(
+        self, page_size: int = 1000, limit: int | None = None
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Yield pages of builders with the columns position flags need."""
+        if not self._client:
+            return
+
+        columns = (
+            "id,name,github_username,bio,source_platforms,"
+            "current_organization,current_organization_type,"
+            "current_organization_source,graduation_flag"
+        )
+        cursor = ""
+        yielded = 0
+        while True:
+            size = page_size
+            if limit is not None:
+                size = min(page_size, limit - yielded)
+                if size <= 0:
+                    return
+            try:
+                query = (
+                    self._client.table("builders")
+                    .select(columns)
+                    .order("id", desc=False)
+                    .limit(size)
+                )
+                if cursor:
+                    query = query.gt("id", cursor)
+                page = (query.execute()).data or []
+            except Exception as e:
+                logger.error(f"Failed to page builders for freshness: {e}")
+                return
+
+            if not page:
+                return
+            yield page
+            yielded += len(page)
+            cursor = str(page[-1].get("id") or "")
+            if len(page) < size or not cursor:
+                return
+
+    def iter_company_affiliation_signals(
+        self, page_size: int = 1000
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Yield stored company-affiliation signals, keyset-paged."""
+        if not self._client:
+            return
+
+        cursor = ""
+        while True:
+            try:
+                query = (
+                    self._client.table("company_formation_signals")
+                    .select("id,company_name")
+                    .eq("signal_type", "company_affiliation")
+                    .order("id", desc=False)
+                    .limit(page_size)
+                )
+                if cursor:
+                    query = query.gt("id", cursor)
+                page = (query.execute()).data or []
+            except Exception as e:
+                logger.error(f"Failed to page affiliation signals: {e}")
+                return
+
+            if not page:
+                return
+            yield page
+            cursor = str(page[-1].get("id") or "")
+            if len(page) < page_size or not cursor:
+                return
+
+    def delete_formation_signals(self, signal_ids: list[str]) -> int:
+        """Delete formation signals by ID. Returns count deleted."""
+        if not self._client or not signal_ids:
+            return 0
+
+        deleted = 0
+        for i in range(0, len(signal_ids), 200):
+            batch = signal_ids[i : i + 200]
+            try:
+                self._client.table("company_formation_signals").delete().in_(
+                    "id", batch
+                ).execute()
+                deleted += len(batch)
+            except Exception as e:
+                logger.error(f"Failed to delete formation signals: {e}")
+        logger.info(f"Deleted {deleted}/{len(signal_ids)} formation signals")
+        return deleted
+
     def get_projects_for_builders(
         self, builder_ids: list[str]
     ) -> dict[str, list[dict[str, Any]]]:

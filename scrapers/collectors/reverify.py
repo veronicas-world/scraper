@@ -20,13 +20,13 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-import re
 from datetime import datetime, timezone
 from typing import Any
 
 import httpx
 
 from scrapers.collectors.base import BaseCollector, RawRecord
+from scrapers.freshness import classify_position
 from scrapers.scoring.company_formation import (
     github_profile_signals,
     organization_affiliation_signals,
@@ -37,16 +37,6 @@ logger = logging.getLogger(__name__)
 
 GITHUB_GRAPHQL = "https://api.github.com/graphql"
 OPENALEX_API = "https://api.openalex.org"
-
-STUDENT_MARKERS = re.compile(
-    r"\b(student|undergrad(?:uate)?|ph\.?d|doctoral|doctorate|"
-    r"master'?s?|graduate|postdoc|candidate|class of|studying)\b",
-    re.IGNORECASE,
-)
-ACADEMIC_MARKERS = re.compile(
-    r"\b(university|college|institute|school|laboratory|lab|research)\b",
-    re.IGNORECASE,
-)
 
 
 def _utc_now() -> datetime:
@@ -276,20 +266,9 @@ class ReverifyCollector(BaseCollector):
         bio = (user.get("bio") or "").strip()
         company = (user.get("company") or "").strip() or None
         location = (user.get("location") or "").strip() or None
-        evidence_parts: list[str] = []
-
-        if STUDENT_MARKERS.search(bio):
-            graduation_flag = "current_student"
-            evidence_parts.append("GitHub bio contains a student marker")
-        elif company and ACADEMIC_MARKERS.search(company):
-            graduation_flag = "current_student"
-            evidence_parts.append(f"GitHub organization: {company}")
-        elif company:
-            graduation_flag = "possibly_graduated"
-            evidence_parts.append(f"GitHub company: {company}")
-        else:
-            graduation_flag = "unknown"
-            evidence_parts.append("GitHub profile has no current company")
+        classification = classify_position(
+            bio=bio, company=company, checked_at=checked_at
+        )
 
         update: dict[str, Any] = {
             "id": candidate["id"],
@@ -297,13 +276,13 @@ class ReverifyCollector(BaseCollector):
             "last_reverified_at": checked_at.isoformat(),
             "needs_reverification": False,
             "current_organization": company,
-            "current_organization_type": "academic" if company and ACADEMIC_MARKERS.search(company) else "company" if company else None,
+            "current_organization_type": classification["organization_type"],
             "current_organization_source": "github",
             "current_organization_seen_at": checked_at.isoformat(),
-            "graduation_flag": graduation_flag,
-            "graduation_evidence": "; ".join(evidence_parts),
+            "graduation_flag": classification["graduation_flag"],
+            "graduation_evidence": classification["graduation_evidence"],
         }
-        if STUDENT_MARKERS.search(bio):
+        if classification["has_student_marker"]:
             update["last_student_evidence_at"] = checked_at.isoformat()
         update["_formation_signals"] = github_profile_signals(
             username=candidate.get("github_username"),

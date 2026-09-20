@@ -46,6 +46,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/025_company_formation_signals.sql` | Explainable founder, product, team, commercialization, and company-formation evidence |
 | `migrations/026_formation_leaders.sql` | `get_formation_leaders()` and `get_formation_signal_counts()` RPCs behind the `/formation` ranking and coverage |
 | `migrations/027_formation_overview.sql` | `get_formation_overview()` RPC so coverage totals load in one round trip and missing data is distinguishable from zero |
+| `migrations/028_url_normalization_and_hiring_signal.sql` | Normalize protocol-less URLs, purge bad-source signals, allow signal deletes, add the hiring signal weight |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -81,6 +82,14 @@ python -m scrapers.main --dry-run --export output/builders.json
 # calling any external API. Idempotent, so it is safe to re-run.
 python -m scrapers.backfill_formation --dry-run
 python -m scrapers.backfill_formation
+
+# Remove stored company-affiliation signals that actually name a school
+# (e.g. a GitHub company field of "MIT"), then re-derive position flags
+# (current student / possibly graduated) from stored bios. Neither calls
+# an external API.
+python -m scrapers.backfill_formation --purge-academic --dry-run
+python -m scrapers.backfill_freshness --dry-run
+python -m scrapers.backfill_freshness
 ```
 
 ### 5. Set up the web dashboard
@@ -119,7 +128,7 @@ does not require a paid AI API.
    - `OPENALEX_EMAIL` — optional contact email for the OpenAlex polite pool
    - `ODP_API_KEY` — optional USPTO Open Data Portal API key for the patent source (link a USPTO.gov account with ID.me, then view your key at https://data.uspto.gov/apikey/key-reveal; old `PATENTSVIEW_API_KEY` values are not accepted)
    - `GITHUB_TOKEN` is automatically provided by GitHub Actions
-3. The scraper runs automatically every day at 6:00 AM UTC
+3. The scraper runs automatically every Monday at 6:00 AM UTC
 4. You can also trigger it manually from the Actions tab
 
 ## Architecture
@@ -189,7 +198,7 @@ student-builder-discovery/
 - **USPTO ODP** — tracks university-assigned patents and their inventors from the USPTO Open Data Portal bulk datasets, replacing the retired PatentsView search API (requires an ODP API key via USPTO.gov + ID.me; skips cleanly without one)
 - **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`
 - **Reverification** — refreshes public GitHub company/bio fields for the high-conviction shortlist, then rotates through the wider known GitHub population, plus dated OpenAlex affiliations for lab-linked builders; it records evidence without silently changing scores or student status
-- **Company formation signals** — records public founder language, company affiliations, shipped projects, team formation, hackathon wins, accelerators, grants, and patents as source-linked evidence separate from research impact
+- **Company formation signals** — records public founder language, company affiliations, shipped projects, team formation, hackathon wins, accelerator batches (e.g. "YC W24"), hiring language, grants, and patents as source-linked evidence separate from research impact; academic names in company fields ("MIT", "UCSD") are recognized as schools via the universities catalog rather than counted as companies
 
 ### Ingestion health:
 Every collector and storage step writes a row to `source_runs`, and the

@@ -6,6 +6,7 @@ import {
   fetchFormationOverview,
   fetchFormationSignalCounts,
 } from "@/lib/queries";
+import { normalizeExternalUrl } from "@/lib/urls";
 
 export const revalidate = 60;
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ const SIGNAL_TYPE_LABELS: Record<string, string> = {
   hackathon_win: "Hackathon win",
   team_formation: "Team formation",
   accelerator_participation: "Accelerator",
+  hiring_signal: "Hiring",
   grant_award: "Grant",
   patent: "Patent",
 };
@@ -282,11 +284,11 @@ export default async function FormationPage({
                           {Math.round(signal.confidence * 100)}% confidence ·{" "}
                           observed{" "}
                           {new Date(signal.observed_at).toLocaleDateString()}
-                          {signal.source_url ? (
+                          {normalizeExternalUrl(signal.source_url) ? (
                             <>
                               {" · "}
                               <a
-                                href={signal.source_url}
+                                href={normalizeExternalUrl(signal.source_url)!}
                                 target="_blank"
                                 rel="noopener"
                                 className="inline-link"

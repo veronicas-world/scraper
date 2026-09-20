@@ -15,6 +15,7 @@ import {
   formatMoney,
   grantSourceLabel,
 } from "@/lib/queries";
+import { normalizeExternalUrl } from "@/lib/urls";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { OutreachForm } from "@/components/OutreachForm";
 import { EditBuilderForm } from "@/components/EditBuilderForm";
@@ -182,9 +183,9 @@ export default async function BuilderProfilePage({
                   Twitter
                 </a>
               )}
-              {builder.linkedin_url && (
+              {normalizeExternalUrl(builder.linkedin_url) && (
                 <a
-                  href={builder.linkedin_url}
+                  href={normalizeExternalUrl(builder.linkedin_url)!}
                   target="_blank"
                   rel="noopener"
                   className="inline-link"
@@ -192,9 +193,9 @@ export default async function BuilderProfilePage({
                   LinkedIn
                 </a>
               )}
-              {builder.website_url && (
+              {normalizeExternalUrl(builder.website_url) && (
                 <a
-                  href={builder.website_url}
+                  href={normalizeExternalUrl(builder.website_url)!}
                   target="_blank"
                   rel="noopener"
                   className="inline-link"
@@ -322,11 +323,11 @@ export default async function BuilderProfilePage({
                     >
                       {signal.signal_type.replace(/_/g, " ")} · observed{" "}
                       {new Date(signal.observed_at).toLocaleDateString()}
-                      {signal.source_url ? (
+                      {normalizeExternalUrl(signal.source_url) ? (
                         <>
                           {" · "}
                           <a
-                            href={signal.source_url}
+                            href={normalizeExternalUrl(signal.source_url)!}
                             target="_blank"
                             rel="noopener"
                             className="inline-link"

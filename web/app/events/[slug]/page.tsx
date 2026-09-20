@@ -5,6 +5,7 @@ import {
   fetchEventBySlug,
   fetchEventResults,
 } from "@/lib/queries";
+import { normalizeExternalUrl } from "@/lib/urls";
 import { EventResult } from "@/lib/supabase";
 
 export const revalidate = 300;
@@ -199,9 +200,9 @@ export default async function EventDetailPage({
         description={event.description || undefined}
         actions={
           <div className="flex flex-wrap gap-2">
-            {event.website_url && (
+            {normalizeExternalUrl(event.website_url) && (
               <a
-                href={event.website_url}
+                href={normalizeExternalUrl(event.website_url)!}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn"
@@ -209,9 +210,10 @@ export default async function EventDetailPage({
                 Event website →
               </a>
             )}
-            {event.results_url && event.results_url !== event.website_url && (
+            {normalizeExternalUrl(event.results_url) &&
+              event.results_url !== event.website_url && (
               <a
-                href={event.results_url}
+                href={normalizeExternalUrl(event.results_url)!}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn"

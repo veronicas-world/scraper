@@ -14,6 +14,7 @@ from typing import Any
 
 from scrapers.collectors.base import RawRecord
 from scrapers.research_topics import canonicalize_topics, compute_research_impact
+from scrapers.url_utils import normalize_url
 
 logger = logging.getLogger(__name__)
 
@@ -254,7 +255,9 @@ class IdentityMerger:
                             builder.github_top_repos.append(repo)
                             existing_urls.add(repo["url"])
                 if extra.get("website_url") and not builder.website_url:
-                    builder.website_url = extra["website_url"]
+                    # GitHub stores bare domains; persist an absolute URL so
+                    # dashboard links never resolve relative to the app.
+                    builder.website_url = normalize_url(extra["website_url"])
 
             # Projects: collect from any source that has project info
             if record.project_name and record.project_url:

@@ -6,6 +6,7 @@ import {
   fetchLabMembers,
   fetchLabSpinouts,
 } from "@/lib/queries";
+import { normalizeExternalUrl } from "@/lib/urls";
 import { Builder } from "@/lib/supabase";
 import { supabase } from "@/lib/supabase";
 
@@ -53,9 +54,9 @@ export default async function LabDetailPage({
         title={lab.name}
         description={lab.description || undefined}
         actions={
-          lab.website_url ? (
+          normalizeExternalUrl(lab.website_url) ? (
             <a
-              href={lab.website_url}
+              href={normalizeExternalUrl(lab.website_url)!}
               target="_blank"
               rel="noopener noreferrer"
               className="btn"
