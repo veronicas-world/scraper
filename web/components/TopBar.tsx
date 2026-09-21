@@ -42,9 +42,6 @@ export function TopBar() {
           <Link href="/leaderboard" className="btn">
             Leaderboard
           </Link>
-          <Link href="/pipeline" className="btn btn-primary">
-            Pipeline
-          </Link>
         </div>
       </div>
     </div>

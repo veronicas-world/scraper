@@ -48,6 +48,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/027_formation_overview.sql` | `get_formation_overview()` RPC so coverage totals load in one round trip and missing data is distinguishable from zero |
 | `migrations/028_url_normalization_and_hiring_signal.sql` | Normalize protocol-less URLs, purge bad-source signals, allow signal deletes, add the hiring signal weight |
 | `migrations/029_dashboard_perf_indexes.sql` | Trigram indexes for name/university/GitHub search and btree indexes for the dashboard's sort columns |
+| `migrations/030_paper_school_perf.sql` | Index-only school/field rollups and a restructured `search_papers()` that walks sort-key indexes instead of sorting the corpus |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -168,11 +169,7 @@ student-builder-discovery/
 │   │   ├── schools/            # University rollup
 │   │   ├── labs/               # Top research labs and spinouts
 │   │   ├── papers/             # Formative papers ranked by importance
-│   │   ├── linkedin/           # LinkedIn discovery
 │   │   ├── add/                # Add new builder manually
-│   │   ├── groups/             # Student groups by campus
-│   │   ├── pipeline/           # Guild vs Dorm Room Fund comparison
-│   │   ├── outreach/           # Outreach tracker
 │   │   └── builders/[id]/      # Builder profile pages
 │   ├── components/             # React components (Rail, TopBar, ui, tables)
 │   └── lib/

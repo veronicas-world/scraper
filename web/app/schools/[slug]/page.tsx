@@ -13,28 +13,14 @@ import {
   fetchLabsOverview,
   fetchSchoolBuilders,
   fetchSchoolStats,
-  fetchStudentGroups,
   schoolSlug,
   type LabOverview,
   type SchoolStat,
-  type StudentGroup,
 } from "@/lib/queries";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 25;
-
-const GROUP_TYPE_LABELS: Record<string, string> = {
-  hackathon: "Hackathons",
-  ai_ml: "AI/ML",
-  entrepreneurship: "Entrepreneurship",
-  robotics: "Robotics",
-  blockchain: "Blockchain",
-  product: "Product",
-  software_dev: "Software development",
-  cs_club: "CS club",
-  other: "Other",
-};
 
 function CollapsibleHeader({
   title,
@@ -62,51 +48,6 @@ function CollapsibleHeader({
         {count}
       </span>
     </summary>
-  );
-}
-
-function GroupCards({ groups }: { groups: StudentGroup[] }) {
-  if (groups.length === 0) {
-    return <EmptyState title="No student groups found for this school." />;
-  }
-  return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-      {groups.map((group) => (
-        <div
-          key={group.id}
-          style={{
-            border: "1px solid var(--line-soft)",
-            borderRadius: "6px",
-            padding: "14px 16px",
-          }}
-        >
-          <p style={{ fontSize: "14px", margin: 0 }}>{group.group_name}</p>
-          {group.description && (
-            <p
-              style={{
-                color: "var(--sepia)",
-                fontSize: "12px",
-                lineHeight: 1.5,
-                marginTop: "6px",
-              }}
-            >
-              {group.description.slice(0, 120)}
-              {group.description.length > 120 ? "…" : ""}
-            </p>
-          )}
-          <div className="flex items-center justify-between gap-2" style={{ marginTop: "12px" }}>
-            <span className="badge">
-              {GROUP_TYPE_LABELS[group.group_type] || group.group_type}
-            </span>
-            {group.contact_email && (
-              <a href={`mailto:${group.contact_email}`} className="inline-link" style={{ fontSize: "11.5px" }}>
-                Email
-              </a>
-            )}
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -171,9 +112,8 @@ export default async function SchoolDetailPage({
   if (!school) notFound();
 
   const page = Math.max(1, parseInt(searchParams.page || "1", 10) || 1);
-  const [{ builders, count }, groups, allLabs] = await Promise.all([
+  const [{ builders, count }, allLabs] = await Promise.all([
     fetchSchoolBuilders(school.university, page, PAGE_SIZE),
-    fetchStudentGroups(school.university),
     fetchLabsOverview(),
   ]);
   const labs = (allLabs ?? []).filter(
@@ -231,13 +171,6 @@ export default async function SchoolDetailPage({
       />
 
       <div className="flex flex-col gap-3" style={{ marginTop: "20px" }}>
-        <details className="panel">
-          <CollapsibleHeader title="Student groups" count={groups.length} />
-          <div className="panel-body">
-            <GroupCards groups={groups} />
-          </div>
-        </details>
-
         <details className="panel">
           <CollapsibleHeader title="Research labs" count={labs.length} />
           <div className="panel-body">

@@ -25,16 +25,7 @@ const groups: {
       { href: "/labs", label: "Labs" },
       { href: "/papers", label: "Papers" },
       { href: "/events", label: "Events" },
-      { href: "/linkedin", label: "LinkedIn" },
-      { href: "/groups", label: "Student Groups" },
       { href: "/methodology", label: "Methodology" },
-    ],
-  },
-  {
-    label: "Pipeline",
-    items: [
-      { href: "/pipeline", label: "Guild vs DRF" },
-      { href: "/outreach", label: "Outreach" },
     ],
   },
 ];

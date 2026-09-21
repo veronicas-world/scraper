@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Builder } from "@/lib/supabase";
 import type { SourceHealth } from "@/lib/queries";
 import {
-  fetchOutreachFunnel,
   fetchFreshnessOverview,
   fetchFormationOverview,
   fetchOverview,
@@ -184,7 +183,6 @@ export default async function DashboardPage() {
     schools,
     guildTop,
     drfTop,
-    funnel,
     health,
     freshness,
     formation,
@@ -195,7 +193,6 @@ export default async function DashboardPage() {
     fetchSchoolStats(6),
     fetchTopBuilders("guild_candidate", 6),
     fetchTopBuilders("investment_candidate", 6),
-    fetchOutreachFunnel(),
     fetchSourceHealth(),
     fetchFreshnessOverview(),
     fetchFormationOverview(),
@@ -204,7 +201,6 @@ export default async function DashboardPage() {
   const maxBucket = Math.max(1, ...(distribution ?? []).map((d) => d.builders));
   const maxSource = Math.max(1, ...(sources ?? []).map((s) => s.builders));
   const maxSchool = Math.max(1, ...(schools ?? []).map((s) => s.builders));
-  const outreachTotal = (funnel ?? []).reduce((sum, row) => sum + row.records, 0);
 
   return (
     <div>
@@ -242,12 +238,12 @@ export default async function DashboardPage() {
               ? `${overview.both.toLocaleString()} also flagged for DRF`
               : undefined
           }
-          href="/pipeline?program=guild"
+          href="/search?tag=guild_candidate"
         />
         <MetricTile
           label="DRF candidates"
           value={overview ? overview.investment : "—"}
-          href="/pipeline?program=drf"
+          href="/search?tag=investment_candidate"
         />
         <MetricTile
           label="Verified students"
@@ -331,74 +327,32 @@ export default async function DashboardPage() {
         className="grid grid-cols-1 lg:grid-cols-2 gap-4"
         style={{ marginTop: "16px" }}
       >
-        <Panel title="Top Guild candidates" href="/pipeline?program=guild" flush>
+        <Panel title="Top Guild candidates" href="/search?tag=guild_candidate" flush>
           <BuilderRows builders={guildTop} accent="guild" />
         </Panel>
-        <Panel title="Top DRF candidates" href="/pipeline?program=drf" flush>
+        <Panel title="Top DRF candidates" href="/search?tag=investment_candidate" flush>
           <BuilderRows builders={drfTop} accent="drf" />
         </Panel>
       </div>
 
-      <div
-        className="grid grid-cols-1 lg:grid-cols-3 gap-4"
-        style={{ marginTop: "16px" }}
-      >
-        <div className="lg:col-span-2">
-          <Panel title="Leading schools" href="/schools">
-            <div className="space-y-3">
-              {schools === null ? (
-                <UnavailableState label="School coverage" />
-              ) : schools.length === 0 ? (
-                <EmptyState title="No university data yet." />
-              ) : (
-                schools.map((school) => (
-                  <BarRow
-                    key={school.university}
-                    label={`${school.university} · avg ${school.avg_score.toFixed(1)}`}
-                    value={school.builders}
-                    max={maxSchool}
-                  />
-                ))
-              )}
-            </div>
-          </Panel>
-        </div>
-
-        <Panel title="Outreach" href="/outreach">
-          {funnel === null ? (
-            <UnavailableState label="Outreach totals" />
-          ) : outreachTotal === 0 ? (
-            <EmptyState
-              title="No outreach logged."
-              hint="Log your first contact from a builder profile."
-            />
-          ) : (
-            <div className="space-y-3">
-              <p className="metric-value">{outreachTotal.toLocaleString()}</p>
-              <p className="label-mono" style={{ color: "var(--sepia)" }}>
-                Logged touchpoints
-              </p>
-              <div
-                className="flex flex-wrap gap-1"
-                style={{ marginTop: "12px" }}
-              >
-                {funnel.slice(0, 8).map((row) => (
-                  <span
-                    key={row.context + row.status}
-                    className={
-                      row.context === "guild"
-                        ? "badge badge-guild"
-                        : row.context === "drf"
-                          ? "badge badge-drf"
-                          : "badge"
-                    }
-                  >
-                    {row.status.replace(/_/g, " ")} · {row.records}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
+      <div style={{ marginTop: "16px" }}>
+        <Panel title="Leading schools" href="/schools">
+          <div className="space-y-3">
+            {schools === null ? (
+              <UnavailableState label="School coverage" />
+            ) : schools.length === 0 ? (
+              <EmptyState title="No university data yet." />
+            ) : (
+              schools.map((school) => (
+                <BarRow
+                  key={school.university}
+                  label={`${school.university} · avg ${school.avg_score.toFixed(1)}`}
+                  value={school.builders}
+                  max={maxSchool}
+                />
+              ))
+            )}
+          </div>
         </Panel>
       </div>
 

@@ -637,7 +637,7 @@ const fetchBuildersCached = unstable_cache(
   }
   },
   ["builders"],
-  { revalidate: 60 }
+  { revalidate: AGGREGATE_TTL }
 );
 
 // Historical page behavior on a failed read is an empty result set, so the
@@ -856,33 +856,6 @@ export async function fetchSchoolBuilders(
   }
 }
 
-export interface StudentGroup {
-  id: string;
-  university: string;
-  group_name: string;
-  contact_email: string | null;
-  description: string | null;
-  group_type: string;
-}
-
-export async function fetchStudentGroups(
-  university: string
-): Promise<StudentGroup[]> {
-  try {
-    const { data, error } = await supabase
-      .from("student_groups")
-      .select("*")
-      .ilike("university", `%${university}%`)
-      .order("group_name")
-      .limit(200);
-    if (error) throw error;
-    return (data || []) as StudentGroup[];
-  } catch (e) {
-    console.error("Failed to fetch school groups:", e);
-    return [];
-  }
-}
-
 /* ------------------------------ distributions ---------------------------- */
 
 export interface ScoreBucket {
@@ -979,35 +952,6 @@ const fetchSourceHealthCached = unstable_cache(
 );
 
 export const fetchSourceHealth = withNullFallback(fetchSourceHealthCached);
-
-/* -------------------------------- outreach ------------------------------- */
-
-export interface FunnelRow {
-  context: string;
-  status: string;
-  records: number;
-}
-
-const fetchOutreachFunnelCached = unstable_cache(
-  async (): Promise<FunnelRow[]> => {
-    try {
-      const { data, error } = await supabase.rpc("get_outreach_funnel");
-      if (error) throw error;
-      return (data || []).map((row: Record<string, unknown>) => ({
-        context: String(row.context),
-        status: String(row.status),
-        records: Number(row.records),
-      }));
-    } catch (e) {
-      console.error("Failed to fetch outreach funnel:", e);
-      throw e;
-    }
-  },
-  ["outreach-funnel"],
-  { revalidate: 60 }
-);
-
-export const fetchOutreachFunnel = withNullFallback(fetchOutreachFunnelCached);
 
 /* ---------------------------- commercialization -------------------------- */
 
@@ -1291,125 +1235,6 @@ export async function fetchLabSpinouts(
   }
 }
 
-/* --------------------------------- LinkedIn ------------------------------ */
-
-// Cached per filter combo like fetchBuilders: the LinkedIn view is one of the
-// hot list pages and its coverage counts used to re-run on every visit.
-const fetchLinkedInBuildersCached = unstable_cache(
-  async (
-    filtersKey: string,
-    pageSize: number
-  ): Promise<{ builders: Builder[]; count: number; page: number }> => {
-    const filters = JSON.parse(filtersKey) as BuilderFilters;
-    const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
-    const offset = (page - 1) * pageSize;
-
-  let query = supabase
-    .from("builders")
-    .select(BUILDER_LIST_COLUMNS, { count: "exact" })
-    .not("linkedin_url", "is", null)
-    .range(offset, offset + pageSize - 1)
-    .order(SORT_FIELDS[filters.sort || "score"] || "builder_score", {
-      ascending: false,
-    });
-
-  if (filters.tag === "both") {
-    query = query.contains("tags", ["guild_candidate", "investment_candidate"]);
-  } else if (filters.tag) {
-    query = query.contains("tags", [filters.tag]);
-  }
-  if (filters.university) {
-    query = query.ilike("university", `%${filters.university}%`);
-  }
-  if (filters.student_status) {
-    query = query.eq("student_status", filters.student_status);
-  }
-
-  try {
-    const { data, error, count } = await query;
-    if (error) throw error;
-    return {
-      builders: (data || []) as unknown as Builder[],
-      count: count || 0,
-      page,
-    };
-  } catch (e) {
-    console.error("Failed to fetch LinkedIn builders:", e);
-    throw e;
-  }
-  },
-  ["linkedin-builders"],
-  { revalidate: 60 }
-);
-
-export async function fetchLinkedInBuilders(
-  filters: BuilderFilters,
-  pageSize = 50
-): Promise<{ builders: Builder[]; count: number; page: number }> {
-  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
-  try {
-    return await fetchLinkedInBuildersCached(stableCacheKey(filters), pageSize);
-  } catch {
-    return { builders: [], count: 0, page };
-  }
-}
-
-export async function fetchMissingLinkedInBuilders(
-  limit = 20
-): Promise<Builder[]> {
-  try {
-    const { data, error } = await supabase
-      .from("builders")
-      .select(BUILDER_LIST_COLUMNS)
-      .or("linkedin_url.is.null")
-      .order("builder_score", { ascending: false })
-      .limit(limit);
-    if (error) throw error;
-    return (data || []) as unknown as Builder[];
-  } catch (e) {
-    console.error("Failed to fetch missing-LinkedIn builders:", e);
-    return [];
-  }
-}
-
-const fetchLinkedInStatsCached = unstable_cache(
-  async (): Promise<{
-    total: number;
-    withLinkedIn: number;
-    verifiedWithLinkedIn: number;
-  }> => {
-    try {
-      const [totalRes, liRes, verifiedLiRes] = await Promise.all([
-        supabase.from("builders").select("id", { count: "exact", head: true }),
-        supabase
-          .from("builders")
-          .select("id", { count: "exact", head: true })
-          .not("linkedin_url", "is", null),
-        supabase
-          .from("builders")
-          .select("id", { count: "exact", head: true })
-          .not("linkedin_url", "is", null)
-          .eq("student_status", "verified"),
-      ]);
-      for (const res of [totalRes, liRes, verifiedLiRes]) {
-        if (res.error) throw res.error;
-      }
-      return {
-        total: totalRes.count || 0,
-        withLinkedIn: liRes.count || 0,
-        verifiedWithLinkedIn: verifiedLiRes.count || 0,
-      };
-    } catch (e) {
-      console.error("Failed to fetch LinkedIn stats:", e);
-      throw e;
-    }
-  },
-  ["linkedin-stats"],
-  { revalidate: AGGREGATE_TTL }
-);
-
-export const fetchLinkedInStats = withNullFallback(fetchLinkedInStatsCached);
-
 /* --------------------------------- papers -------------------------------- */
 
 // A type alias (not an interface) so it satisfies the generic record types in
@@ -1533,7 +1358,7 @@ const fetchPapersCached = unstable_cache(
   }
   },
   ["papers"],
-  { revalidate: 60 }
+  { revalidate: AGGREGATE_TTL }
 );
 
 export async function fetchPapers(
@@ -1770,7 +1595,7 @@ const fetchDiscoveryResultsCached = unstable_cache(
   };
   },
   ["discovery-results"],
-  { revalidate: 60 }
+  { revalidate: AGGREGATE_TTL }
 );
 
 export async function fetchDiscoveryResults(
