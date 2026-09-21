@@ -9,7 +9,6 @@ import {
   type BuilderFilters,
 } from "@/lib/queries";
 
-export const revalidate = 300;
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 50;
@@ -29,7 +28,7 @@ export default async function LinkedInPage({
 
   const { builders, count, page } = result;
   const totalPages = Math.ceil(count / PAGE_SIZE);
-  const coveragePct = stats.total > 0
+  const coveragePct = stats && stats.total > 0
     ? Math.round((stats.withLinkedIn / stats.total) * 100)
     : 0;
 
@@ -38,29 +37,33 @@ export default async function LinkedInPage({
       <PageHead
         eyebrow="Discover"
         title="LinkedIn Discovery"
-        description={`Finding and tracking student builders on LinkedIn. ${stats.withLinkedIn.toLocaleString()} of ${stats.total.toLocaleString()} tracked builders (${coveragePct}%) have a LinkedIn profile linked. LinkedIn URLs are discovered from GitHub profiles and personal websites — no LinkedIn scraping required.`}
+        description={
+          stats
+            ? `Finding and tracking student builders on LinkedIn. ${stats.withLinkedIn.toLocaleString()} of ${stats.total.toLocaleString()} tracked builders (${coveragePct}%) have a LinkedIn profile linked. LinkedIn URLs are discovered from GitHub profiles and personal websites — no LinkedIn scraping required.`
+            : "Finding and tracking student builders on LinkedIn. LinkedIn URLs are discovered from GitHub profiles and personal websites — no LinkedIn scraping required."
+        }
       />
 
       {/* Stats */}
       <div className="metric-row" style={{ marginBottom: "24px" }}>
         <MetricTile
           label="With LinkedIn"
-          value={stats.withLinkedIn}
-          sub={`${coveragePct}% coverage`}
+          value={stats ? stats.withLinkedIn : "—"}
+          sub={stats ? `${coveragePct}% coverage` : undefined}
         />
         <MetricTile
           label="Verified Students"
-          value={stats.verifiedWithLinkedIn}
+          value={stats ? stats.verifiedWithLinkedIn : "—"}
           sub="with LinkedIn"
         />
         <MetricTile
           label="Missing LinkedIn"
-          value={stats.total - stats.withLinkedIn}
+          value={stats ? stats.total - stats.withLinkedIn : "—"}
           sub="discovery opportunity"
         />
         <MetricTile
           label="Total Builders"
-          value={stats.total}
+          value={stats ? stats.total : "—"}
         />
       </div>
 

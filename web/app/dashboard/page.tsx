@@ -20,6 +20,7 @@ import {
   PageHead,
   Panel,
   TagBadges,
+  UnavailableState,
 } from "@/components/ui";
 
 export const revalidate = 300;
@@ -28,9 +29,12 @@ function BuilderRows({
   builders,
   accent,
 }: {
-  builders: Builder[];
+  builders: Builder[] | null;
   accent: "guild" | "drf";
 }) {
+  if (builders === null) {
+    return <UnavailableState label="Candidate rankings" />;
+  }
   if (builders.length === 0) {
     return <EmptyState title="No candidates scored yet." />;
   }
@@ -86,7 +90,10 @@ function BuilderRows({
   );
 }
 
-function HealthRows({ health }: { health: SourceHealth[] }) {
+function HealthRows({ health }: { health: SourceHealth[] | null }) {
+  if (health === null) {
+    return <UnavailableState label="Source health" />;
+  }
   if (health.length === 0) {
     return (
       <EmptyState
@@ -194,17 +201,21 @@ export default async function DashboardPage() {
     fetchFormationOverview(),
   ]);
 
-  const maxBucket = Math.max(1, ...distribution.map((d) => d.builders));
-  const maxSource = Math.max(1, ...sources.map((s) => s.builders));
-  const maxSchool = Math.max(1, ...schools.map((s) => s.builders));
-  const outreachTotal = funnel.reduce((sum, row) => sum + row.records, 0);
+  const maxBucket = Math.max(1, ...(distribution ?? []).map((d) => d.builders));
+  const maxSource = Math.max(1, ...(sources ?? []).map((s) => s.builders));
+  const maxSchool = Math.max(1, ...(schools ?? []).map((s) => s.builders));
+  const outreachTotal = (funnel ?? []).reduce((sum, row) => sum + row.records, 0);
 
   return (
     <div>
       <PageHead
         eyebrow="Overview"
         title="Dashboard"
-        description={`${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting.`}
+        description={
+          overview
+            ? `${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting.`
+            : "Student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting."
+        }
         actions={
           <>
             <Link href="/search" className="btn">
@@ -220,35 +231,43 @@ export default async function DashboardPage() {
       <div className="metric-grid">
         <MetricTile
           label="Total builders"
-          value={overview.total}
+          value={overview ? overview.total : "—"}
           href="/leaderboard"
         />
         <MetricTile
           label="Guild candidates"
-          value={overview.guild}
-          sub={`${overview.both.toLocaleString()} also flagged for DRF`}
+          value={overview ? overview.guild : "—"}
+          sub={
+            overview
+              ? `${overview.both.toLocaleString()} also flagged for DRF`
+              : undefined
+          }
           href="/pipeline?program=guild"
         />
         <MetricTile
           label="DRF candidates"
-          value={overview.investment}
+          value={overview ? overview.investment : "—"}
           href="/pipeline?program=drf"
         />
         <MetricTile
           label="Verified students"
-          value={overview.verified}
+          value={overview ? overview.verified : "—"}
           href="/leaderboard?student_status=verified"
         />
         <MetricTile
           label="Score 40+"
-          value={overview.highScore}
+          value={overview ? overview.highScore : "—"}
           sub="High-conviction shortlist"
           href="/leaderboard?min_score=40"
         />
         <MetricTile
           label="Needs re-verification"
-          value={freshness.needsReverification}
-          sub={`${freshness.possiblyGraduated.toLocaleString()} possibly graduated`}
+          value={freshness ? freshness.needsReverification : "—"}
+          sub={
+            freshness
+              ? `${freshness.possiblyGraduated.toLocaleString()} possibly graduated`
+              : undefined
+          }
           href="/search?freshness=needs_review"
         />
         <MetricTile
@@ -267,30 +286,44 @@ export default async function DashboardPage() {
         className="grid grid-cols-1 lg:grid-cols-2 gap-4"
         style={{ marginTop: "16px" }}
       >
-        <Panel title="Score distribution" meta={`${overview.total.toLocaleString()} builders`}>
-          <div className="space-y-3">
-            {distribution.map((bucket) => (
-              <BarRow
-                key={bucket.bucket}
-                label={`Score ${bucket.bucket}`}
-                value={bucket.builders}
-                max={maxBucket}
-              />
-            ))}
-          </div>
+        <Panel
+          title="Score distribution"
+          meta={overview ? `${overview.total.toLocaleString()} builders` : undefined}
+        >
+          {distribution === null ? (
+            <UnavailableState label="Score distribution" />
+          ) : (
+            <div className="space-y-3">
+              {distribution.map((bucket) => (
+                <BarRow
+                  key={bucket.bucket}
+                  label={`Score ${bucket.bucket}`}
+                  value={bucket.builders}
+                  max={maxBucket}
+                />
+              ))}
+            </div>
+          )}
         </Panel>
 
-        <Panel title="Source coverage" meta={`${sources.length} platforms`}>
-          <div className="space-y-3">
-            {sources.map((source) => (
-              <BarRow
-                key={source.platform}
-                label={SOURCE_LABELS[source.platform] || source.platform}
-                value={source.builders}
-                max={maxSource}
-              />
-            ))}
-          </div>
+        <Panel
+          title="Source coverage"
+          meta={sources ? `${sources.length} platforms` : undefined}
+        >
+          {sources === null ? (
+            <UnavailableState label="Source coverage" />
+          ) : (
+            <div className="space-y-3">
+              {sources.map((source) => (
+                <BarRow
+                  key={source.platform}
+                  label={SOURCE_LABELS[source.platform] || source.platform}
+                  value={source.builders}
+                  max={maxSource}
+                />
+              ))}
+            </div>
+          )}
         </Panel>
       </div>
 
@@ -313,7 +346,9 @@ export default async function DashboardPage() {
         <div className="lg:col-span-2">
           <Panel title="Leading schools" href="/schools">
             <div className="space-y-3">
-              {schools.length === 0 ? (
+              {schools === null ? (
+                <UnavailableState label="School coverage" />
+              ) : schools.length === 0 ? (
                 <EmptyState title="No university data yet." />
               ) : (
                 schools.map((school) => (
@@ -330,7 +365,9 @@ export default async function DashboardPage() {
         </div>
 
         <Panel title="Outreach" href="/outreach">
-          {outreachTotal === 0 ? (
+          {funnel === null ? (
+            <UnavailableState label="Outreach totals" />
+          ) : outreachTotal === 0 ? (
             <EmptyState
               title="No outreach logged."
               hint="Log your first contact from a builder profile."
@@ -366,7 +403,11 @@ export default async function DashboardPage() {
       </div>
 
       <div style={{ marginTop: "16px" }}>
-        <Panel title="Source health" meta={`${health.length} pipelines`} flush>
+        <Panel
+          title="Source health"
+          meta={health ? `${health.length} pipelines` : undefined}
+          flush
+        >
           <HealthRows health={health} />
         </Panel>
       </div>

@@ -7,7 +7,6 @@ import {
   type PaperFilters,
 } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 25;
@@ -23,7 +22,10 @@ export default async function PapersPage({
   ]);
 
   const totalPages = Math.max(1, Math.ceil(count / PAGE_SIZE));
-  const maxFieldCount = Math.max(...fieldStats.map((f) => f.paper_count), 1);
+  const maxFieldCount = Math.max(
+    ...(fieldStats ?? []).map((f) => f.paper_count),
+    1
+  );
 
   return (
     <div>
@@ -43,7 +45,7 @@ export default async function PapersPage({
       ) : (
         <div className="flex flex-col" style={{ gap: "24px" }}>
           {/* Field stats */}
-          {fieldStats.length > 0 && (
+          {fieldStats !== null && fieldStats.length > 0 && (
             <Panel title="Fields of Study" meta={`${fieldStats.length} fields`}>
               <div className="flex flex-col" style={{ gap: "10px" }}>
                 {fieldStats.slice(0, 8).map((stat) => (

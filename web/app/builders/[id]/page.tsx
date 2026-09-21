@@ -22,7 +22,6 @@ import { EditBuilderForm } from "@/components/EditBuilderForm";
 import { MomentumChart } from "@/components/MomentumChart";
 import { EmptyState, Panel, TagBadges } from "@/components/ui";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 export default async function BuilderProfilePage({

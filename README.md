@@ -47,6 +47,7 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/026_formation_leaders.sql` | `get_formation_leaders()` and `get_formation_signal_counts()` RPCs behind the `/formation` ranking and coverage |
 | `migrations/027_formation_overview.sql` | `get_formation_overview()` RPC so coverage totals load in one round trip and missing data is distinguishable from zero |
 | `migrations/028_url_normalization_and_hiring_signal.sql` | Normalize protocol-less URLs, purge bad-source signals, allow signal deletes, add the hiring signal weight |
+| `migrations/029_dashboard_perf_indexes.sql` | Trigram indexes for name/university/GitHub search and btree indexes for the dashboard's sort columns |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 

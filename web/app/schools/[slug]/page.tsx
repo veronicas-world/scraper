@@ -7,6 +7,7 @@ import {
   MetricTile,
   PageHead,
   Panel,
+  UnavailableState,
 } from "@/components/ui";
 import {
   fetchLabsOverview,
@@ -19,7 +20,6 @@ import {
   type StudentGroup,
 } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 25;
@@ -147,6 +147,24 @@ export default async function SchoolDetailPage({
   searchParams: { page?: string };
 }) {
   const stats = await fetchSchoolStats(100);
+  if (stats === null) {
+    // The school exists; the rollup read failed transiently. A 404 would
+    // claim otherwise, so say the data is unavailable instead.
+    return (
+      <div>
+        <Link
+          href="/schools"
+          className="eyebrow"
+          style={{ color: "var(--sepia)" }}
+        >
+          ← Schools
+        </Link>
+        <div className="panel" style={{ marginTop: "14px" }}>
+          <UnavailableState label="School data" />
+        </div>
+      </div>
+    );
+  }
   const school: SchoolStat | undefined = stats.find(
     (entry) => schoolSlug(entry.university) === params.slug
   );
@@ -158,7 +176,7 @@ export default async function SchoolDetailPage({
     fetchStudentGroups(school.university),
     fetchLabsOverview(),
   ]);
-  const labs = allLabs.filter(
+  const labs = (allLabs ?? []).filter(
     (lab) => lab.university.toLowerCase() === school.university.toLowerCase()
   );
 
@@ -223,7 +241,11 @@ export default async function SchoolDetailPage({
         <details className="panel">
           <CollapsibleHeader title="Research labs" count={labs.length} />
           <div className="panel-body">
-            <LabCards labs={labs} />
+            {allLabs === null ? (
+              <UnavailableState label="Lab data" />
+            ) : (
+              <LabCards labs={labs} />
+            )}
           </div>
         </details>
       </div>

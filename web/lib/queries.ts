@@ -443,15 +443,62 @@ const AGGREGATE_TTL = 300;
 // build keeps the previous deployment promoted, and a failed revalidation
 // keeps serving the last good page; both beat silently wrong zeros.
 
+// The pages are force-dynamic, so a cached fetcher that throws at request
+// time used to take the whole page down with the generic Next.js
+// server-error screen. Exported wrappers therefore catch that throw and
+// degrade to null; pages render an honest "temporarily unavailable" panel
+// for null sections. The cached inner function still throws, so failures
+// are never cached and the next request retries against the database.
+export function withNullFallback<Args extends unknown[], T>(
+  cached: (...args: Args) => Promise<T>
+): (...args: Args) => Promise<T | null> {
+  return async (...args: Args) => {
+    try {
+      return await cached(...args);
+    } catch {
+      return null;
+    }
+  };
+}
+
 /* ---------------------------------- rows --------------------------------- */
 
-export async function fetchBuilders(
-  filters: BuilderFilters,
-  pageSize = 50
-): Promise<{ builders: Builder[]; count: number; page: number }> {
-  const effectiveFilters = parseSearchIntent(filters).filters;
-  const page = Math.max(1, parseInt(effectiveFilters.page || "1", 10) || 1);
-  const offset = (page - 1) * pageSize;
+// Columns used by list views (BuilderTable, discovery cards, shortlists).
+// Selecting the full row drags the component_scores/component_details JSONB
+// and notes along for every row on every page load, which dominated response
+// size on the hot list pages.
+export const BUILDER_LIST_COLUMNS =
+  "id, name, github_username, university, location, degree_level, " +
+  "research_topics, paper_count, total_citations, grant_count, patent_count, " +
+  "funding_total, company_formation_score, formation_company, builder_score, " +
+  "tags, highlights, needs_reverification, graduation_flag, github_followers, " +
+  "github_total_repos, github_total_commits, student_status, source_platforms, " +
+  "linkedin_url, updated_at";
+
+// unstable_cache keys include the arguments, but object key order depends on
+// how the caller assembled searchParams. Sort keys so identical filter sets
+// share one cache entry.
+function stableCacheKey(value: Record<string, unknown>): string {
+  return JSON.stringify(
+    Object.keys(value)
+      .sort()
+      .map((key) => [key, value[key]])
+  );
+}
+
+// Row pages are cached briefly per filter combo: the data refreshes nightly,
+// so 60s of staleness is invisible, and repeat visits to the default
+// leaderboard/search views stop hitting the database at all. The cached inner
+// call throws on failure (empty results are never cached); the exported
+// wrapper keeps the historical "return empty on error" behavior.
+const fetchBuildersCached = unstable_cache(
+  async (
+    filtersKey: string,
+    pageSize: number
+  ): Promise<{ builders: Builder[]; count: number; page: number }> => {
+    const effectiveFilters = JSON.parse(filtersKey) as BuilderFilters;
+    const page = Math.max(1, parseInt(effectiveFilters.page || "1", 10) || 1);
+    const offset = (page - 1) * pageSize;
 
   // An exact count over the full builders table requires scanning every row
   // and exceeds the API statement timeout, which used to surface as "0
@@ -479,7 +526,9 @@ export async function fetchBuilders(
 
   let query = supabase
     .from("builders")
-    .select("*", { count: hasNarrowingFilters ? "exact" : "planned" })
+    .select(BUILDER_LIST_COLUMNS, {
+      count: hasNarrowingFilters ? "exact" : "planned",
+    })
     .range(offset, offset + pageSize - 1)
     .order(SORT_FIELDS[effectiveFilters.sort || "score"] || "builder_score", {
       ascending: false,
@@ -577,25 +626,51 @@ export async function fetchBuilders(
   try {
     const { data, error, count } = await query;
     if (error) throw error;
-    return { builders: (data || []) as Builder[], count: count || 0, page };
+    return {
+      builders: (data || []) as unknown as Builder[],
+      count: count || 0,
+      page,
+    };
   } catch (e) {
     console.error("Failed to fetch builders:", e);
+    throw e;
+  }
+  },
+  ["builders"],
+  { revalidate: 60 }
+);
+
+// Historical page behavior on a failed read is an empty result set, so the
+// wrapper catches and returns it; the cached inner call above throws, which
+// keeps failures out of the cache.
+export async function fetchBuilders(
+  filters: BuilderFilters,
+  pageSize = 50
+): Promise<{ builders: Builder[]; count: number; page: number }> {
+  const effectiveFilters = parseSearchIntent(filters).filters;
+  const page = Math.max(1, parseInt(effectiveFilters.page || "1", 10) || 1);
+  try {
+    return await fetchBuildersCached(
+      stableCacheKey(effectiveFilters),
+      pageSize
+    );
+  } catch {
     return { builders: [], count: 0, page };
   }
 }
 
-export const fetchTopBuilders = unstable_cache(
+const fetchTopBuildersCached = unstable_cache(
   async (tag: string | null, limit = 6): Promise<Builder[]> => {
     try {
       let query = supabase
         .from("builders")
-        .select("*")
+        .select(BUILDER_LIST_COLUMNS)
         .order("builder_score", { ascending: false })
         .limit(limit);
       if (tag) query = query.contains("tags", [tag]);
       const { data, error } = await query;
       if (error) throw error;
-      return (data || []) as Builder[];
+      return (data || []) as unknown as Builder[];
     } catch (e) {
       console.error("Failed to fetch top builders:", e);
       throw e;
@@ -604,6 +679,8 @@ export const fetchTopBuilders = unstable_cache(
   ["top-builders"],
   { revalidate: AGGREGATE_TTL }
 );
+
+export const fetchTopBuilders = withNullFallback(fetchTopBuildersCached);
 
 /* -------------------------------- overview ------------------------------- */
 
@@ -618,7 +695,7 @@ export interface Overview {
 
 // One RPC instead of six exact-count queries: counting 40k+ rows per filter
 // separately exceeded the Supabase statement timeout.
-export const fetchOverview = unstable_cache(
+const fetchOverviewCached = unstable_cache(
   async (): Promise<Overview> => {
     try {
       const { data, error } = await supabase.rpc("get_overview");
@@ -642,6 +719,8 @@ export const fetchOverview = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchOverview = withNullFallback(fetchOverviewCached);
+
 export interface FreshnessOverview {
   needsReverification: number;
   possiblyGraduated: number;
@@ -650,7 +729,7 @@ export interface FreshnessOverview {
   githubChecked: number;
 }
 
-export const fetchFreshnessOverview = unstable_cache(
+const fetchFreshnessOverviewCached = unstable_cache(
   async (): Promise<FreshnessOverview> => {
     try {
       const { data, error } = await supabase.rpc("get_freshness_overview");
@@ -671,6 +750,10 @@ export const fetchFreshnessOverview = unstable_cache(
   },
   ["freshness-overview"],
   { revalidate: 300 }
+);
+
+export const fetchFreshnessOverview = withNullFallback(
+  fetchFreshnessOverviewCached
 );
 
 export interface FormationOverview {
@@ -720,7 +803,7 @@ export function schoolSlug(university: string): string {
     .replace(/^-|-$/g, "");
 }
 
-export const fetchSchoolStats = unstable_cache(
+const fetchSchoolStatsCached = unstable_cache(
   async (limit = 40): Promise<SchoolStat[]> => {
     try {
       const { data, error } = await supabase.rpc("get_school_stats", {
@@ -745,6 +828,8 @@ export const fetchSchoolStats = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchSchoolStats = withNullFallback(fetchSchoolStatsCached);
+
 export async function fetchSchoolBuilders(
   university: string,
   page = 1,
@@ -755,13 +840,13 @@ export async function fetchSchoolBuilders(
   try {
     const { data, error, count } = await supabase
       .from("builders")
-      .select("*", { count: "exact" })
+      .select(BUILDER_LIST_COLUMNS, { count: "exact" })
       .eq("university", university)
       .order("builder_score", { ascending: false })
       .range(offset, offset + pageSize - 1);
     if (error) throw error;
     return {
-      builders: (data || []) as Builder[],
+      builders: (data || []) as unknown as Builder[],
       count: count || 0,
       page: safePage,
     };
@@ -806,7 +891,7 @@ export interface ScoreBucket {
   builders: number;
 }
 
-export const fetchScoreDistribution = unstable_cache(
+const fetchScoreDistributionCached = unstable_cache(
   async (): Promise<ScoreBucket[]> => {
     try {
       const { data, error } = await supabase.rpc("get_score_distribution");
@@ -825,12 +910,16 @@ export const fetchScoreDistribution = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchScoreDistribution = withNullFallback(
+  fetchScoreDistributionCached
+);
+
 export interface SourceCount {
   platform: string;
   builders: number;
 }
 
-export const fetchSourceCounts = unstable_cache(
+const fetchSourceCountsCached = unstable_cache(
   async (): Promise<SourceCount[]> => {
     try {
       const { data, error } = await supabase.rpc("get_source_counts");
@@ -848,6 +937,8 @@ export const fetchSourceCounts = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchSourceCounts = withNullFallback(fetchSourceCountsCached);
+
 export interface SourceHealth {
   source: string;
   lastStatus: string;
@@ -860,7 +951,7 @@ export interface SourceHealth {
 }
 
 // Short TTL: the health panel should reflect the latest nightly run quickly.
-export const fetchSourceHealth = unstable_cache(
+const fetchSourceHealthCached = unstable_cache(
   async (): Promise<SourceHealth[]> => {
     try {
       const { data, error } = await supabase.rpc("get_source_health");
@@ -887,6 +978,8 @@ export const fetchSourceHealth = unstable_cache(
   { revalidate: 60 }
 );
 
+export const fetchSourceHealth = withNullFallback(fetchSourceHealthCached);
+
 /* -------------------------------- outreach ------------------------------- */
 
 export interface FunnelRow {
@@ -895,7 +988,7 @@ export interface FunnelRow {
   records: number;
 }
 
-export const fetchOutreachFunnel = unstable_cache(
+const fetchOutreachFunnelCached = unstable_cache(
   async (): Promise<FunnelRow[]> => {
     try {
       const { data, error } = await supabase.rpc("get_outreach_funnel");
@@ -913,6 +1006,8 @@ export const fetchOutreachFunnel = unstable_cache(
   ["outreach-funnel"],
   { revalidate: 60 }
 );
+
+export const fetchOutreachFunnel = withNullFallback(fetchOutreachFunnelCached);
 
 /* ---------------------------- commercialization -------------------------- */
 
@@ -1003,10 +1098,13 @@ export const FORMATION_SIGNAL_TYPES = [
   "patent",
 ] as const;
 
-export async function fetchFormationLeaders(
-  signalType?: string,
-  limit = 40
-): Promise<Array<{ builder: Builder; signals: CompanyFormationSignal[] }>> {
+// Cached per signal type: the ranking RPC plus the per-builder signal fetch
+// re-ran on every /formation visit.
+const fetchFormationLeadersCached = unstable_cache(
+  async (
+    signalType: string | null,
+    limit: number
+  ): Promise<Array<{ builder: Builder; signals: CompanyFormationSignal[] }>> => {
   try {
     const isKnownType =
       !!signalType &&
@@ -1051,13 +1149,28 @@ export async function fetchFormationLeaders(
     }));
   } catch (e) {
     console.error("Failed to fetch formation leaders:", e);
+    throw e;
+  }
+  },
+  ["formation-leaders"],
+  { revalidate: 120 }
+);
+
+export async function fetchFormationLeaders(
+  signalType?: string,
+  limit = 40
+): Promise<Array<{ builder: Builder; signals: CompanyFormationSignal[] }>> {
+  try {
+    return await fetchFormationLeadersCached(signalType ?? null, limit);
+  } catch {
     return [];
   }
 }
 
-export async function fetchFormationSignalCounts(): Promise<
-  Array<{ signal_type: string; signals: number; builders: number }>
-> {
+const fetchFormationSignalCountsCached = unstable_cache(
+  async (): Promise<
+    Array<{ signal_type: string; signals: number; builders: number }>
+  > => {
   try {
     const { data, error } = await supabase.rpc("get_formation_signal_counts");
     if (error) throw error;
@@ -1068,6 +1181,19 @@ export async function fetchFormationSignalCounts(): Promise<
     }));
   } catch (e) {
     console.error("Failed to fetch formation signal counts:", e);
+    throw e;
+  }
+  },
+  ["formation-signal-counts"],
+  { revalidate: 120 }
+);
+
+export async function fetchFormationSignalCounts(): Promise<
+  Array<{ signal_type: string; signals: number; builders: number }>
+> {
+  try {
+    return await fetchFormationSignalCountsCached();
+  } catch {
     return [];
   }
 }
@@ -1086,7 +1212,7 @@ export interface LabOverview {
   spinout_count: number;
 }
 
-export const fetchLabsOverview = unstable_cache(
+const fetchLabsOverviewCached = unstable_cache(
   async (): Promise<LabOverview[]> => {
     try {
       const { data, error } = await supabase.rpc("get_labs_overview");
@@ -1110,6 +1236,8 @@ export const fetchLabsOverview = unstable_cache(
   ["labs-overview"],
   { revalidate: AGGREGATE_TTL }
 );
+
+export const fetchLabsOverview = withNullFallback(fetchLabsOverviewCached);
 
 export async function fetchLabBySlug(
   slug: string
@@ -1165,16 +1293,20 @@ export async function fetchLabSpinouts(
 
 /* --------------------------------- LinkedIn ------------------------------ */
 
-export async function fetchLinkedInBuilders(
-  filters: BuilderFilters,
-  pageSize = 50
-): Promise<{ builders: Builder[]; count: number; page: number }> {
-  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
-  const offset = (page - 1) * pageSize;
+// Cached per filter combo like fetchBuilders: the LinkedIn view is one of the
+// hot list pages and its coverage counts used to re-run on every visit.
+const fetchLinkedInBuildersCached = unstable_cache(
+  async (
+    filtersKey: string,
+    pageSize: number
+  ): Promise<{ builders: Builder[]; count: number; page: number }> => {
+    const filters = JSON.parse(filtersKey) as BuilderFilters;
+    const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+    const offset = (page - 1) * pageSize;
 
   let query = supabase
     .from("builders")
-    .select("*", { count: "exact" })
+    .select(BUILDER_LIST_COLUMNS, { count: "exact" })
     .not("linkedin_url", "is", null)
     .range(offset, offset + pageSize - 1)
     .order(SORT_FIELDS[filters.sort || "score"] || "builder_score", {
@@ -1196,9 +1328,28 @@ export async function fetchLinkedInBuilders(
   try {
     const { data, error, count } = await query;
     if (error) throw error;
-    return { builders: (data || []) as Builder[], count: count || 0, page };
+    return {
+      builders: (data || []) as unknown as Builder[],
+      count: count || 0,
+      page,
+    };
   } catch (e) {
     console.error("Failed to fetch LinkedIn builders:", e);
+    throw e;
+  }
+  },
+  ["linkedin-builders"],
+  { revalidate: 60 }
+);
+
+export async function fetchLinkedInBuilders(
+  filters: BuilderFilters,
+  pageSize = 50
+): Promise<{ builders: Builder[]; count: number; page: number }> {
+  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  try {
+    return await fetchLinkedInBuildersCached(stableCacheKey(filters), pageSize);
+  } catch {
     return { builders: [], count: 0, page };
   }
 }
@@ -1209,19 +1360,19 @@ export async function fetchMissingLinkedInBuilders(
   try {
     const { data, error } = await supabase
       .from("builders")
-      .select("*")
+      .select(BUILDER_LIST_COLUMNS)
       .or("linkedin_url.is.null")
       .order("builder_score", { ascending: false })
       .limit(limit);
     if (error) throw error;
-    return (data || []) as Builder[];
+    return (data || []) as unknown as Builder[];
   } catch (e) {
     console.error("Failed to fetch missing-LinkedIn builders:", e);
     return [];
   }
 }
 
-export const fetchLinkedInStats = unstable_cache(
+const fetchLinkedInStatsCached = unstable_cache(
   async (): Promise<{
     total: number;
     withLinkedIn: number;
@@ -1256,6 +1407,8 @@ export const fetchLinkedInStats = unstable_cache(
   ["linkedin-stats"],
   { revalidate: AGGREGATE_TTL }
 );
+
+export const fetchLinkedInStats = withNullFallback(fetchLinkedInStatsCached);
 
 /* --------------------------------- papers -------------------------------- */
 
@@ -1347,12 +1500,16 @@ export const PAPER_FIELD_OPTIONS: Array<{
 
 // Uncached by design: filter combinations and page windows are per-request,
 // like fetchBuilders. The RPC rows each carry the windowed match total.
-export async function fetchPapers(
-  filters: PaperFilters,
-  pageSize = 25
-): Promise<{ papers: Paper[]; count: number; page: number }> {
-  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
-  try {
+// Cached briefly per filter combo: the papers leaderboard and the discovery
+// landing page re-ran the windowed search RPC on every visit.
+const fetchPapersCached = unstable_cache(
+  async (
+    filtersKey: string,
+    pageSize: number
+  ): Promise<{ papers: Paper[]; count: number; page: number }> => {
+    const filters = JSON.parse(filtersKey) as PaperFilters;
+    const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+    try {
     const { data, error } = await supabase.rpc("search_papers", {
       p_search: filters.search?.trim() || null,
       p_field: filters.field || null,
@@ -1372,6 +1529,21 @@ export async function fetchPapers(
     return { papers: rows, count, page };
   } catch (e) {
     console.error("Failed to fetch papers:", e);
+    throw e;
+  }
+  },
+  ["papers"],
+  { revalidate: 60 }
+);
+
+export async function fetchPapers(
+  filters: PaperFilters,
+  pageSize = 25
+): Promise<{ papers: Paper[]; count: number; page: number }> {
+  const page = Math.max(1, parseInt(filters.page || "1", 10) || 1);
+  try {
+    return await fetchPapersCached(stableCacheKey(filters), pageSize);
+  } catch {
     return { papers: [], count: 0, page };
   }
 }
@@ -1516,10 +1688,16 @@ function discoveryTopicMatches(value: string, topics: string[]): boolean {
   );
 }
 
-export async function fetchDiscoveryResults(
-  filters: BuilderFilters,
-  terms: string[]
-): Promise<DiscoveryResults> {
+// Cached per conversation state: the landing page re-ran this multi-RPC fan
+// out on every visit. Inner fetchers degrade to null/empty on failure, so
+// the sections below do too instead of taking the page down.
+const fetchDiscoveryResultsCached = unstable_cache(
+  async (
+    filtersKey: string,
+    termsKey: string
+  ): Promise<DiscoveryResults> => {
+    const filters = JSON.parse(filtersKey) as BuilderFilters;
+    const terms = JSON.parse(termsKey) as string[];
   const topicFilters = filters.topics
     ? filters.topics.split(",").filter(Boolean)
     : filters.topic
@@ -1544,7 +1722,7 @@ export async function fetchDiscoveryResults(
     fetchEventsOverview(),
   ]);
 
-  const labs = allLabs
+  const labs = (allLabs ?? [])
     .filter((lab) => {
       const searchable = [
         lab.name,
@@ -1561,7 +1739,7 @@ export async function fetchDiscoveryResults(
     })
     .slice(0, 6);
 
-  const events = allEvents
+  const events = (allEvents ?? [])
     .filter((event) => {
       const searchable = [
         event.name,
@@ -1590,9 +1768,26 @@ export async function fetchDiscoveryResults(
     labs,
     events,
   };
+  },
+  ["discovery-results"],
+  { revalidate: 60 }
+);
+
+export async function fetchDiscoveryResults(
+  filters: BuilderFilters,
+  terms: string[]
+): Promise<DiscoveryResults> {
+  try {
+    return await fetchDiscoveryResultsCached(
+      stableCacheKey(filters),
+      JSON.stringify(terms)
+    );
+  } catch {
+    return { builders: [], papers: [], labs: [], events: [] };
+  }
 }
 
-export const fetchTopPapers = unstable_cache(
+const fetchTopPapersCached = unstable_cache(
   async (limit = 50, minYear = 2020): Promise<Paper[]> => {
     try {
       const { data, error } = await supabase.rpc("get_top_papers", {
@@ -1610,13 +1805,15 @@ export const fetchTopPapers = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchTopPapers = withNullFallback(fetchTopPapersCached);
+
 export interface PaperFieldStat {
   field: string;
   paper_count: number;
   avg_importance: number;
 }
 
-export const fetchPaperFieldStats = unstable_cache(
+const fetchPaperFieldStatsCached = unstable_cache(
   async (): Promise<PaperFieldStat[]> => {
     try {
       const { data, error } = await supabase.rpc("get_paper_field_stats");
@@ -1635,9 +1832,13 @@ export const fetchPaperFieldStats = unstable_cache(
   { revalidate: AGGREGATE_TTL }
 );
 
+export const fetchPaperFieldStats = withNullFallback(
+  fetchPaperFieldStatsCached
+);
+
 /* --------------------------------- events -------------------------------- */
 
-export const fetchEventsOverview = unstable_cache(
+const fetchEventsOverviewCached = unstable_cache(
   async (): Promise<Event[]> => {
     try {
       const { data, error } = await supabase.rpc("get_events_overview");
@@ -1651,6 +1852,8 @@ export const fetchEventsOverview = unstable_cache(
   ["events-overview"],
   { revalidate: AGGREGATE_TTL }
 );
+
+export const fetchEventsOverview = withNullFallback(fetchEventsOverviewCached);
 
 export async function fetchEventBySlug(slug: string): Promise<Event | null> {
   try {

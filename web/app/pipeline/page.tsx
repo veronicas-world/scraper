@@ -8,6 +8,7 @@ import {
   MetricTile,
   PageHead,
   Panel,
+  UnavailableState,
 } from "@/components/ui";
 import {
   fetchBuilders,
@@ -17,7 +18,6 @@ import {
   fetchTopBuilders,
 } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const PROGRAMS = {
@@ -46,11 +46,11 @@ function ProgramColumn({
   funnel,
 }: {
   program: (typeof PROGRAMS)[keyof typeof PROGRAMS];
-  builders: Builder[];
-  schools: { university: string; count: number }[];
-  funnel: { status: string; records: number }[];
+  builders: Builder[] | null;
+  schools: { university: string; count: number }[] | null;
+  funnel: { status: string; records: number }[] | null;
 }) {
-  const maxSchool = Math.max(1, ...schools.map((s) => s.count));
+  const maxSchool = Math.max(1, ...(schools ?? []).map((s) => s.count));
 
   return (
     <div className="space-y-4">
@@ -59,7 +59,9 @@ function ProgramColumn({
         href={`/leaderboard?tag=${program.tag}`}
         flush
       >
-        {builders.length === 0 ? (
+        {builders === null ? (
+          <UnavailableState label={`${program.label} shortlist`} />
+        ) : builders.length === 0 ? (
           <EmptyState title="No candidates flagged yet." />
         ) : (
           <div>
@@ -116,7 +118,9 @@ function ProgramColumn({
       </Panel>
 
       <Panel title={`${program.label} by school`}>
-        {schools.length === 0 ? (
+        {schools === null ? (
+          <UnavailableState label="School coverage" />
+        ) : schools.length === 0 ? (
           <EmptyState title="No school concentration yet." />
         ) : (
           <div className="space-y-3">
@@ -134,7 +138,9 @@ function ProgramColumn({
       </Panel>
 
       <Panel title={`${program.label} outreach`} href="/outreach">
-        {funnel.length === 0 ? (
+        {funnel === null ? (
+          <UnavailableState label="Outreach totals" />
+        ) : funnel.length === 0 ? (
           <EmptyState title="No outreach logged for this program." />
         ) : (
           <div className="flex flex-wrap gap-1">
@@ -178,25 +184,27 @@ export default async function PipelinePage({
       )
     : null;
 
-  const guildSchools = schools
+  const guildSchools = (schools ?? [])
     .filter((s) => s.guild > 0)
     .sort((a, b) => b.guild - a.guild)
     .slice(0, 6)
     .map((s) => ({ university: s.university, count: s.guild }));
 
-  const drfSchools = schools
+  const drfSchools = (schools ?? [])
     .filter((s) => s.investment > 0)
     .sort((a, b) => b.investment - a.investment)
     .slice(0, 6)
     .map((s) => ({ university: s.university, count: s.investment }));
 
   const funnelFor = (context: string) =>
-    funnel
+    (funnel ?? [])
       .filter((row) => row.context === context)
       .map((row) => ({ status: row.status, records: row.records }));
 
-  const guildOnly = Math.max(0, overview.guild - overview.both);
-  const drfOnly = Math.max(0, overview.investment - overview.both);
+  const guildOnly = overview ? Math.max(0, overview.guild - overview.both) : 0;
+  const drfOnly = overview
+    ? Math.max(0, overview.investment - overview.both)
+    : 0;
 
   const chips = [
     { label: "Side by side", href: "/pipeline", active: !focus },
@@ -216,31 +224,37 @@ export default async function PipelinePage({
         description="Two programs, one index. Guild looks for builders to recruit; Dorm Room Fund looks for founders to back. This view compares both pipelines and shows where they overlap."
       />
 
-      <div className="metric-grid">
-        <MetricTile
-          label="Guild only"
-          value={guildOnly}
-          sub="Recruiting track"
-          href="/leaderboard?tag=guild_candidate"
-        />
-        <MetricTile
-          label="DRF only"
-          value={drfOnly}
-          sub="Investment track"
-          href="/leaderboard?tag=investment_candidate"
-        />
-        <MetricTile
-          label="Both programs"
-          value={overview.both}
-          sub="Highest priority"
-          href="/leaderboard?tag=both"
-        />
-        <MetricTile
-          label="Total flagged"
-          value={guildOnly + drfOnly + overview.both}
-          sub={`of ${overview.total.toLocaleString()} tracked`}
-        />
-      </div>
+      {overview === null ? (
+        <div className="panel">
+          <UnavailableState label="Pipeline totals" />
+        </div>
+      ) : (
+        <div className="metric-grid">
+          <MetricTile
+            label="Guild only"
+            value={guildOnly}
+            sub="Recruiting track"
+            href="/leaderboard?tag=guild_candidate"
+          />
+          <MetricTile
+            label="DRF only"
+            value={drfOnly}
+            sub="Investment track"
+            href="/leaderboard?tag=investment_candidate"
+          />
+          <MetricTile
+            label="Both programs"
+            value={overview.both}
+            sub="Highest priority"
+            href="/leaderboard?tag=both"
+          />
+          <MetricTile
+            label="Total flagged"
+            value={guildOnly + drfOnly + overview.both}
+            sub={`of ${overview.total.toLocaleString()} tracked`}
+          />
+        </div>
+      )}
 
       <div style={{ margin: "20px 0 16px" }}>
         <ChipRow chips={chips} />
@@ -283,8 +297,8 @@ export default async function PipelinePage({
             <ProgramColumn
               program={PROGRAMS.guild}
               builders={guildTop}
-              schools={guildSchools}
-              funnel={funnelFor("guild")}
+              schools={schools === null ? null : guildSchools}
+              funnel={funnel === null ? null : funnelFor("guild")}
             />
           </div>
 
@@ -301,8 +315,8 @@ export default async function PipelinePage({
             <ProgramColumn
               program={PROGRAMS.drf}
               builders={drfTop}
-              schools={drfSchools}
-              funnel={funnelFor("drf")}
+              schools={schools === null ? null : drfSchools}
+              funnel={funnel === null ? null : funnelFor("drf")}
             />
           </div>
         </div>

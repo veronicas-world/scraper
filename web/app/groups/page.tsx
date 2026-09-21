@@ -8,7 +8,6 @@ import {
   Panel,
 } from "@/components/ui";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 interface StudentGroup {

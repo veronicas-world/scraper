@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { EmptyState, PageHead, Panel } from "@/components/ui";
+import { EmptyState, PageHead, Panel, UnavailableState } from "@/components/ui";
 import { EventsExplorer } from "@/components/EventsExplorer";
 import { fetchEventsOverview } from "@/lib/queries";
 
@@ -21,14 +21,19 @@ export default async function EventsPage() {
         }
       />
 
-      {events.length === 0 ? (
+      {events === null ? (
+        <UnavailableState label="The event directory" />
+      ) : events.length === 0 ? (
         <EmptyState
           title="No events are visible yet."
           hint="Apply migration 012, then run the scraper to sync the event catalog and link public results."
         />
       ) : (
         <div className="flex flex-col" style={{ gap: "24px" }}>
-          <Panel title="Event directory" meta={`${events.length} tracked events`}>
+          <Panel
+            title="Event directory"
+            meta={`${events.length} tracked events`}
+          >
             <div
               style={{
                 background: "var(--bg-sunk)",

@@ -216,3 +216,15 @@ export function EmptyState({
     </div>
   );
 }
+
+// Rendered when a background data read fails transiently (statement timeout,
+// API hiccup). Distinct from EmptyState on purpose: the data exists, the read
+// just failed, and saying "no data" would be a lie.
+export function UnavailableState({ label }: { label?: string }) {
+  return (
+    <EmptyState
+      title={`${label || "This data"} is temporarily unavailable.`}
+      hint="A background read timed out. Refresh in a moment — the next visit retries."
+    />
+  );
+}

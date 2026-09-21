@@ -8,7 +8,6 @@ import {
 } from "@/lib/queries";
 import { normalizeExternalUrl } from "@/lib/urls";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const LEAD_LIMIT = 50;

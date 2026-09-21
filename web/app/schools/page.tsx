@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { EmptyState, MetricTile, PageHead } from "@/components/ui";
+import { EmptyState, MetricTile, PageHead, UnavailableState } from "@/components/ui";
 import { fetchSchoolStats, schoolSlug } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
+
+const DESCRIPTION =
+  "University-level coverage of the builder index, ranked by volume and score quality. Use it to decide where to run Guild recruiting pushes.";
 
 export default async function SchoolsPage({
   searchParams,
@@ -11,6 +13,17 @@ export default async function SchoolsPage({
   searchParams: { sort?: string };
 }) {
   const schools = await fetchSchoolStats(500);
+
+  if (schools === null) {
+    return (
+      <div>
+        <PageHead eyebrow="Discover" title="Schools" description={DESCRIPTION} />
+        <div className="panel">
+          <UnavailableState label="School coverage" />
+        </div>
+      </div>
+    );
+  }
 
   const sort = searchParams.sort || "builders";
   const sorted = [...schools].sort((a, b) => {
@@ -42,7 +55,7 @@ export default async function SchoolsPage({
       <PageHead
         eyebrow="Discover"
         title="Schools"
-        description="University-level coverage of the builder index, ranked by volume and score quality. Use it to decide where to run Guild recruiting pushes."
+        description={DESCRIPTION}
       />
 
       <div className="metric-grid">

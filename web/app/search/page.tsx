@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BuilderTable } from "@/components/BuilderTable";
 import { FilterBar } from "@/components/FilterBar";
 import { Pagination } from "@/components/Pagination";
-import { EmptyState, PageHead, Panel } from "@/components/ui";
+import { EmptyState, PageHead, Panel, UnavailableState } from "@/components/ui";
 import {
   BuilderFilters,
   fetchBuilders,
@@ -11,7 +11,6 @@ import {
   schoolSlug,
 } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 25;
@@ -84,7 +83,9 @@ export default async function SearchPage({
     hasQuery
       ? fetchBuilders(filters, PAGE_SIZE)
       : Promise.resolve({ builders: [], count: 0, page: 1 }),
-    hasQuery ? Promise.resolve([]) : fetchSchoolStats(12),
+    hasQuery
+      ? Promise.resolve(null)
+      : fetchSchoolStats(12),
   ]);
 
   return (
@@ -133,7 +134,9 @@ export default async function SearchPage({
 
           <Panel title="Browse by school" href="/schools">
             <div className="flex flex-wrap gap-2">
-              {schools.length === 0 ? (
+              {schools === null ? (
+                <UnavailableState label="School coverage" />
+              ) : schools.length === 0 ? (
                 <EmptyState title="No university data yet." />
               ) : (
                 schools.map((school) => (

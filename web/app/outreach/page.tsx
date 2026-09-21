@@ -3,7 +3,6 @@ import { supabase, Builder } from "@/lib/supabase";
 import { fetchOutreachFunnel } from "@/lib/queries";
 import { EmptyState, MetricTile, PageHead } from "@/components/ui";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 interface OutreachRow {
@@ -40,14 +39,15 @@ export default async function OutreachPage({
   }
 
   const funnel = await fetchOutreachFunnel();
-  const total = funnel.reduce((sum, row) => sum + row.records, 0);
-  const guildTotal = funnel
+  const funnelRows = funnel ?? [];
+  const total = funnelRows.reduce((sum, row) => sum + row.records, 0);
+  const guildTotal = funnelRows
     .filter((row) => row.context === "guild")
     .reduce((sum, row) => sum + row.records, 0);
-  const drfTotal = funnel
+  const drfTotal = funnelRows
     .filter((row) => row.context === "drf")
     .reduce((sum, row) => sum + row.records, 0);
-  const responded = funnel
+  const responded = funnelRows
     .filter((row) =>
       ["responded", "meeting_scheduled", "accepted"].includes(row.status)
     )
@@ -69,14 +69,14 @@ export default async function OutreachPage({
       />
 
       <div className="metric-grid">
-        <MetricTile label="Touchpoints" value={total} />
-        <MetricTile label="Guild" value={guildTotal} />
-        <MetricTile label="DRF" value={drfTotal} />
+        <MetricTile label="Touchpoints" value={funnel ? total : "—"} />
+        <MetricTile label="Guild" value={funnel ? guildTotal : "—"} />
+        <MetricTile label="DRF" value={funnel ? drfTotal : "—"} />
         <MetricTile
           label="Positive replies"
-          value={responded}
+          value={funnel ? responded : "—"}
           sub={
-            total > 0
+            funnel && total > 0
               ? `${Math.round((responded / total) * 100)}% of logged contacts`
               : undefined
           }

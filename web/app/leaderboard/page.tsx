@@ -9,7 +9,6 @@ import {
   fetchOverview,
 } from "@/lib/queries";
 
-export const revalidate = 60;
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 50;
@@ -54,7 +53,11 @@ export default async function LeaderboardPage({
       <PageHead
         eyebrow="Discover"
         title="Scoring Leaderboard"
-        description={`Ranked by builder score across ${overview.total.toLocaleString()} tracked profiles. Every score is backed by persisted component detail and snapshot history.`}
+        description={
+          overview
+            ? `Ranked by builder score across ${overview.total.toLocaleString()} tracked profiles. Every score is backed by persisted component detail and snapshot history.`
+            : "Ranked by builder score across all tracked profiles. Every score is backed by persisted component detail and snapshot history."
+        }
       />
 
       <div style={{ marginBottom: "16px" }}>
