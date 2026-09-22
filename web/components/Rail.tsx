@@ -83,7 +83,13 @@ export function sectionIsActive(
   );
 }
 
-export function Rail({ badges }: { badges: NavBadges }) {
+export function Rail({
+  badges,
+  updated,
+}: {
+  badges: NavBadges;
+  updated: string;
+}) {
   const pathname = usePathname();
 
   // The landing carries its own nav in the navy header.
@@ -121,8 +127,8 @@ export function Rail({ badges }: { badges: NavBadges }) {
       </div>
 
       <div className="rail-foot">
-        Refreshed nightly at 06:00 UTC from arXiv, GitHub, Devpost, Semantic
-        Scholar, and lab rosters.
+        Nightly collectors: arXiv, GitHub, Devpost, Semantic Scholar, and lab
+        rosters. {updated.charAt(0) + updated.slice(1).toLowerCase()}.
       </div>
     </nav>
   );

@@ -175,7 +175,9 @@ function Dossier({
             letterSpacing: "-0.03em",
           }}
         >
-          {builder.name || builder.github_username || "Unknown builder"}
+          <Link href={`/builders/${builder.id}`} className="dossier-name-link">
+            {builder.name || builder.github_username || "Unknown builder"}
+          </Link>
         </h2>
         <p
           style={{
@@ -237,7 +239,7 @@ function Dossier({
             href={`/builders/${builder.id}`}
             className="dossier-btn dossier-btn-primary"
           >
-            OUTREACH
+            OPEN PROFILE →
           </Link>
         </div>
       </div>
@@ -340,6 +342,7 @@ export function FormationBoard({
   const safeSelected = Math.min(selected, Math.max(0, filtered.length - 1));
   const current = filtered[safeSelected];
   const maxOrigin = Math.max(1, ...origins.map((origin) => origin.count));
+  const stagesPresent = new Set(rows.map((row) => row.stage));
 
   const setFilterAndReset = (next: BoardFilter) => {
     setFilter(next);
@@ -367,9 +370,11 @@ export function FormationBoard({
           </SectionHead>
           <div className="flex" style={{ gap: 6 }}>
             {pill("ALL", `ALL ${rows.length}`)}
-            {pill("INC", "INCORPORATED")}
-            {pill("HIR", "HIRING")}
-            {pill("EAR", "EARLY")}
+            {/* A filter that can only ever return zero rows is noise, so each
+                stage pill appears only when the shortlist contains it. */}
+            {stagesPresent.has("INCORPORATED") && pill("INC", "INCORPORATED")}
+            {stagesPresent.has("HIRING") && pill("HIR", "HIRING")}
+            {stagesPresent.has("EARLY") && pill("EAR", "EARLY")}
           </div>
         </div>
         <div className="board-columns">
@@ -396,11 +401,22 @@ export function FormationBoard({
             const delta = deltaString(row.delta);
             const isHiringPlus = row.stage !== "EARLY";
             return (
-              <button
+              // A row both selects (fills the dossier) and carries a real link
+              // on the name, so a click on the person still opens their
+              // profile the way every other table in the app does.
+              <div
                 key={row.builder.id}
-                type="button"
+                role="button"
+                tabIndex={0}
+                aria-pressed={index === safeSelected}
                 className={clsx("board-row", index === safeSelected && "selected")}
                 onClick={() => setSelected(index)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setSelected(index);
+                  }
+                }}
               >
                 <span
                   className="num"
@@ -442,7 +458,13 @@ export function FormationBoard({
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {row.builder.name || row.builder.github_username || "Unknown"}
+                    <Link
+                      href={`/builders/${row.builder.id}`}
+                      className="row-name-link"
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      {row.builder.name || row.builder.github_username || "Unknown"}
+                    </Link>
                   </p>
                   <p
                     style={{
@@ -487,7 +509,7 @@ export function FormationBoard({
                     {delta.text}
                   </p>
                 </div>
-              </button>
+              </div>
             );
           })}
           </div>

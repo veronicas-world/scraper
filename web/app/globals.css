@@ -754,7 +754,7 @@ a.metric:hover {
 
 .metrics-band {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -835,6 +835,26 @@ a.metric:hover {
 }
 .board-row:hover {
   background: var(--row-selected);
+}
+/* The name is the one part of a row that navigates, so it has to look like it
+   does. The rest of the row selects the builder into the dossier. */
+.row-name-link {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+}
+.board-row:hover .row-name-link {
+  border-bottom-color: rgba(23, 27, 46, 0.25);
+}
+.row-name-link:hover {
+  color: var(--lilac-ink);
+  border-bottom-color: var(--lilac-ink);
+}
+.dossier-name-link {
+  color: inherit;
+  border-bottom: 1px solid transparent;
+}
+.dossier-name-link:hover {
+  border-bottom-color: rgba(255, 255, 255, 0.45);
 }
 .board-row.selected {
   background: var(--row-selected);

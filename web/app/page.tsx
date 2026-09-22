@@ -4,7 +4,6 @@ import { MetricCell, UnavailableState } from "@/components/ui";
 import {
   fetchFormationBoard,
   fetchLabRollup,
-  fetchOutreachStats,
   fetchSourceHealth,
   SOURCE_LABELS,
   STALE_AFTER_HOURS,
@@ -52,7 +51,7 @@ function LandingSkeleton() {
   return (
     <>
       <div className="metrics-band">
-        {Array.from({ length: 5 }).map((_, index) => (
+        {Array.from({ length: 3 }).map((_, index) => (
           <div key={index} className="metric-cell">
             <div style={{ width: 64, height: 30, background: "var(--bg-field)" }} />
             <div
@@ -105,10 +104,9 @@ function LandingSkeleton() {
 }
 
 async function LandingContent() {
-  const [board, labRollup, outreach, health] = await Promise.all([
+  const [board, labRollup, health] = await Promise.all([
     fetchFormationBoard(),
     fetchLabRollup(),
-    fetchOutreachStats(),
     fetchSourceHealth(),
   ]);
 
@@ -133,16 +131,10 @@ async function LandingContent() {
         <div className="metrics-band">
           <MetricCell value="—" label="FORMING NOW" lead note="Coverage unavailable" />
           <MetricCell value="—" label="INCORPORATED" note="Coverage unavailable" />
-          <MetricCell value="—" label="HIRING" note="Coverage unavailable" />
           <MetricCell
             value={labRollup ? labRollup.spinouts : "—"}
             label="LAB SPINOUTS"
             note={labRollup ? `Across ${labRollup.labs} labs` : undefined}
-          />
-          <MetricCell
-            value={outreach ? outreach.total : "—"}
-            label="IN OUTREACH"
-            note={outreach ? `${outreach.awaiting} awaiting reply` : undefined}
           />
         </div>
         <div className="board-grid">
@@ -175,23 +167,9 @@ async function LandingContent() {
           note="Company affiliation found"
         />
         <MetricCell
-          value={board.hiring.toLocaleString()}
-          label="HIRING"
-          note={
-            board.hiring === 0
-              ? "No hiring signal collected yet"
-              : "Hiring language found"
-          }
-        />
-        <MetricCell
           value={labRollup ? labRollup.spinouts : "—"}
           label="LAB SPINOUTS"
           note={labRollup ? `Across ${labRollup.labs} labs` : "Coverage unavailable"}
-        />
-        <MetricCell
-          value={outreach ? outreach.total : "—"}
-          label="IN OUTREACH"
-          note={outreach ? `${outreach.awaiting} awaiting reply` : "Coverage unavailable"}
         />
       </div>
 

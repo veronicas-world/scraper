@@ -70,7 +70,7 @@ export default async function RootLayout({
             badges={badges}
           />
           <div className="shell-body">
-            <Rail badges={badges} />
+            <Rail badges={badges} updated={updated} />
             <div className="content">
               <PageShell>{children}</PageShell>
               <footer className="footer-strip">
