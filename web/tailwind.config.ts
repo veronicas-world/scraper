@@ -28,9 +28,9 @@ const config: Config = {
         "line-soft": "rgba(23, 27, 46, 0.06)",
       },
       fontFamily: {
-        sans: ['"Space Grotesk"', "system-ui", "sans-serif"],
-        serif: ['"Space Grotesk"', "system-ui", "sans-serif"],
-        mono: ['"IBM Plex Mono"', "ui-monospace", "monospace"],
+        sans: ['var(--font-space-grotesk, "Space Grotesk")', "system-ui", "sans-serif"],
+        serif: ['var(--font-space-grotesk, "Space Grotesk")', "system-ui", "sans-serif"],
+        mono: ['var(--font-plex-mono, "IBM Plex Mono")', "ui-monospace", "monospace"],
       },
       fontSize: {
         label: "10px",

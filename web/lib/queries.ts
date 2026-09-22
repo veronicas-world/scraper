@@ -781,7 +781,7 @@ export const fetchFormationOverview = unstable_cache(
     }
   },
   ["formation-overview"],
-  { revalidate: 60 }
+  { revalidate: 300 }
 );
 
 /* --------------------------------- schools ------------------------------- */
@@ -923,7 +923,8 @@ export interface SourceHealth {
   hoursSinceSuccess: number | null;
 }
 
-// Short TTL: the health panel should reflect the latest nightly run quickly.
+// The collectors run nightly, so a 5-minute cache still reflects the latest
+// run while keeping every page load off the Supabase cold path.
 const fetchSourceHealthCached = unstable_cache(
   async (): Promise<SourceHealth[]> => {
     try {
@@ -948,7 +949,7 @@ const fetchSourceHealthCached = unstable_cache(
     }
   },
   ["source-health"],
-  { revalidate: 60 }
+  { revalidate: 300 }
 );
 
 export const fetchSourceHealth = withNullFallback(fetchSourceHealthCached);
@@ -1116,7 +1117,7 @@ const fetchFormationLeadersCached = unstable_cache(
   }
   },
   ["formation-leaders"],
-  { revalidate: 120 }
+  { revalidate: 300 }
 );
 
 export async function fetchFormationLeaders(
@@ -1148,7 +1149,7 @@ const fetchFormationSignalCountsCached = unstable_cache(
   }
   },
   ["formation-signal-counts"],
-  { revalidate: 120 }
+  { revalidate: 300 }
 );
 
 export async function fetchFormationSignalCounts(): Promise<
@@ -1853,7 +1854,9 @@ const EMPTY_BOARD: FormationBoard = {
   withoutSchool: 0,
 };
 
-const BOARD_TTL = 120;
+// The board and outreach numbers change at most nightly; 300s matches the
+// other aggregate rollups and makes cold-cache penalties rare.
+const BOARD_TTL = 300;
 
 // How many builders the board ranks. Small enough that one id list stays well
 // under the PostgREST URL limit and the card stays scannable.
@@ -1915,15 +1918,29 @@ const fetchFormationBoardCached = unstable_cache(
 
     const cohortIds = builders.map((builder) => builder.id);
     const [signalsRes, snapshotsRes] = await Promise.all([
+      // Only the fields the card renders, and an explicit range: PostgREST
+      // silently caps a select at 1000 rows, which truncated evidence for the
+      // most-signalled builders.
       supabase
         .from("company_formation_signals")
-        .select("*")
+        .select(
+          "builder_id,signal_type,confidence,observed_at,source_url,evidence"
+        )
         .in("builder_id", cohortIds)
-        .order("observed_at", { ascending: false }),
+        .order("observed_at", { ascending: false })
+        .range(0, 4999),
+      // The delta needs the snapshot at the 30-day cutoff plus the latest, so
+      // a 35-day window covers it. Without the window PostgREST's 1000-row
+      // cap kept the OLDEST 1000 snapshots and dropped the recent ones the
+      // delta is actually computed from.
       supabase
         .from("builder_snapshots")
         .select("builder_id, snapshot_at, builder_score")
         .in("builder_id", cohortIds)
+        .gte(
+          "snapshot_at",
+          new Date(Date.now() - 35 * 86400000).toISOString()
+        )
         .order("snapshot_at", { ascending: true }),
     ]);
     if (signalsRes.error) throw signalsRes.error;

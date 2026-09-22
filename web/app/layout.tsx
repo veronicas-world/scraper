@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { Rail } from "@/components/Rail";
 import { TopBar } from "@/components/TopBar";
@@ -14,6 +15,21 @@ import {
   freshestRunHours,
   freshnessLabel,
 } from "@/lib/queries";
+
+// Self-hosted via next/font: no render-blocking round trip to Google Fonts
+// on first load. The CSS variables plug into the existing type tokens.
+const grotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
+
+const plexMono = IBM_Plex_Mono({
+  weight: ["400", "500", "600"],
+  subsets: ["latin"],
+  variable: "--font-plex-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Eureka",
@@ -45,19 +61,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html lang="en" className={`${grotesk.variable} ${plexMono.variable}`}>
       <body>
         <div className="shell">
           <TopBar
