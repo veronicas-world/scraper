@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { clsx } from "clsx";
-import type {
-  FormationBoardRow,
-  FormationStage,
-} from "@/lib/queries";
-import { FilterPill, LabelledBar, SectionHead, StageBar } from "@/components/ui";
-
-type BoardFilter = "ALL" | "INC" | "HIR" | "EAR";
+import type { FormationBoardRow } from "@/lib/queries";
+import { FORMATION_STAGE_LABELS } from "@/lib/formation";
+import {
+  FilterPill,
+  LabelledBar,
+  SectionHead,
+  StageBar,
+} from "@/components/ui";
+import { supabase } from "@/lib/supabase";
+type BoardFilter = "ALL" | "NAMED" | "TEAM" | "EARLY";
+const WATCHLIST_VISITOR_KEY = "eureka:watchlist-visitor";
 
 export interface BoardSource {
   label: string;
@@ -19,8 +23,11 @@ export interface BoardSource {
 
 export interface FormationBoardProps {
   rows: FormationBoardRow[];
-  /** Builders carrying a formation signal, across the whole index. */
+  /** Builders carrying a company-building signal, across the whole index. */
   formingNow: number;
+  /** Research grant evidence, deliberately separate from company formation. */
+  researchFundedBuilders: number;
+  researchFundingSignals: number;
   signalTypes: Array<{ label: string; count: number }>;
   origins: Array<{ label: string; count: number }>;
   /** Shortlist builders with no school on file. */
@@ -28,12 +35,6 @@ export interface FormationBoardProps {
   sources: BoardSource[];
   seeAllHref: string;
 }
-
-const STAGE_WORD: Record<FormationStage, string> = {
-  EARLY: "EARLY",
-  HIRING: "HIRING",
-  INCORPORATED: "INC",
-};
 
 // A flat 30 days is not good news, so zero stays neutral rather than green.
 function deltaString(
@@ -163,7 +164,7 @@ function Dossier({
               color: "#e4e1ee",
             }}
           >
-            {row.stage}
+            {FORMATION_STAGE_LABELS[row.stage]}
           </span>
         </div>
         <h2
@@ -232,7 +233,16 @@ function Dossier({
           </div>
         </div>
         <div className="flex" style={{ gap: 7, marginTop: 18 }}>
-          <button type="button" className="dossier-btn" onClick={onSave}>
+          <button
+            type="button"
+            className="dossier-btn"
+            onClick={onSave}
+            aria-label={
+              saved
+                ? "Remove builder from this browser's watchlist"
+                : "Save builder to this browser's watchlist"
+            }
+          >
             {saved ? "SAVED" : "SAVE"}
           </button>
           <Link
@@ -248,7 +258,7 @@ function Dossier({
         <SectionHead style={{ marginBottom: 14 }}>FORMATION EVIDENCE</SectionHead>
         {row.evidence.length === 0 ? (
           <p style={{ margin: 0, fontSize: "12.5px", color: "var(--ink-muted)" }}>
-            No registry, domain, or hiring signal found.
+            No company, domain, or team signal found.
           </p>
         ) : (
           row.evidence.map((item, index) => (
@@ -321,6 +331,8 @@ function Dossier({
 export function FormationBoard({
   rows,
   formingNow,
+  researchFundedBuilders,
+  researchFundingSignals,
   signalTypes,
   origins,
   withoutSchool,
@@ -330,12 +342,42 @@ export function FormationBoard({
   const [filter, setFilter] = useState<BoardFilter>("ALL");
   const [selected, setSelected] = useState(0);
   const [savedIds, setSavedIds] = useState<Set<string>>(new Set());
+  const [watchlistVisitor, setWatchlistVisitor] = useState<string | null>(null);
+
+  useEffect(() => {
+    let visitorId = window.localStorage.getItem(WATCHLIST_VISITOR_KEY);
+    if (!visitorId) {
+      visitorId =
+        typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      window.localStorage.setItem(WATCHLIST_VISITOR_KEY, visitorId);
+    }
+    setWatchlistVisitor(visitorId);
+
+    let cancelled = false;
+    void supabase
+      .from("builder_watchlist")
+      .select("builder_id")
+      .eq("visitor_id", visitorId)
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          console.error("Failed to load watchlist:", error);
+          return;
+        }
+        setSavedIds(new Set((data || []).map((row) => String(row.builder_id))));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const filtered = rows.filter((row) => {
     if (filter === "ALL") return true;
-    if (filter === "INC") return row.stage === "INCORPORATED";
-    if (filter === "HIR") return row.stage === "HIRING";
-    return row.stage === "EARLY";
+    if (filter === "NAMED") return row.stage === "COMPANY_NAMED";
+    if (filter === "TEAM") return row.stage === "TEAM_FORMING";
+    return row.stage === "EARLY_SIGNALS";
   });
 
   // Clamping in render so a filter change can never point past the end.
@@ -347,6 +389,29 @@ export function FormationBoard({
   const setFilterAndReset = (next: BoardFilter) => {
     setFilter(next);
     setSelected(0);
+  };
+
+  const toggleSaved = async (builderId: string) => {
+    if (!watchlistVisitor) return;
+    const wasSaved = savedIds.has(builderId);
+    const next = new Set(savedIds);
+    if (wasSaved) next.delete(builderId);
+    else next.add(builderId);
+    setSavedIds(next);
+
+    const result = wasSaved
+      ? await supabase
+          .from("builder_watchlist")
+          .delete()
+          .eq("visitor_id", watchlistVisitor)
+          .eq("builder_id", builderId)
+      : await supabase
+          .from("builder_watchlist")
+          .insert({ visitor_id: watchlistVisitor, builder_id: builderId });
+    if (result.error) {
+      console.error("Failed to update watchlist:", result.error);
+      setSavedIds(savedIds);
+    }
   };
 
   const pill = (key: BoardFilter, label: string) => (
@@ -366,22 +431,22 @@ export function FormationBoard({
           <SectionHead>
             {filtered.length === 0
               ? "0 RESULTS"
-              : `STARTING SOMETHING · TOP ${rows.length} BY FORMATION SCORE`}
+              : `STARTING SOMETHING · TOP ${rows.length} WITH COMPANY SIGNALS`}
           </SectionHead>
           <div className="flex" style={{ gap: 6 }}>
             {pill("ALL", `ALL ${rows.length}`)}
             {/* A filter that can only ever return zero rows is noise, so each
                 stage pill appears only when the shortlist contains it. */}
-            {stagesPresent.has("INCORPORATED") && pill("INC", "INCORPORATED")}
-            {stagesPresent.has("HIRING") && pill("HIR", "HIRING")}
-            {stagesPresent.has("EARLY") && pill("EAR", "EARLY")}
+            {stagesPresent.has("COMPANY_NAMED") && pill("NAMED", "COMPANY NAMED")}
+            {stagesPresent.has("TEAM_FORMING") && pill("TEAM", "TEAM FORMING")}
+            {stagesPresent.has("EARLY_SIGNALS") && pill("EARLY", "EARLY SIGNALS")}
           </div>
         </div>
         <div className="board-columns">
           <span style={{ width: 16 }} />
-          <span style={{ width: 104 }}>STAGE</span>
+          <span style={{ width: 126 }}>STAGE</span>
           <span style={{ flex: 1 }}>BUILDER</span>
-          <span style={{ width: 190 }}>STRONGEST SIGNAL</span>
+          <span style={{ width: 190 }}>COMPANY / SIGNAL</span>
           <span style={{ width: 54, textAlign: "right" }}>SCORE</span>
         </div>
         {filtered.length === 0 ? (
@@ -399,7 +464,7 @@ export function FormationBoard({
           <div className="board-rows">
           {filtered.map((row, index) => {
             const delta = deltaString(row.delta);
-            const isHiringPlus = row.stage !== "EARLY";
+            const isAdvancedStage = row.stage !== "EARLY_SIGNALS";
             return (
               // A row both selects (fills the dossier) and carries a real link
               // on the name, so a click on the person still opens their
@@ -426,7 +491,7 @@ export function FormationBoard({
                 </span>
                 <span
                   style={{
-                    width: 104,
+                    width: 126,
                     flex: "none",
                     display: "flex",
                     alignItems: "center",
@@ -440,10 +505,10 @@ export function FormationBoard({
                       fontSize: "8.5px",
                       fontWeight: 500,
                       letterSpacing: "0.06em",
-                      color: isHiringPlus ? "var(--tag-guild-fg)" : "var(--ink-dim)",
+                      color: isAdvancedStage ? "var(--tag-guild-fg)" : "var(--ink-dim)",
                     }}
                   >
-                    {STAGE_WORD[row.stage]}
+                    {FORMATION_STAGE_LABELS[row.stage]}
                   </span>
                 </span>
                 <div style={{ flex: 1, minWidth: 0, textAlign: "left" }}>
@@ -492,13 +557,13 @@ export function FormationBoard({
                       whiteSpace: "nowrap",
                     }}
                   >
-                    {row.strongestSignal}
+                    {row.builder.formation_company || "No company named"}
                   </p>
                   <p
                     className="num"
                     style={{ margin: "3px 0 0", fontSize: 9, color: "var(--ink-dim)" }}
                   >
-                    {row.strongestSignalWhen}
+                    {row.strongestSignalLabel} · {row.strongestSignalWhen}
                   </p>
                 </div>
                 <div style={{ width: 54, flex: "none", textAlign: "right" }}>
@@ -516,7 +581,7 @@ export function FormationBoard({
         )}
         <div className="board-foot">
           <Link href={seeAllHref}>
-            SEE ALL {formingNow.toLocaleString()} WITH A FORMATION SIGNAL →
+            SEE ALL {formingNow.toLocaleString()} WITH A COMPANY SIGNAL →
           </Link>
         </div>
       </div>
@@ -525,7 +590,7 @@ export function FormationBoard({
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div className="board-card" style={{ padding: "18px 20px" }}>
           <SectionHead style={{ marginBottom: 13 }}>
-            SIGNAL TYPES · BUILDERS
+            COMPANY SIGNALS · BUILDERS
           </SectionHead>
           {signalTypes.length === 0 ? (
             <p style={{ margin: 0, fontSize: "12.5px", color: "var(--ink-muted)" }}>
@@ -553,6 +618,22 @@ export function FormationBoard({
                 </span>
               </div>
             ))
+          )}
+          {researchFundedBuilders > 0 && (
+            <p
+              style={{
+                margin: "13px 0 0",
+                paddingTop: 12,
+                borderTop: "1px solid var(--line-soft)",
+                fontSize: "11.5px",
+                lineHeight: 1.4,
+                color: "var(--ink-dim)",
+              }}
+            >
+              Research funding is tracked separately:{" "}
+              {researchFundedBuilders.toLocaleString()} builders ·{" "}
+              {researchFundingSignals.toLocaleString()} awards.
+            </p>
           )}
         </div>
 
@@ -645,11 +726,7 @@ export function FormationBoard({
         saved={current ? savedIds.has(current.builder.id) : false}
         onSave={() => {
           if (!current) return;
-          setSavedIds((previous) => {
-            const next = new Set(previous);
-            next.add(current.builder.id);
-            return next;
-          });
+          void toggleSaved(current.builder.id);
         }}
       />
     </div>

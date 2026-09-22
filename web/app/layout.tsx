@@ -8,7 +8,7 @@ import { PageShell } from "@/components/PageShell";
 import { CommandPalette } from "@/components/CommandPalette";
 import {
   fetchOverview,
-  fetchOutreachStats,
+  fetchFormationOverview,
   fetchPaperCount,
   fetchPlacesCount,
   fetchSourceHealth,
@@ -42,9 +42,9 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [overview, outreach, papers, places, health] = await Promise.all([
+  const [overview, formation, papers, places, health] = await Promise.all([
     fetchOverview(),
-    fetchOutreachStats(),
+    fetchFormationOverview(),
     fetchPaperCount(),
     fetchPlacesCount(),
     fetchSourceHealth(),
@@ -54,10 +54,11 @@ export default async function RootLayout({
   const updated = freshnessLabel(freshHours);
 
   const badges = {
-    ranking: overview ? overview.guild : null,
-    places,
-    evidence: papers,
-    pipeline: outreach ? outreach.total : null,
+    founders: overview ? overview.total : null,
+    companies: formation ? formation.companyBuilders : null,
+    schools: places,
+    research: papers,
+    health: health ? health.length : null,
   };
 
   return (
@@ -84,7 +85,7 @@ export default async function RootLayout({
                   className="label-mono"
                   style={{ marginLeft: "auto", fontSize: "9px" }}
                 >
-                  Nightly collectors · {updated.toLowerCase()}
+                  Weekly collectors · {updated.toLowerCase()}
                 </span>
               </footer>
             </div>

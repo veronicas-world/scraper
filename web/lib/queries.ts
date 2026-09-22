@@ -12,6 +12,7 @@ import {
   Paper,
   Patent,
 } from "./supabase";
+import type { FormationStage } from "./formation";
 
 // A type alias (not an interface) so it satisfies the generic record types in
 // buildQueryString and Pagination via TypeScript's implicit index signature.
@@ -486,7 +487,7 @@ function stableCacheKey(value: Record<string, unknown>): string {
   );
 }
 
-// Row pages are cached briefly per filter combo: the data refreshes nightly,
+// Row pages are cached briefly per filter combo: the data refreshes weekly,
 // so 60s of staleness is invisible, and repeat visits to the default
 // leaderboard/search views stop hitting the database at all. The cached inner
 // call throws on failure (empty results are never cached); the exported
@@ -757,8 +758,10 @@ export const fetchFreshnessOverview = withNullFallback(
 );
 
 export interface FormationOverview {
-  buildersWithSignals: number;
-  totalSignals: number;
+  companyBuilders: number;
+  companySignals: number;
+  researchFundedBuilders: number;
+  researchFundingSignals: number;
 }
 
 export const fetchFormationOverview = unstable_cache(
@@ -769,8 +772,10 @@ export const fetchFormationOverview = unstable_cache(
       const row = (data || [])[0];
       if (!row) throw new Error("get_formation_overview returned no rows");
       return {
-        buildersWithSignals: Number(row.builders_with_signals),
-        totalSignals: Number(row.total_signals),
+        companyBuilders: Number(row.company_builders ?? row.builders_with_signals),
+        companySignals: Number(row.company_signals ?? row.total_signals),
+        researchFundedBuilders: Number(row.research_funded_builders || 0),
+        researchFundingSignals: Number(row.research_funding_signals || 0),
       };
     } catch (e) {
       // Returning zeros here would be cached and rendered as "no coverage"
@@ -780,7 +785,7 @@ export const fetchFormationOverview = unstable_cache(
       return null;
     }
   },
-  ["formation-overview"],
+  ["formation-overview-v2"],
   { revalidate: 300 }
 );
 
@@ -923,7 +928,7 @@ export interface SourceHealth {
   hoursSinceSuccess: number | null;
 }
 
-// The collectors run nightly, so a 5-minute cache still reflects the latest
+// The collectors run weekly, so a 5-minute cache still reflects the latest
 // run while keeping every page load off the Supabase cold path.
 const fetchSourceHealthCached = unstable_cache(
   async (): Promise<SourceHealth[]> => {
@@ -954,9 +959,9 @@ const fetchSourceHealthCached = unstable_cache(
 
 export const fetchSourceHealth = withNullFallback(fetchSourceHealthCached);
 
-// The collectors run nightly, so a successful run older than this means a run
-// was missed. Reporting it as plain "OK" would hide a stalled pipeline.
-export const STALE_AFTER_HOURS = 30;
+// The scheduled collectors run weekly. Allow one missed day before calling a
+// source stale, so a normal six-to-seven-day-old run still reads honestly.
+export const STALE_AFTER_HOURS = 8 * 24;
 
 /** Hours since the most recent successful run of any source. */
 export function freshestRunHours(health: SourceHealth[] | null): number | null {
@@ -1090,13 +1095,17 @@ const fetchFormationLeadersCached = unstable_cache(
     const builders = (builderData || []) as Builder[];
     if (builders.length === 0) return [];
 
-    const { data: signalData, error: signalError } = await supabase
+    let signalQuery = supabase
       .from("company_formation_signals")
       .select("*")
       .in(
         "builder_id",
         builders.map((builder) => builder.id)
-      )
+      );
+    if (!signalType) {
+      signalQuery = signalQuery.neq("signal_type", "grant_award");
+    }
+    const { data: signalData, error: signalError } = await signalQuery
       .order("confidence", { ascending: false })
       .order("observed_at", { ascending: false });
     if (signalError) throw signalError;
@@ -1116,7 +1125,7 @@ const fetchFormationLeadersCached = unstable_cache(
     throw e;
   }
   },
-  ["formation-leaders"],
+  ["formation-leaders-v2"],
   { revalidate: 300 }
 );
 
@@ -1730,15 +1739,10 @@ export async function fetchEventResults(slug: string): Promise<EventResult[]> {
 
 /* ------------------------- formation board (landing) -------------------- */
 
-// Stage taxonomy from the design handoff (early -> hiring -> incorporated).
-// Derived from the existing signal types: a company record means
-// incorporated, a hiring signal means hiring, anything else is early.
-export type FormationStage = "EARLY" | "HIRING" | "INCORPORATED";
-
 export const STAGE_ORDER: Record<FormationStage, number> = {
-  EARLY: 1,
-  HIRING: 2,
-  INCORPORATED: 3,
+  EARLY_SIGNALS: 1,
+  TEAM_FORMING: 2,
+  COMPANY_NAMED: 3,
 };
 
 // Same weights as refresh_company_formation_rollup (migration 028) so the
@@ -1783,20 +1787,21 @@ export interface FormationBoardRow {
   stage: FormationStage;
   score: number;
   delta: number | null;
-  strongestSignal: string;
+  strongestSignalLabel: string;
   strongestSignalWhen: string;
   evidence: FormationEvidenceItem[];
 }
 
 export interface FormationBoard {
-  /** Builders carrying at least one formation signal. Exact, from SQL. */
+  /** Builders carrying at least one company-building signal. Exact, from SQL. */
   formingNow: number;
   /** Builders with a company-affiliation signal. Exact, from SQL. */
-  incorporated: number;
-  /** Builders with a hiring signal. Exact, from SQL. */
-  hiring: number;
-  /** Formation signal rows on file. Exact, from SQL. */
+  companyNamed: number;
+  /** Company-building signal rows on file. Exact, from SQL. */
   totalSignals: number;
+  /** Grant-award evidence is shown separately from company formation. */
+  researchFundedBuilders: number;
+  researchFundingSignals: number;
   rows: FormationBoardRow[];
   /** Builders per signal type, exact, highest first. */
   signalTypes: Array<{ label: string; count: number }>;
@@ -1830,31 +1835,35 @@ function evidenceSourceLabel(signal: CompanyFormationSignal): string {
   return FORMATION_SIGNAL_LABELS[signal.signal_type] || signal.signal_type;
 }
 
-// Deliberately keyed on signal_type alone so a row's stage badge can never
-// disagree with the headline counts, which come from
-// get_formation_signal_counts() and cannot see company_name.
 function deriveStage(signals: CompanyFormationSignal[]): FormationStage {
   if (signals.some((signal) => signal.signal_type === "company_affiliation")) {
-    return "INCORPORATED";
+    return "COMPANY_NAMED";
   }
-  if (signals.some((signal) => signal.signal_type === "hiring_signal")) {
-    return "HIRING";
+  if (
+    signals.some(
+      (signal) =>
+        signal.signal_type === "team_formation" ||
+        signal.signal_type === "hiring_signal"
+    )
+  ) {
+    return "TEAM_FORMING";
   }
-  return "EARLY";
+  return "EARLY_SIGNALS";
 }
 
 const EMPTY_BOARD: FormationBoard = {
   formingNow: 0,
-  incorporated: 0,
-  hiring: 0,
+  companyNamed: 0,
   totalSignals: 0,
+  researchFundedBuilders: 0,
+  researchFundingSignals: 0,
   rows: [],
   signalTypes: [],
   origins: [],
   withoutSchool: 0,
 };
 
-// The board and outreach numbers change at most nightly; 300s matches the
+// The board and research-funding numbers change weekly; 300s matches the
 // other aggregate rollups and makes cold-cache penalties rare.
 const BOARD_TTL = 300;
 
@@ -1880,6 +1889,10 @@ const fetchFormationBoardCached = unstable_cache(
     if (leadersRes.error) throw leadersRes.error;
 
     const overview = ((overviewRes.data || []) as Array<{
+      company_builders: number;
+      company_signals: number;
+      research_funded_builders: number;
+      research_funding_signals: number;
       builders_with_signals: number;
       total_signals: number;
     }>)[0];
@@ -1889,18 +1902,25 @@ const fetchFormationBoardCached = unstable_cache(
       builders: number;
     }>;
 
-    const formingNow = Number(overview?.builders_with_signals || 0);
-    const totalSignals = Number(overview?.total_signals || 0);
+    const formingNow = Number(
+      overview?.company_builders ?? overview?.builders_with_signals ?? 0
+    );
+    const totalSignals = Number(
+      overview?.company_signals ?? overview?.total_signals ?? 0
+    );
+    const researchFundedBuilders = Number(
+      overview?.research_funded_builders || 0
+    );
+    const researchFundingSignals = Number(
+      overview?.research_funding_signals || 0
+    );
     const buildersWithType = (type: string) =>
       Number(typeCounts.find((row) => row.signal_type === type)?.builders || 0);
 
-    // Stage precedence puts INCORPORATED above HIRING. The overlap between the
-    // two sets is not reachable without another aggregate; it is zero today
-    // because no hiring_signal rows have been collected yet.
-    const incorporated = buildersWithType("company_affiliation");
-    const hiring = buildersWithType("hiring_signal");
+    const companyNamed = buildersWithType("company_affiliation");
 
     const signalTypes = typeCounts
+      .filter((row) => row.signal_type !== "grant_award")
       .map((row) => ({
         label:
           FORMATION_SIGNAL_LABELS[row.signal_type] ||
@@ -1910,7 +1930,13 @@ const fetchFormationBoardCached = unstable_cache(
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
 
-    const counts = { formingNow, incorporated, hiring, totalSignals };
+    const counts = {
+      formingNow,
+      companyNamed,
+      totalSignals,
+      researchFundedBuilders,
+      researchFundingSignals,
+    };
     const builders = (leadersRes.data || []) as unknown as Builder[];
     if (builders.length === 0) {
       return { ...EMPTY_BOARD, ...counts, signalTypes };
@@ -1927,6 +1953,7 @@ const fetchFormationBoardCached = unstable_cache(
           "builder_id,signal_type,confidence,observed_at,source_url,evidence"
         )
         .in("builder_id", cohortIds)
+        .neq("signal_type", "grant_award")
         .order("observed_at", { ascending: false })
         .range(0, 4999),
       // The delta needs the snapshot at the 30-day cutoff plus the latest, so
@@ -2011,7 +2038,9 @@ const fetchFormationBoardCached = unstable_cache(
         stage: deriveStage(signals),
         score: Number(builder.builder_score || 0),
         delta,
-        strongestSignal: strongest ? strongest.evidence : "No formation signal recorded",
+        strongestSignalLabel: strongest
+          ? FORMATION_SIGNAL_LABELS[strongest.signal_type] || strongest.signal_type
+          : "No company signal recorded",
         strongestSignalWhen: strongest
           ? `${recencyShort(strongest.observed_at)} ago`
           : "Recruit, not invest",
@@ -2047,7 +2076,7 @@ const fetchFormationBoardCached = unstable_cache(
 
     return { ...counts, rows, signalTypes, origins, withoutSchool };
   },
-  ["formation-board"],
+  ["formation-board-v2"],
   { revalidate: BOARD_TTL }
 );
 

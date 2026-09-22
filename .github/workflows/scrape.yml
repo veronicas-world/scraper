@@ -2,8 +2,8 @@ name: Scrape Student Builders
 
 on:
   schedule:
-    # Run every Monday at 6:00 AM UTC (2:00 AM ET). Weekly rather than daily
-    # to stay inside the GitHub Actions minutes included with the account.
+    # Run every Monday at 6:00 AM UTC (2:00 AM ET). Weekly fits comfortably
+    # inside the account's 2,000 included GitHub Actions minutes per month.
     - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:

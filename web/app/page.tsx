@@ -27,7 +27,7 @@ function healthStatus(
         ? "just ran"
         : `${Math.round(health.hoursSinceSuccess)}h`;
   if (health.lastStatus === "success") {
-    // A successful run that is older than a nightly cycle means a run was
+    // A successful run that is older than a weekly cycle means a run was
     // missed; calling that "OK" would hide a stalled collector.
     const stale =
       health.hoursSinceSuccess == null ||
@@ -130,7 +130,7 @@ async function LandingContent() {
       <>
         <div className="metrics-band">
           <MetricCell value="—" label="FORMING NOW" lead note="Coverage unavailable" />
-          <MetricCell value="—" label="INCORPORATED" note="Coverage unavailable" />
+          <MetricCell value="—" label="COMPANY NAMED" note="Coverage unavailable" />
           <MetricCell
             value={labRollup ? labRollup.spinouts : "—"}
             label="LAB SPINOUTS"
@@ -158,12 +158,12 @@ async function LandingContent() {
         <MetricCell
           value={board.formingNow.toLocaleString()}
           label="FORMING NOW"
-          note={`${board.totalSignals.toLocaleString()} formation signals on file`}
+          note={`${board.totalSignals.toLocaleString()} company signals · ${board.researchFundedBuilders.toLocaleString()} research-funded builders tracked separately`}
           lead
         />
         <MetricCell
-          value={board.incorporated.toLocaleString()}
-          label="INCORPORATED"
+          value={board.companyNamed.toLocaleString()}
+          label="COMPANY NAMED"
           note="Company affiliation found"
         />
         <MetricCell
@@ -176,6 +176,8 @@ async function LandingContent() {
       <FormationBoard
         rows={board.rows}
         formingNow={board.formingNow}
+        researchFundedBuilders={board.researchFundedBuilders}
+        researchFundingSignals={board.researchFundingSignals}
         signalTypes={board.signalTypes}
         origins={board.origins}
         withoutSchool={board.withoutSchool}

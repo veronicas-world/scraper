@@ -209,8 +209,8 @@ export default async function DashboardPage() {
         title="Dashboard"
         description={
           overview
-            ? `${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting.`
-            : "Student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored nightly for Guild recruiting and Dorm Room Fund scouting."
+            ? `${overview.total.toLocaleString()} student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored weekly for source health and builder discovery.`
+            : "Student builders tracked across arXiv, GitHub, Devpost, and Semantic Scholar. Scored weekly for source health and builder discovery."
         }
         actions={
           <>
@@ -267,11 +267,11 @@ export default async function DashboardPage() {
           href="/search?freshness=needs_review"
         />
         <MetricTile
-          label="Formation signals"
-          value={formation ? formation.buildersWithSignals : "—"}
+          label="Company-building builders"
+          value={formation ? formation.companyBuilders : "—"}
           sub={
             formation
-              ? `${formation.totalSignals.toLocaleString()} public evidence records`
+              ? `${formation.companySignals.toLocaleString()} company signals · ${formation.researchFundedBuilders.toLocaleString()} research-funded`
               : "Coverage temporarily unavailable"
           }
           href="/formation"

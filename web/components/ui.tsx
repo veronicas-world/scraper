@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { clsx } from "clsx";
 import type { ReactNode } from "react";
-import type { FormationStage } from "@/lib/queries";
+import type { FormationStage } from "@/lib/formation";
+import { FORMATION_STAGE_LABELS } from "@/lib/formation";
 
 /* ---------------------------------- head --------------------------------- */
 
@@ -331,9 +332,13 @@ export function BarRow({
 
 // Three 11x4 segments fill left to right by stage; the word rides alongside.
 export function StageBar({ stage }: { stage: FormationStage }) {
-  const lit = stage === "EARLY" ? 1 : stage === "HIRING" ? 2 : 3;
+  const lit =
+    stage === "EARLY_SIGNALS" ? 1 : stage === "TEAM_FORMING" ? 2 : 3;
   return (
-    <span className="stage-segs" aria-label={`Stage: ${stage.toLowerCase()}`}>
+    <span
+      className="stage-segs"
+      aria-label={`Stage: ${FORMATION_STAGE_LABELS[stage].toLowerCase()}`}
+    >
       {[1, 2, 3].map((index) => (
         <span key={index} className={clsx("stage-seg", index <= lit && "lit")} />
       ))}

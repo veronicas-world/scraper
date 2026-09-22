@@ -58,14 +58,21 @@ export default async function FormationPage({
   ];
 
   const countByType = new Map(counts.map((row) => [row.signal_type, row]));
-  const maxTypeCount = Math.max(0, ...counts.map((row) => row.signals));
+  const companySignalTypes = FORMATION_SIGNAL_TYPES.filter(
+    (type) => type !== "grant_award"
+  );
+  const maxTypeCount = Math.max(
+    0,
+    ...companySignalTypes.map((type) => countByType.get(type)?.signals || 0)
+  );
+  const grantCount = countByType.get("grant_award");
 
   return (
     <div>
       <PageHead
         eyebrow="Discover"
         title="Company Formation"
-        description="Top student builders ranked by public company-formation signals: founder language, company affiliations, products, teams, grants, patents, accelerators, and hackathon wins. Evidence populates as the nightly ingestion and GitHub re-verification sweeps re-examine profiles."
+        description="Student builders with public company-building signals: founder language, company affiliations, products, teams, patents, accelerators, and hackathon wins. Research grants are tracked separately as context. Evidence populates as the weekly ingestion and GitHub re-verification sweeps re-examine profiles."
         actions={
           <Link
             href="/search?min_formation_score=20&sort=formation"
@@ -81,19 +88,20 @@ export default async function FormationPage({
       </div>
 
       <Panel
-        title="Signal coverage"
+        title="Company-signal coverage"
         meta={
           overview
-            ? `${overview.buildersWithSignals.toLocaleString()} builders · ${overview.totalSignals.toLocaleString()} evidence records`
+            ? `${overview.companyBuilders.toLocaleString()} company-building builders · ${overview.companySignals.toLocaleString()} evidence records`
             : // The per-type counts come from their own query, so they still
               // total correctly when the overview is unavailable.
-              `${counts
-                .reduce((sum, row) => sum + row.signals, 0)
+              `${companySignalTypes
+                .map((type) => countByType.get(type)?.signals || 0)
+                .reduce((sum, row) => sum + row, 0)
                 .toLocaleString()} evidence records`
         }
       >
         <div className="space-y-3">
-          {FORMATION_SIGNAL_TYPES.map((type) => {
+          {companySignalTypes.map((type) => {
             const row = countByType.get(type);
             return (
               <BarRow
@@ -110,6 +118,21 @@ export default async function FormationPage({
             );
           })}
         </div>
+        {grantCount && (
+          <p
+            style={{
+              marginTop: "16px",
+              paddingTop: "12px",
+              borderTop: "1px solid var(--line-soft)",
+              fontSize: "12px",
+              color: "var(--sepia-2)",
+            }}
+          >
+            Research funding, tracked separately:{" "}
+            {grantCount.signals.toLocaleString()} grant awards ·{" "}
+            {grantCount.builders.toLocaleString()} builders.
+          </p>
+        )}
       </Panel>
 
       <div className="panel" style={{ marginTop: "16px" }}>
@@ -139,7 +162,7 @@ export default async function FormationPage({
               hint={
                 requestedType
                   ? "This evidence type depends on a source that has not produced a match yet. Coverage above shows which types are populated."
-                  : "Evidence appears here after the next nightly scraper or GitHub re-verification run examines profiles. Every signal is stored with its public source, so rankings appear only once real evidence is recorded."
+                  : "Evidence appears here after the next weekly scraper or GitHub re-verification run examines profiles. Every signal is stored with its public source, so rankings appear only once real evidence is recorded."
               }
             />
           ) : (

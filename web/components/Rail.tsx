@@ -10,10 +10,11 @@ import { Wordmark } from "@/components/Mark";
    stay reachable from ⌘K. */
 
 export interface NavBadges {
-  ranking: number | null;
-  places: number | null;
-  evidence: number | null;
-  pipeline: number | null;
+  founders: number | null;
+  companies: number | null;
+  schools: number | null;
+  research: number | null;
+  health: number | null;
 }
 
 export interface NavSection {
@@ -36,39 +37,39 @@ function formatBadge(value: number | null): string {
 export function navSections(badges: NavBadges): NavSection[] {
   return [
     {
-      label: "Search",
-      desc: "People, papers, labs, events",
+      label: "Founders",
+      desc: "Builders, search, saved list",
       href: "/",
-      routes: ["/", "/search", "/add"],
-      badge: "⌘K",
+      routes: ["/", "/search", "/add", "/leaderboard", "/builders"],
+      badge: formatBadge(badges.founders),
     },
     {
-      label: "Ranking",
-      desc: "Scores and company formation",
-      href: "/leaderboard",
-      routes: ["/leaderboard", "/formation", "/builders"],
-      badge: formatBadge(badges.ranking),
+      label: "Companies",
+      desc: "Formation signals and names",
+      href: "/formation",
+      routes: ["/formation"],
+      badge: formatBadge(badges.companies),
     },
     {
-      label: "Places",
-      desc: "Schools, labs, groups, events",
+      label: "Schools",
+      desc: "Universities, labs, events",
       href: "/schools",
       routes: ["/schools", "/labs", "/events"],
-      badge: formatBadge(badges.places),
+      badge: formatBadge(badges.schools),
     },
     {
-      label: "Evidence",
+      label: "Research",
       desc: "Papers, patents, grants",
       href: "/papers",
       routes: ["/papers"],
-      badge: formatBadge(badges.evidence),
+      badge: formatBadge(badges.research),
     },
     {
-      label: "Pipeline",
-      desc: "Guild vs DRF, outreach",
+      label: "Data health",
+      desc: "Coverage and collector status",
       href: "/dashboard",
       routes: ["/dashboard"],
-      badge: formatBadge(badges.pipeline),
+      badge: formatBadge(badges.health),
     },
   ];
 }
@@ -127,7 +128,7 @@ export function Rail({
       </div>
 
       <div className="rail-foot">
-        Nightly collectors: arXiv, GitHub, Devpost, Semantic Scholar, and lab
+        Weekly collectors: arXiv, GitHub, Devpost, Semantic Scholar, and lab
         rosters. {updated.charAt(0) + updated.slice(1).toLowerCase()}.
       </div>
     </nav>

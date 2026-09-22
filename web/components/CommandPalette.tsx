@@ -11,16 +11,16 @@ export const PALETTE_DESTINATIONS: {
   section: string;
   href: string;
 }[] = [
-  { label: "Search", hint: "Formation-first landing", section: "Search", href: "/" },
-  { label: "Builder search", hint: "Filters, saved views", section: "Search", href: "/search" },
-  { label: "Dashboard", hint: "Pipeline overview", section: "Search", href: "/dashboard" },
-  { label: "Scoring leaderboard", hint: "All builders ranked", section: "Ranking", href: "/leaderboard" },
-  { label: "Company formation", hint: "Formation signals ranked", section: "Ranking", href: "/formation" },
-  { label: "Schools", hint: "University rollups", section: "Places", href: "/schools" },
-  { label: "Labs", hint: "Lab rosters and spinouts", section: "Places", href: "/labs" },
-  { label: "Events", hint: "Hackathons and demo days", section: "Places", href: "/events" },
-  { label: "Papers", hint: "Indexed research", section: "Evidence", href: "/papers" },
-  { label: "Add builder", hint: "Manual entry", section: "Search", href: "/add" },
+  { label: "Founders", hint: "Formation-first landing", section: "Founders", href: "/" },
+  { label: "Builder search", hint: "Filters, saved views", section: "Founders", href: "/search" },
+  { label: "Data health", hint: "Coverage and collector status", section: "Data health", href: "/dashboard" },
+  { label: "Scoring leaderboard", hint: "All builders ranked", section: "Founders", href: "/leaderboard" },
+  { label: "Company formation", hint: "Company signals ranked", section: "Companies", href: "/formation" },
+  { label: "Schools", hint: "University rollups", section: "Schools", href: "/schools" },
+  { label: "Labs", hint: "Lab rosters and spinouts", section: "Schools", href: "/labs" },
+  { label: "Events", hint: "Hackathons and demo days", section: "Schools", href: "/events" },
+  { label: "Papers", hint: "Indexed research", section: "Research", href: "/papers" },
+  { label: "Add builder", hint: "Manual entry", section: "Founders", href: "/add" },
   { label: "Methodology", hint: "How scores are built", section: "Reference", href: "/methodology" },
 ];
 
