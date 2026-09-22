@@ -3,75 +3,122 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { clsx } from "clsx";
+import { Wordmark } from "@/components/Mark";
 
-const groups: {
+/* Five sections replace the fourteen flat links. Every absorbed page keeps
+   its route — they become tabs or filters one level down, and all of them
+   stay reachable from ⌘K. */
+
+export interface NavBadges {
+  ranking: number | null;
+  places: number | null;
+  evidence: number | null;
+  pipeline: number | null;
+}
+
+export interface NavSection {
   label: string;
-  items: { href: string; label: string; hint?: string }[];
-}[] = [
-  {
-    label: "Overview",
-    items: [
-      { href: "/", label: "Discover" },
-      { href: "/dashboard", label: "Dashboard" },
-    ],
-  },
-  {
-    label: "Discover",
-    items: [
-      { href: "/search", label: "Search" },
-      { href: "/leaderboard", label: "Scoring Leaderboard" },
-      { href: "/formation", label: "Company Formation" },
-      { href: "/schools", label: "Schools" },
-      { href: "/labs", label: "Labs" },
-      { href: "/papers", label: "Papers" },
-      { href: "/events", label: "Events" },
-      { href: "/methodology", label: "Methodology" },
-    ],
-  },
-];
+  desc: string;
+  href: string;
+  routes: string[];
+  badge: string;
+}
 
-export function Rail() {
+function formatBadge(value: number | null): string {
+  if (value == null) return "—";
+  if (value >= 1000) {
+    const k = value / 1000;
+    return `${k % 1 === 0 ? k : k.toFixed(1)}k`;
+  }
+  return String(value);
+}
+
+export function navSections(badges: NavBadges): NavSection[] {
+  return [
+    {
+      label: "Search",
+      desc: "People, papers, labs, events",
+      href: "/",
+      routes: ["/", "/search", "/add"],
+      badge: "⌘K",
+    },
+    {
+      label: "Ranking",
+      desc: "Scores and company formation",
+      href: "/leaderboard",
+      routes: ["/leaderboard", "/formation", "/builders"],
+      badge: formatBadge(badges.ranking),
+    },
+    {
+      label: "Places",
+      desc: "Schools, labs, groups, events",
+      href: "/schools",
+      routes: ["/schools", "/labs", "/events"],
+      badge: formatBadge(badges.places),
+    },
+    {
+      label: "Evidence",
+      desc: "Papers, patents, grants",
+      href: "/papers",
+      routes: ["/papers"],
+      badge: formatBadge(badges.evidence),
+    },
+    {
+      label: "Pipeline",
+      desc: "Guild vs DRF, outreach",
+      href: "/dashboard",
+      routes: ["/dashboard"],
+      badge: formatBadge(badges.pipeline),
+    },
+  ];
+}
+
+export function sectionIsActive(
+  pathname: string,
+  section: NavSection
+): boolean {
+  if (section.href === "/") return pathname === "/";
+  return section.routes.some(
+    (route) => route === "/" || pathname.startsWith(route)
+  );
+}
+
+export function Rail({ badges }: { badges: NavBadges }) {
   const pathname = usePathname();
 
+  // The landing carries its own nav in the navy header.
+  if (pathname === "/") return null;
+
+  const sections = navSections(badges);
+
   return (
-    <nav className="rail">
+    <nav className="rail" aria-label="Sections">
       <div className="rail-brand">
-        <Link href="/" style={{ display: "block" }}>
-          <span
-            className="label-mono"
-            style={{ fontSize: "12.5px", letterSpacing: "0.16em" }}
-          >
-            Student Builders
-          </span>
-          <span
-            className="eyebrow"
-            style={{ display: "block", marginTop: "5px" }}
-          >
-            Discovery Platform
-          </span>
+        <Link href="/" style={{ display: "block" }} aria-label="Eureka home">
+          <Wordmark size={22} />
         </Link>
       </div>
 
-      {groups.map((group) => (
-        <div key={group.label} className="rail-group">
-          <p className="eyebrow rail-group-label">{group.label}</p>
-          {group.items.map((item) => {
-            const active =
-              item.href === "/"
-                ? pathname === "/"
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={clsx("rail-link", active && "active")}
-              >
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      ))}
+      <div className="rail-group" style={{ marginBottom: 0 }}>
+        <p className="eyebrow rail-group-label">Sections</p>
+        {sections.map((section) => {
+          const active = sectionIsActive(pathname, section);
+          return (
+            <Link
+              key={section.label}
+              href={section.href}
+              className={clsx("rail-link", active && "active")}
+            >
+              <span className="rail-dot" />
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <p className="rail-label">{section.label}</p>
+                <p className="rail-desc">{section.desc}</p>
+              </span>
+              <span className="rail-count">{section.badge}</span>
+            </Link>
+          );
+        })}
+      </div>
 
       <div className="rail-foot">
         Refreshed nightly at 06:00 UTC from arXiv, GitHub, Devpost, Semantic

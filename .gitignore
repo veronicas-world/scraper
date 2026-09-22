@@ -24,6 +24,7 @@ node_modules/
 out/
 build/
 web/.env.local
+*.tsbuildinfo
 
 # OS
 .DS_Store

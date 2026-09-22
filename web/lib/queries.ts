@@ -953,6 +953,25 @@ const fetchSourceHealthCached = unstable_cache(
 
 export const fetchSourceHealth = withNullFallback(fetchSourceHealthCached);
 
+// The collectors run nightly, so a successful run older than this means a run
+// was missed. Reporting it as plain "OK" would hide a stalled pipeline.
+export const STALE_AFTER_HOURS = 30;
+
+/** Hours since the most recent successful run of any source. */
+export function freshestRunHours(health: SourceHealth[] | null): number | null {
+  const hours = (health || [])
+    .map((row) => row.hoursSinceSuccess)
+    .filter((value): value is number => value != null);
+  return hours.length > 0 ? Math.min(...hours) : null;
+}
+
+export function freshnessLabel(hours: number | null): string {
+  if (hours == null) return "NEVER UPDATED";
+  if (hours < 1) return "UPDATED JUST NOW";
+  if (hours < 48) return `UPDATED ${Math.round(hours)}H AGO`;
+  return `UPDATED ${Math.round(hours / 24)}D AGO`;
+}
+
 /* ---------------------------- commercialization -------------------------- */
 
 const GRANT_SOURCE_LABELS: Record<string, string> = {
@@ -1707,6 +1726,402 @@ export async function fetchEventResults(slug: string): Promise<EventResult[]> {
     return [];
   }
 }
+
+/* ------------------------- formation board (landing) -------------------- */
+
+// Stage taxonomy from the design handoff (early -> hiring -> incorporated).
+// Derived from the existing signal types: a company record means
+// incorporated, a hiring signal means hiring, anything else is early.
+export type FormationStage = "EARLY" | "HIRING" | "INCORPORATED";
+
+export const STAGE_ORDER: Record<FormationStage, number> = {
+  EARLY: 1,
+  HIRING: 2,
+  INCORPORATED: 3,
+};
+
+// Same weights as refresh_company_formation_rollup (migration 028) so the
+// "strongest signal" pick matches how the formation score itself is built.
+const SIGNAL_WEIGHTS: Record<string, number> = {
+  founder_language: 35,
+  company_affiliation: 25,
+  accelerator_participation: 22,
+  public_project: 18,
+  research_translation: 18,
+  patent: 16,
+  grant_award: 16,
+  hackathon_win: 14,
+  hiring_signal: 12,
+  team_formation: 10,
+  shipping_activity: 8,
+};
+
+export const FORMATION_SIGNAL_LABELS: Record<string, string> = {
+  founder_language: "Founder language",
+  company_affiliation: "Company record",
+  public_project: "Public product",
+  shipping_activity: "Shipping activity",
+  hackathon_win: "Hackathon win",
+  team_formation: "Team formation",
+  accelerator_participation: "Accelerator",
+  hiring_signal: "Hiring language",
+  grant_award: "Grant award",
+  patent: "Patent",
+  research_translation: "Research translation",
+};
+
+export interface FormationEvidenceItem {
+  text: string;
+  meta: string; // "GitHub · 3w"
+  hardness: "hard" | "soft" | "absent";
+  sourceUrl: string | null;
+}
+
+export interface FormationBoardRow {
+  builder: Builder;
+  stage: FormationStage;
+  score: number;
+  delta: number | null;
+  strongestSignal: string;
+  strongestSignalWhen: string;
+  evidence: FormationEvidenceItem[];
+}
+
+export interface FormationBoard {
+  /** Builders carrying at least one formation signal. Exact, from SQL. */
+  formingNow: number;
+  /** Builders with a company-affiliation signal. Exact, from SQL. */
+  incorporated: number;
+  /** Builders with a hiring signal. Exact, from SQL. */
+  hiring: number;
+  /** Formation signal rows on file. Exact, from SQL. */
+  totalSignals: number;
+  rows: FormationBoardRow[];
+  /** Builders per signal type, exact, highest first. */
+  signalTypes: Array<{ label: string; count: number }>;
+  /** Origin schools, scoped to the shortlist in `rows`. Named schools only. */
+  origins: Array<{ label: string; count: number }>;
+  /** Shortlist builders with no school on file, so the bars can state scope. */
+  withoutSchool: number;
+}
+
+function recencyShort(dateStr: string): string {
+  const days = Math.floor(
+    (Date.now() - new Date(dateStr).getTime()) / 86400000
+  );
+  if (days < 1) return "today";
+  if (days < 14) return `${Math.max(1, days)}d`;
+  if (days < 60) return `${Math.floor(days / 7)}w`;
+  return `${Math.floor(days / 30)}mo`;
+}
+
+function evidenceSourceLabel(signal: CompanyFormationSignal): string {
+  if (signal.source_url) {
+    try {
+      const host = new URL(signal.source_url).hostname.replace(/^www\./, "");
+      const key = host.split(".")[0].toLowerCase();
+      // Reuse the collector labels so "github" reads "GitHub", not "Github".
+      return SOURCE_LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
+    } catch {
+      // fall through to the signal-type label
+    }
+  }
+  return FORMATION_SIGNAL_LABELS[signal.signal_type] || signal.signal_type;
+}
+
+// Deliberately keyed on signal_type alone so a row's stage badge can never
+// disagree with the headline counts, which come from
+// get_formation_signal_counts() and cannot see company_name.
+function deriveStage(signals: CompanyFormationSignal[]): FormationStage {
+  if (signals.some((signal) => signal.signal_type === "company_affiliation")) {
+    return "INCORPORATED";
+  }
+  if (signals.some((signal) => signal.signal_type === "hiring_signal")) {
+    return "HIRING";
+  }
+  return "EARLY";
+}
+
+const EMPTY_BOARD: FormationBoard = {
+  formingNow: 0,
+  incorporated: 0,
+  hiring: 0,
+  totalSignals: 0,
+  rows: [],
+  signalTypes: [],
+  origins: [],
+  withoutSchool: 0,
+};
+
+const BOARD_TTL = 120;
+
+// How many builders the board ranks. Small enough that one id list stays well
+// under the PostgREST URL limit and the card stays scannable.
+const SHORTLIST_SIZE = 40;
+
+const fetchFormationBoardCached = unstable_cache(
+  async (): Promise<FormationBoard> => {
+    // Every count below comes from SQL. PostgREST caps a plain select at 1000
+    // rows, so counting builders or signal types in the app silently
+    // undercounts — the trap migration 026 was written to close.
+    const [overviewRes, typeCountsRes, leadersRes] = await Promise.all([
+      supabase.rpc("get_formation_overview"),
+      supabase.rpc("get_formation_signal_counts"),
+      supabase.rpc("get_formation_leaders", {
+        p_signal_type: null,
+        limit_count: SHORTLIST_SIZE,
+      }),
+    ]);
+    if (overviewRes.error) throw overviewRes.error;
+    if (typeCountsRes.error) throw typeCountsRes.error;
+    if (leadersRes.error) throw leadersRes.error;
+
+    const overview = ((overviewRes.data || []) as Array<{
+      builders_with_signals: number;
+      total_signals: number;
+    }>)[0];
+    const typeCounts = (typeCountsRes.data || []) as Array<{
+      signal_type: string;
+      signals: number;
+      builders: number;
+    }>;
+
+    const formingNow = Number(overview?.builders_with_signals || 0);
+    const totalSignals = Number(overview?.total_signals || 0);
+    const buildersWithType = (type: string) =>
+      Number(typeCounts.find((row) => row.signal_type === type)?.builders || 0);
+
+    // Stage precedence puts INCORPORATED above HIRING. The overlap between the
+    // two sets is not reachable without another aggregate; it is zero today
+    // because no hiring_signal rows have been collected yet.
+    const incorporated = buildersWithType("company_affiliation");
+    const hiring = buildersWithType("hiring_signal");
+
+    const signalTypes = typeCounts
+      .map((row) => ({
+        label:
+          FORMATION_SIGNAL_LABELS[row.signal_type] ||
+          row.signal_type.replace(/_/g, " "),
+        count: Number(row.builders || 0),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const counts = { formingNow, incorporated, hiring, totalSignals };
+    const builders = (leadersRes.data || []) as unknown as Builder[];
+    if (builders.length === 0) {
+      return { ...EMPTY_BOARD, ...counts, signalTypes };
+    }
+
+    const cohortIds = builders.map((builder) => builder.id);
+    const [signalsRes, snapshotsRes] = await Promise.all([
+      supabase
+        .from("company_formation_signals")
+        .select("*")
+        .in("builder_id", cohortIds)
+        .order("observed_at", { ascending: false }),
+      supabase
+        .from("builder_snapshots")
+        .select("builder_id, snapshot_at, builder_score")
+        .in("builder_id", cohortIds)
+        .order("snapshot_at", { ascending: true }),
+    ]);
+    if (signalsRes.error) throw signalsRes.error;
+    if (snapshotsRes.error) throw snapshotsRes.error;
+
+    const allSignals = (signalsRes.data || []) as CompanyFormationSignal[];
+    const snapshots = (snapshotsRes.data || []) as Array<{
+      builder_id: string;
+      snapshot_at: string;
+      builder_score: number;
+    }>;
+
+    const signalsByBuilder = new Map<string, CompanyFormationSignal[]>();
+    for (const signal of allSignals) {
+      const list = signalsByBuilder.get(signal.builder_id) || [];
+      list.push(signal);
+      signalsByBuilder.set(signal.builder_id, list);
+    }
+    const snapshotsByBuilder = new Map<string, typeof snapshots>();
+    for (const snapshot of snapshots) {
+      const list = snapshotsByBuilder.get(snapshot.builder_id) || [];
+      list.push(snapshot);
+      snapshotsByBuilder.set(snapshot.builder_id, list);
+    }
+
+    const rows: FormationBoardRow[] = builders.map((builder) => {
+      const signals = signalsByBuilder.get(builder.id) || [];
+
+      // Strongest signal: highest weight x confidence, most recent breaks ties.
+      const ranked = [...signals].sort((a, b) => {
+        const weightA = (SIGNAL_WEIGHTS[a.signal_type] ?? 0) * (a.confidence ?? 0);
+        const weightB = (SIGNAL_WEIGHTS[b.signal_type] ?? 0) * (b.confidence ?? 0);
+        if (weightB !== weightA) return weightB - weightA;
+        return (
+          new Date(b.observed_at).getTime() - new Date(a.observed_at).getTime()
+        );
+      });
+      const strongest = ranked[0];
+
+      const evidence: FormationEvidenceItem[] = ranked.slice(0, 6).map((signal) => ({
+        text: signal.evidence,
+        meta: `${evidenceSourceLabel(signal)} · ${recencyShort(signal.observed_at)}`,
+        hardness:
+          signal.signal_type === "company_affiliation" ||
+          signal.signal_type === "hiring_signal"
+            ? "hard"
+            : "soft",
+        sourceUrl: signal.source_url,
+      }));
+
+      // Score change over the last ~30 days from snapshot history.
+      const history = snapshotsByBuilder.get(builder.id) || [];
+      let delta: number | null = null;
+      if (history.length >= 2) {
+        const latest = history[history.length - 1];
+        const cutoff = Date.now() - 30 * 86400000;
+        const older =
+          [...history]
+            .reverse()
+            .find((snapshot) => new Date(snapshot.snapshot_at).getTime() <= cutoff) ||
+          history[0];
+        delta =
+          Math.round((latest.builder_score - older.builder_score) * 10) / 10;
+      }
+
+      return {
+        builder,
+        stage: deriveStage(signals),
+        score: Number(builder.builder_score || 0),
+        delta,
+        strongestSignal: strongest ? strongest.evidence : "No formation signal recorded",
+        strongestSignalWhen: strongest
+          ? `${recencyShort(strongest.observed_at)} ago`
+          : "Recruit, not invest",
+        evidence,
+      };
+    });
+
+    // Sort: stage descending, then builder score descending. Never score alone.
+    rows.sort((a, b) => {
+      if (STAGE_ORDER[b.stage] !== STAGE_ORDER[a.stage]) {
+        return STAGE_ORDER[b.stage] - STAGE_ORDER[a.stage];
+      }
+      return b.score - a.score;
+    });
+
+    // Only named schools become bars. "Unaffiliated" is missing data, not an
+    // origin, and as the largest bucket it would crowd out every real school;
+    // it is reported as a coverage gap instead.
+    const originsBySchool = new Map<string, number>();
+    let withoutSchool = 0;
+    for (const row of rows) {
+      const school = row.builder.university;
+      if (!school) {
+        withoutSchool += 1;
+        continue;
+      }
+      originsBySchool.set(school, (originsBySchool.get(school) || 0) + 1);
+    }
+    const origins = Array.from(originsBySchool.entries())
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 4);
+
+    return { ...counts, rows, signalTypes, origins, withoutSchool };
+  },
+  ["formation-board"],
+  { revalidate: BOARD_TTL }
+);
+
+export const fetchFormationBoard = withNullFallback(fetchFormationBoardCached);
+
+/* ------------------------------ section badges --------------------------- */
+
+export interface OutreachStats {
+  total: number;
+  awaiting: number;
+}
+
+const fetchOutreachStatsCached = unstable_cache(
+  async (): Promise<OutreachStats> => {
+    // Head counts rather than a row scan: PostgREST would cap the scan at 1000
+    // rows and quietly undercount once the log grows past that.
+    const [totalRes, awaitingRes] = await Promise.all([
+      supabase.from("outreach").select("id", { count: "exact", head: true }),
+      supabase
+        .from("outreach")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "contacted"),
+    ]);
+    if (totalRes.error) throw totalRes.error;
+    if (awaitingRes.error) throw awaitingRes.error;
+    return {
+      total: totalRes.count || 0,
+      awaiting: awaitingRes.count || 0,
+    };
+  },
+  ["outreach-stats"],
+  { revalidate: BOARD_TTL }
+);
+
+export const fetchOutreachStats = withNullFallback(fetchOutreachStatsCached);
+
+const fetchPaperCountCached = unstable_cache(
+  async (): Promise<number> => {
+    const { count, error } = await supabase
+      .from("papers")
+      .select("id", { count: "exact", head: true });
+    if (error) throw error;
+    return count || 0;
+  },
+  ["paper-count"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export const fetchPaperCount = withNullFallback(fetchPaperCountCached);
+
+// Places = schools + labs + events indexed.
+const fetchPlacesCountCached = unstable_cache(
+  async (): Promise<number> => {
+    const [schools, labs, events] = await Promise.all([
+      fetchSchoolStats(500),
+      fetchLabsOverview(),
+      fetchEventsOverview(),
+    ]);
+    return (
+      (schools ? schools.length : 0) +
+      (labs ? labs.length : 0) +
+      (events ? events.length : 0)
+    );
+  },
+  ["places-count"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export const fetchPlacesCount = withNullFallback(fetchPlacesCountCached);
+
+/* ------------------------------ lab rollups ------------------------------ */
+
+export interface LabRollup {
+  labs: number;
+  spinouts: number;
+}
+
+const fetchLabRollupCached = unstable_cache(
+  async (): Promise<LabRollup> => {
+    const labs = await fetchLabsOverview();
+    const rows = labs || [];
+    return {
+      labs: rows.length,
+      spinouts: rows.reduce((sum, lab) => sum + lab.spinout_count, 0),
+    };
+  },
+  ["lab-rollup"],
+  { revalidate: AGGREGATE_TTL }
+);
+
+export const fetchLabRollup = withNullFallback(fetchLabRollupCached);
 
 /* --------------------------------- helpers ------------------------------- */
 

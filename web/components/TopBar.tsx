@@ -2,48 +2,82 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { clsx } from "clsx";
+import { Wordmark } from "@/components/Mark";
+import {
+  NavBadges,
+  navSections,
+  sectionIsActive,
+} from "@/components/Rail";
+import { openPalette } from "@/components/CommandPalette";
 
-// Entity pages have their own contextual search and filters, so the
-// builder-person search is out of place there.
-const ENTITY_SEARCH_ROUTES = ["/papers", "/labs", "/events", "/schools"];
-
-export function TopBar() {
+// Navy header from the landing design: wordmark, five section links, the
+// index/updated strip, and the search field — the second thing on the page,
+// never a hidden icon.
+export function TopBar({
+  indexed,
+  updated,
+  badges,
+}: {
+  indexed: number | null;
+  updated: string;
+  badges: NavBadges;
+}) {
   const pathname = usePathname();
-  const hideBuilderSearch =
-    pathname === "/" ||
-    ENTITY_SEARCH_ROUTES.some((route) => pathname.startsWith(route));
+  const sections = navSections(badges);
 
   return (
-    <div className="topbar">
+    <header className="topbar">
       <div className="topbar-inner">
-        {!hideBuilderSearch && (
-          <form
-            action="/search"
-            method="GET"
-            style={{ flex: "1 1 auto", maxWidth: "520px" }}
-          >
-            <input
-              type="text"
-              name="search"
-              placeholder="Search builders by name, university, or GitHub"
-              className="field"
-              aria-label="Search builders"
-            />
-          </form>
-        )}
-
-        <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="btn">
-            Dashboard
+        <div className="topbar-row" style={{ marginBottom: 20 }}>
+          <Link href="/" aria-label="Eureka home" style={{ flex: "none" }}>
+            <Wordmark size={24} onDark />
           </Link>
-          <Link href="/add" className="btn">
-            Add Builder
-          </Link>
-          <Link href="/leaderboard" className="btn">
-            Leaderboard
-          </Link>
+          <nav className="topbar-nav" aria-label="Sections">
+            {sections.map((section) => (
+              <Link
+                key={section.label}
+                href={section.href}
+                className={clsx(
+                  "topbar-nav-item",
+                  sectionIsActive(pathname, section) && "active"
+                )}
+              >
+                {section.label}
+              </Link>
+            ))}
+          </nav>
+          <span className="topbar-index">
+            {indexed != null ? `${indexed.toLocaleString()} INDEXED · ` : ""}
+            {updated}
+          </span>
         </div>
+
+        <button
+          type="button"
+          className="search-field"
+          onClick={() => openPalette()}
+          aria-label="Open search"
+        >
+          <span className="search-glyph" />
+          <span
+            style={{
+              flex: 1,
+              textAlign: "left",
+              fontFamily: "var(--font-sans)",
+              fontSize: 15,
+              lineHeight: 1.2,
+              color: "var(--ink-on-navy-2)",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            Name, school, GitHub, field, or a full question
+          </span>
+          <span className="search-kbd">⌘K</span>
+        </button>
       </div>
-    </div>
+    </header>
   );
 }
