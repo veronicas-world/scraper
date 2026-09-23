@@ -452,14 +452,10 @@ def store_results(
                 "hackathon_name": p.get("source_event"),
             })
 
-        # Build source data
+        # Source rows are no longer written: the append-only `sources` table
+        # grew unboundedly every run and nothing reads it. The platform list
+        # on the builder row itself is the provenance that matters.
         sources_data = []
-        for platform, url in zip(builder.source_platforms, builder.source_urls):
-            sources_data.append({
-                "platform": platform,
-                "url": url,
-                "scraped_at": datetime.now().isoformat(),
-            })
 
         builder_id = storage.store_builder_full(builder_data, projects_data, sources_data)
         if builder_id:
@@ -519,23 +515,28 @@ def store_results(
                         storage.link_event_result_builder(
                             result_id, builder_id, builder.name
                         )
-            storage.insert_snapshot({
-                "builder_id": builder_id,
-                "builder_score": round(score.total_score, 1),
-                "component_scores": score.component_scores,
-                "component_details": score.component_details,
-                "tags": tags,
-                "student_confidence": student_verif.confidence,
-                "student_signals": student_verif.signals,
-                "github_followers": builder.github_followers,
-                "github_total_repos": builder.github_total_repos,
-                "github_total_commits": builder.github_total_commits,
-                "github_total_prs": builder.github_total_prs,
-                "commits_last_90d": enrichment.commits_last_90d,
-                "total_stars": enrichment.total_stars,
-                "total_forks": enrichment.total_forks,
-                "source_platforms": builder.source_platforms,
-            })
+            # Momentum history is only kept for builders the directory
+            # actually tracks — GitHub-backed or with company evidence.
+            # Snapshots for every stored profile on every run were the
+            # single biggest driver of unbounded table growth.
+            if builder.github_username or formation_signals:
+                storage.insert_snapshot({
+                    "builder_id": builder_id,
+                    "builder_score": round(score.total_score, 1),
+                    "component_scores": score.component_scores,
+                    "component_details": score.component_details,
+                    "tags": tags,
+                    "student_confidence": student_verif.confidence,
+                    "student_signals": student_verif.signals,
+                    "github_followers": builder.github_followers,
+                    "github_total_repos": builder.github_total_repos,
+                    "github_total_commits": builder.github_total_commits,
+                    "github_total_prs": builder.github_total_prs,
+                    "commits_last_90d": enrichment.commits_last_90d,
+                    "total_stars": enrichment.total_stars,
+                    "total_forks": enrichment.total_forks,
+                    "source_platforms": builder.source_platforms,
+                })
             stored += 1
 
     members_found = len(lab_member_candidates)

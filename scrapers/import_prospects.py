@@ -64,9 +64,7 @@ UNIVERSITY_NAME_MAP = {
     "USC": "University of Southern California",
     "UT Austin": "University of Texas at Austin",
     "UW": "University of Washington",
-    "University of Toronto": "University of Toronto",
     "Upenn": "University of Pennsylvania",
-    "Waterloo": "University of Waterloo",
     "Yale": "Yale University",
     "Brown": "Brown University",
 }

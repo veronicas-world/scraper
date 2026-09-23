@@ -10,7 +10,7 @@ Strategy:
 1. Search works by curated topic queries (AI/ML/robotics + biotech),
    cursor-paginated, recent years only.
 2. From each work's authorships, keep authors whose institution is in the
-   US or Canada (education/healthcare/nonprofit institutions only, so
+   US (education/healthcare/nonprofit institutions only, so
    company affiliations do not pollute the builder graph).
 3. Batch-fetch author details (works_count, citations, h-index, ORCID,
    last-known institutions) for matched authors.
@@ -126,11 +126,11 @@ class OpenAlexCollector(BaseCollector):
         self, institutions: list[dict]
     ) -> tuple[str, list[str]] | None:
         """Return (canonical university, raw institution names) for the first
-        US/Canada institution of an accepted type, else None."""
+        US institution of an accepted type, else None."""
         for inst in institutions:
             if not isinstance(inst, dict):
                 continue
-            if inst.get("country_code") not in ("US", "CA"):
+            if inst.get("country_code") != "US":
                 continue
             if inst.get("type") not in ACCEPTED_INSTITUTION_TYPES:
                 continue
@@ -192,7 +192,7 @@ class OpenAlexCollector(BaseCollector):
                 "external_ids": {"openalex": short_id, "doi": doi},
             })
 
-        # Author signals, filtered to US/Canada academic institutions
+        # Author signals, filtered to US academic institutions
         for authorship in work.get("authorships") or []:
             author = authorship.get("author") or {}
             author_id = (author.get("id") or "").rsplit("/", 1)[-1]
@@ -374,7 +374,7 @@ class OpenAlexCollector(BaseCollector):
                 records.append(record)
 
         logger.info(
-            f"OpenAlex: {len(records)} author records at US/Canada institutions"
+            f"OpenAlex: {len(records)} author records at US institutions"
         )
         return records
 

@@ -147,7 +147,12 @@ class SupabaseStorage:
         projects: list[dict[str, Any]],
         sources: list[dict[str, Any]],
     ) -> str | None:
-        """Store a complete builder profile with related projects and sources."""
+        """Store a builder profile with related projects.
+
+        Source rows are not written anymore: the append-only ``sources``
+        table grew unboundedly every run and nothing reads it. The
+        parameter stays so the call signature is unchanged.
+        """
         builder_id = self.upsert_builder(builder_data)
         if not builder_id:
             return None
@@ -157,10 +162,7 @@ class SupabaseStorage:
             project["builder_id"] = builder_id
             self.upsert_project(project)
 
-        # Store sources
-        for source in sources:
-            source["builder_id"] = builder_id
-            self.upsert_source(source)
+        _ = sources
 
         return builder_id
 

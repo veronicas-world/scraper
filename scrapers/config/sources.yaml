@@ -150,31 +150,6 @@ devpost:
       url: "https://hoohacks.devpost.com"
       host: "University of Virginia"
       type: "university"
-    # Canadian and Canada-wide events
-    - name: "Hack the North 2025"
-      url: "https://hackthenorth2025.devpost.com"
-      host: "University of Waterloo"
-      type: "canada_university"
-    - name: "QHacks 2025"
-      url: "https://qhacks-2025.devpost.com"
-      host: "Queen's University"
-      type: "canada_university"
-    - name: "MakeUofT 2025"
-      url: "https://makeuoft-2025.devpost.com"
-      host: "University of Toronto"
-      type: "canada_university"
-    - name: "cmd-f 2025"
-      url: "https://cmd-f-2025.devpost.com"
-      host: "Canada"
-      type: "canada"
-    - name: "GenAI Genesis 2025"
-      url: "https://genai-genesis-2025.devpost.com"
-      host: "Canada-wide GenAI Genesis"
-      type: "canada"
-    - name: "nwHacks 2025"
-      url: "https://nwhacks-2025.devpost.com"
-      host: "University of British Columbia"
-      type: "canada_university"
     # Company-hosted public events
     - name: "Microsoft Generative AI Hackathon"
       url: "https://microsoftgenai.devpost.com"
@@ -324,7 +299,7 @@ arxiv:
   # Only papers from last N days
   days_back: 365
   # University lab / research group names to search for in abstracts
-  # Covers all 41 target universities + top international CS/AI programs
+  # Covers all target universities in the US prospecting list
   lab_queries:
     # --- MIT (already well-covered, keep) ---
     - "MIT CSAIL"
@@ -478,13 +453,6 @@ arxiv:
     # --- CU Boulder ---
     - "CU Boulder Computer Science"
     - "University of Colorado Boulder Computer Science"
-    # --- Waterloo ---
-    - "Waterloo Computer Science"
-    - "Waterloo AI"
-    # --- Toronto ---
-    - "Toronto Vector Institute"
-    - "University of Toronto Computer Science"
-    - "Toronto NLP"
 
 lab_rosters:
   # Lab members come from OpenAlex affiliation strings printed on papers
@@ -718,17 +686,6 @@ uspto_odp:
   # Actions caches this path between runs.
   cache_dir: "tmp/odp"
   university_queries: *translation_universities
-  # US-granted patents assigned to Canadian institutions are just as strong
-  # a spinout signal as US-university assignments.
-  canadian_university_queries:
-    - {query: "University of Toronto", name: "University of Toronto"}
-    - {query: "University of British Columbia", name: "University of British Columbia"}
-    - {query: "McGill", name: "McGill University"}
-    - {query: "University of Alberta", name: "University of Alberta"}
-    - {query: "Universite de Montreal", name: "Université de Montréal"}
-    - {query: "Waterloo", name: "University of Waterloo"}
-    - {query: "Queen's University", name: "Queen's University"}
-    - {query: "Queen's University at Kingston", name: "Queen's University"}
 
 twitter:
   # Search bios for student + building keywords

@@ -134,7 +134,6 @@ class UsptoOdpCollector(BaseCollector):
         self.year_cutoff = datetime.now().year - years_back
 
         universities: list[dict[str, str]] = list(cfg.get("university_queries", []))
-        universities.extend(cfg.get("canadian_university_queries", []))
         self.universities = [
             {"query": u["query"].lower(), "name": u["name"]}
             for u in universities

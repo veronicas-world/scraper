@@ -11,7 +11,7 @@ Strategy:
 1. Search papers by CS/AI/ML keywords (broad, recent) with pagination
 2. Collect unique author IDs from all papers
 3. Batch fetch author details (up to 1000 per call) — gets affiliations, h-index
-4. Filter to authors at target universities (US + international)
+4. Filter to authors at target universities (US only)
 5. Normalize raw affiliations to canonical university names
 6. Create RawRecords for each matching author, with student-signal bios
 
@@ -62,7 +62,7 @@ PAPER_SEARCH_QUERIES = [
 
 # University keyword → canonical name mapping.
 # Matches against the author's affiliations list (case-insensitive substring).
-# Covers US target universities + top international CS/AI programs.
+# Covers US target universities.
 UNIVERSITY_MAP: list[tuple[str, str]] = [
     # US — target universities
     ("massachusetts institute of technology", "Massachusetts Institute of Technology"),
@@ -117,11 +117,6 @@ UNIVERSITY_MAP: list[tuple[str, str]] = [
     ("university of florida", "University of Florida"),
     ("arizona state", "Arizona State University"),
     ("university of colorado", "University of Colorado Boulder"),
-    # Canada
-    ("university of toronto", "University of Toronto"),
-    ("university of waterloo", "University of Waterloo"),
-    ("université de montréal", "Université de Montréal"),
-    ("mila", "Mila"),
 ]
 
 

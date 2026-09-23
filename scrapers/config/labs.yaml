@@ -349,13 +349,3 @@ labs:
       - "Caltech CMS"
       - "Caltech Computing"
     description: "Caltech's computing and mathematical sciences research, spanning AI, robotics, and optimization."
-
-  - name: "Mila"
-    university: "Université de Montréal"
-    department: "Montreal Institute for Learning Algorithms"
-    website: "https://mila.quebec/"
-    focus_areas: ["AI/ML", "deep learning", "NLP", "reinforcement learning"]
-    s2_affiliations:
-      - "Mila"
-      - "Montreal Institute for Learning Algorithms"
-    description: "Founded by Yoshua Bengio, Mila is the world's largest academic deep learning research center with 1000+ researchers."

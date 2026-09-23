@@ -158,14 +158,6 @@ universities:
     aliases: ["CU Boulder", "Colorado"]
     cities: ["Boulder, CO", "Boulder"]
     email_domains: ["colorado.edu"]
-  - name: "University of Waterloo"
-    aliases: ["Waterloo"]
-    cities: ["Waterloo, ON", "Waterloo"]
-    email_domains: ["uwaterloo.ca"]
-  - name: "University of Toronto"
-    aliases: ["UofT", "Toronto"]
-    cities: ["Toronto, ON", "Toronto"]
-    email_domains: ["utoronto.ca"]
 
 # Generic .edu email domains that indicate student status
 generic_edu_domains:
@@ -174,7 +166,6 @@ generic_edu_domains:
   - ".ac.jp"
   - ".ac.kr"
   - ".edu.au"
-  - ".edu.ca"
   - ".edu.sg"
   - ".ethz.ch"
   - ".epfl.ch"

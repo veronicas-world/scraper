@@ -1,5 +1,5 @@
 """Lab roster collector — finds researchers affiliated with top university
-research labs (MIT CSAIL, Berkeley BAIR, Mila, etc.) via OpenAlex.
+research labs (MIT CSAIL, Berkeley BAIR, etc.) via OpenAlex.
 
 Uses OpenAlex works search filtered on `raw_affiliation_strings.search`, which
 matches the affiliation text printed on publications. That is the only free
@@ -16,7 +16,7 @@ Strategy:
 2. For each alias, page through recent works whose affiliation strings match.
 3. Keep an authorship only when that author's own raw affiliation string
    contains every significant token of the alias, and the author sits at a
-   US/Canada institution. This is what keeps co-authors elsewhere out.
+   US institution. This is what keeps co-authors elsewhere out.
 4. Batch-fetch author metrics (works, citations, h-index, ORCID).
 5. Emit RawRecords carrying lab membership plus research signals.
 
@@ -277,7 +277,7 @@ class LabRosterCollector(BaseCollector):
 
             institutions = authorship.get("institutions") or []
             if institutions and not any(
-                inst.get("country_code") in ("US", "CA")
+                inst.get("country_code") == "US"
                 for inst in institutions
                 if isinstance(inst, dict)
             ):

@@ -49,6 +49,9 @@ For an existing deployment, run the migrations in order instead:
 | `migrations/028_url_normalization_and_hiring_signal.sql` | Normalize protocol-less URLs, purge bad-source signals, allow signal deletes, add the hiring signal weight |
 | `migrations/029_dashboard_perf_indexes.sql` | Trigram indexes for name/university/GitHub search and btree indexes for the dashboard's sort columns |
 | `migrations/030_paper_school_perf.sql` | Index-only school/field rollups and a restructured `search_papers()` that walks sort-key indexes instead of sorting the corpus |
+| `migrations/031_formation_perf_indexes.sql` | Formation-ranking indexes so `/formation` sorts walk indexes instead of sorting the full table |
+| `migrations/032_company_signal_scope_and_watchlist.sql` | Separate grant awards from company formation in scoring, plus the per-visitor builder watchlist |
+| `migrations/033_us_only_downsize.sql` | US-only downsize: purge snapshot/source history, keep US builders with GitHub or company evidence, vacuum to reclaim disk |
 
 Then rerun the scraper to populate profile evidence and snapshots.
 
@@ -184,14 +187,14 @@ student-builder-discovery/
 ## Data Sources
 
 ### Currently implemented:
-- **Devpost** — scrapes recent submissions plus explicit public winner galleries from company, VC-backed, university, and Canada-wide events; extracts team members, public GitHub links, tech stacks, winner status, prizes, and descriptions
+- **Devpost** — scrapes recent submissions plus explicit public winner galleries from company, VC-backed, and university events; extracts team members, public GitHub links, tech stacks, winner status, prizes, and descriptions
 - **Events directory** — tracks hackathons, accelerator demo days, and robotics/lab showcases with links to public results and linked builder teams when structured results are available
 - **GitHub Search** — searches for users by location, language, bio keywords, followers; enriches with full GraphQL profile data (repos, stars, commits, languages)
 - **arXiv** — searches recent papers by category and lab affiliation for grad student discovery
 - **Semantic Scholar** — searches papers by topic and batch-fetches author affiliations, citations, and h-indexes at target universities
-- **OpenAlex** — samples recent works across AI/ML and biotech topics, keeps authors at US/Canada institutions, and stores papers with OpenAlex IDs, DOIs, and citation counts
+- **OpenAlex** — samples recent works across AI/ML and biotech topics, keeps authors at US institutions, and stores papers with OpenAlex IDs, DOIs, and citation counts
 - **bioRxiv / medRxiv** — captures recent preprints in biotech categories (bioinformatics, genomics, neuroscience, synthetic biology, bioengineering, systems biology) as an early-signal lane; powers paper/topic momentum rather than identity discovery
-- **NIH RePORTER** — finds PIs with active federal grants in AI/biotech topics at US/Canada organizations; grants and funding totals roll up onto builder profiles
+- **NIH RePORTER** — finds PIs with active federal grants in AI/biotech topics at US organizations; grants and funding totals roll up onto builder profiles
 - **NSF Awards** — tracks I-Corps and Partnerships for Innovation awards at target universities, an explicit commercialization signal, including public PI contact info
 - **USPTO ODP** — tracks university-assigned patents and their inventors from the USPTO Open Data Portal bulk datasets, replacing the retired PatentsView search API (requires an ODP API key via USPTO.gov + ID.me; skips cleanly without one)
 - **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`

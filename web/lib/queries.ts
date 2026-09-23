@@ -193,8 +193,6 @@ export function parseSearchIntent(
     ["cornell", "Cornell University"],
     ["yale", "Yale University"],
     ["columbia", "Columbia University"],
-    ["university of toronto", "University of Toronto"],
-    ["waterloo", "University of Waterloo"],
   ];
   for (const [phrase, university] of universityAliases) {
     if (text.includes(phrase)) {

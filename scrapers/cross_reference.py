@@ -131,8 +131,6 @@ def normalize_university(uni: str) -> str:
         "duke": "duke university",
         "brown": "brown university",
         "caltech": "california institute of technology",
-        "waterloo": "university of waterloo",
-        "toronto": "university of toronto",
         "northwestern": "northwestern university",
         "northeastern": "northeastern university",
         "purdue": "purdue university",

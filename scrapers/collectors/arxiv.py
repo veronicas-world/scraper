@@ -47,7 +47,6 @@ UNIVERSITY_LAB_QUERIES = [
     "Columbia NLP",
     "Cornell Tech",
     "NYU Center for Data Science",
-    "Toronto Vector Institute",
 ]
 
 
@@ -269,7 +268,7 @@ class ArxivCollector(BaseCollector):
         ]
 
         # Known university keywords to look for directly
-        # Covers all 41 target universities (US + Canada in prospecting list)
+        # Covers all target universities (US prospecting list)
         uni_keywords = [
             # US universities (alphabetical by common name)
             "arizona state", "asu",
@@ -309,9 +308,6 @@ class ArxivCollector(BaseCollector):
             "virginia tech",
             "washington university st louis", "washu",
             "yale university",
-            # Canadian schools in prospecting list
-            "waterloo", "university of waterloo",
-            "toronto", "university of toronto",
         ]
 
         for keyword in uni_keywords:

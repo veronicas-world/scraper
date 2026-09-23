@@ -9,7 +9,7 @@ API docs: https://api.reporter.nih.gov/
 Strategy:
 1. Search projects by curated research terms (biotech-heavy), recent
    fiscal years only.
-2. Keep projects at US/Canada organizations, canonicalizing org names
+2. Keep projects at US organizations, canonicalizing org names
    against the shared university map.
 3. Aggregate per-PI: grant count, total funding, topics, and PI title
    (e.g. RESEARCH FELLOW) as a role signal.
@@ -59,8 +59,8 @@ INCLUDE_FIELDS = [
     "Terms",
 ]
 
-# US states + Canadian provinces, for org_country sanity checks
-ALLOWED_COUNTRIES = {"UNITED STATES", "CANADA"}
+# US-only org_country sanity check
+ALLOWED_COUNTRIES = {"UNITED STATES"}
 
 
 class NIHReporterCollector(BaseCollector):
@@ -107,7 +107,7 @@ class NIHReporterCollector(BaseCollector):
                 await asyncio.sleep(0.5)
 
         logger.info(
-            f"NIH: {len(self._grant_ids)} grants at US/Canada orgs, "
+            f"NIH: {len(self._grant_ids)} grants at US orgs, "
             f"{len(self._pi_signals)} unique PIs"
         )
         return self._build_records()
@@ -157,7 +157,7 @@ class NIHReporterCollector(BaseCollector):
         return None
 
     def _match_org(self, org: dict) -> str | None:
-        """Canonicalize an NIH organization to a US/Canada university name."""
+        """Canonicalize an NIH organization to a US university name."""
         if not isinstance(org, dict):
             return None
         if (org.get("org_country") or "").upper() not in ALLOWED_COUNTRIES:
@@ -169,7 +169,7 @@ class NIHReporterCollector(BaseCollector):
         for keyword, canonical in UNIVERSITY_MAP:
             if keyword in lowered:
                 return canonical
-        # Keep unmatched US/Canada organizations with a cleaned-up name
+        # Keep unmatched US organizations with a cleaned-up name
         # rather than dropping the grant signal entirely.
         return re.sub(r"\s+", " ", org_name).title()
 
