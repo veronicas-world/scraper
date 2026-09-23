@@ -85,7 +85,14 @@ AS $$
         );
 $$;
 
--- === Step 1: stop the formation rollup trigger during mass deletes ===
+-- === Step 1: free space immediately ===
+-- `sources` is append-only provenance nothing reads, accumulated every
+-- run. Truncating it first hands the disk headroom back before the mass
+-- deletes need WAL space of their own — critical on an almost-full disk.
+
+TRUNCATE sources;
+
+-- === Step 1b: stop the formation rollup trigger during mass deletes ===
 
 ALTER TABLE company_formation_signals
     DISABLE TRIGGER company_formation_rollup_after_write;
@@ -130,11 +137,11 @@ WHERE NOT builder_is_engaged(b)
         AND s.signal_type <> 'grant_award'
   );
 
--- === Step 5: purge append-only history entirely ===
--- Nothing on the dashboard reads `sources`; momentum history restarts
--- from zero on the surviving shortlist.
+-- === Step 5: purge the remaining append-only history ===
+-- Momentum history restarts from zero on the surviving shortlist
+-- (nothing on the dashboard reads `sources`; it was truncated in step 1).
 
-TRUNCATE builder_snapshots, affiliation_snapshots, sources;
+TRUNCATE builder_snapshots, affiliation_snapshots;
 
 -- === Step 6: labs, rosters, and remaining non-US residue ===
 
