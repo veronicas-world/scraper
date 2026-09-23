@@ -141,16 +141,8 @@ TRUNCATE builder_snapshots, affiliation_snapshots, sources;
 DELETE FROM labs WHERE slug IN ('mila');
 DELETE FROM lab_members WHERE builder_id IS NULL;
 
-DELETE FROM grants WHERE organization IN (
-    'University of Toronto', 'University of Waterloo', 'McGill University',
-    'University of British Columbia', 'University of Alberta',
-    'Université de Montréal', 'University of Calgary', "Queen's University"
-);
-DELETE FROM patents WHERE assignee IN (
-    'University of Toronto', 'University of Waterloo', 'McGill University',
-    'University of British Columbia', 'University of Alberta',
-    'Université de Montréal', 'University of Calgary', "Queen's University"
-);
+DELETE FROM grants WHERE organization ~* '(toronto|waterloo|mcgill|british columbia|alberta|montreal|montréal|calgary|queen''s)';
+DELETE FROM patents WHERE assignee ~* '(toronto|waterloo|mcgill|british columbia|alberta|montreal|montréal|calgary|queen''s)';
 
 -- Zero-importance papers are invisible to the dashboard rollups anyway.
 DELETE FROM papers WHERE importance_score <= 0;
@@ -159,9 +151,9 @@ DELETE FROM papers WHERE importance_score <= 0;
 -- active directory (get_events_overview filters is_active = TRUE).
 UPDATE events SET is_active = FALSE
 WHERE name        ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%hack the north%','%qhack%','%cmd-f%','%nwhack%'])
-   OR organizer    ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queens university%'])
-   OR institution  ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queens university%'])
-   OR location     ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queens university%']);
+   OR organizer    ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queen''s%'])
+   OR institution  ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queen''s%'])
+   OR location     ILIKE ANY (ARRAY['%canada%','%waterloo%','%toronto%','%british columbia%','%mcgill%','%ubc%','%queen''s%']);
 
 -- === Step 7: restore the trigger, drop helpers ===
 
