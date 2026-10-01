@@ -2,6 +2,12 @@
 -- research-only records with no GitHub or company-formation evidence.
 -- Migration 033. The free-tier project exhausted Disk IO and Disk space
 -- under ~90k builder profiles plus unbounded snapshot/source history.
+--
+-- Execution note: the keep rules were executed against the live database
+-- through a short-payload token-table variant (identical semantics): US and
+-- Canada location/university tokens were loaded into a scratch table and
+-- builder_is_us referenced it. This file keeps the equivalent inline form
+-- so the migration remains a single self-contained script.
 
 -- Keep rules (deliberate, auditable):
 --   KEEP if engaged: an outreach row, a watchlist save, or is_protected.
