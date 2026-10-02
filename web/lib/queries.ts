@@ -607,8 +607,13 @@ const fetchBuildersCached = unstable_cache(
     );
   }
   if (effectiveFilters.search) {
+    // Quote the values: PostgREST's or= grammar requires double quotes around
+    // values containing spaces, so multi-word name searches ("andy xu") parse
+    // instead of 400ing into an empty result. parseSearchIntent has already
+    // reduced the term to lowercase alphanumeric words, so the quotes cannot
+    // be broken by the term itself.
     query = query.or(
-      `name.ilike.%${effectiveFilters.search}%,github_username.ilike.%${effectiveFilters.search}%,university.ilike.%${effectiveFilters.search}%`
+      `name.ilike."%${effectiveFilters.search}%",github_username.ilike."%${effectiveFilters.search}%",university.ilike."%${effectiveFilters.search}%"`
     );
   }
   if (effectiveFilters.source) {
