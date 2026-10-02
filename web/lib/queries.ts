@@ -478,11 +478,14 @@ export const BUILDER_LIST_COLUMNS =
 // how the caller assembled searchParams. Sort keys so identical filter sets
 // share one cache entry.
 function stableCacheKey(value: Record<string, unknown>): string {
-  return JSON.stringify(
-    Object.keys(value)
-      .sort()
-      .map((key) => [key, value[key]])
-  );
+  // Serialize as a JSON object with sorted keys (not an array of pairs):
+  // the cached wrappers parse this back with JSON.parse and read filter
+  // properties off it, so it must round-trip into the original shape.
+  const sorted: Record<string, unknown> = {};
+  for (const key of Object.keys(value).sort()) {
+    sorted[key] = value[key];
+  }
+  return JSON.stringify(sorted);
 }
 
 // Row pages are cached briefly per filter combo: the data refreshes weekly,
