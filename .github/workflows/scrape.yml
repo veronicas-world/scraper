@@ -1,10 +1,10 @@
 name: Scrape Student Builders
 
 on:
-  schedule:
-    # Run every Monday at 6:00 AM UTC (2:00 AM ET). Weekly fits comfortably
-    # inside the account's 2,000 included GitHub Actions minutes per month.
-    - cron: "0 6 * * 1"
+  # Scheduled runs are paused: migration 033 downsized the database to a
+  # US-only, signal-gated shortlist, and a weekly intake would re-import
+  # profiles until the planned redesign lands. Trigger manually from the
+  # Actions tab when a scrape is wanted.
   workflow_dispatch:
     inputs:
       sources:

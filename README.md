@@ -133,8 +133,8 @@ does not require a paid AI API.
    - `OPENALEX_EMAIL` — optional contact email for the OpenAlex polite pool
    - `ODP_API_KEY` — optional USPTO Open Data Portal API key for the patent source (link a USPTO.gov account with ID.me, then view your key at https://data.uspto.gov/apikey/key-reveal; old `PATENTSVIEW_API_KEY` values are not accepted)
    - `GITHUB_TOKEN` is automatically provided by GitHub Actions
-3. The scraper runs automatically every Monday at 6:00 AM UTC
-4. You can also trigger it manually from the Actions tab
+3. The scraper no longer runs on a schedule (paused after the US-only downsize in migration 033)
+4. Trigger it manually from the Actions tab when you want a scrape
 
 ## Architecture
 
@@ -162,7 +162,7 @@ student-builder-discovery/
 │   │   └── universities.yaml   # University reference data for student detection
 │   └── main.py                 # Orchestrator: collect → merge → enrich → score → store
 ├── .github/workflows/
-│   └── scrape.yml              # Daily cron job for automated scraping
+│   └── scrape.yml              # Manual-run workflow (scheduled runs paused)
 ├── web/                        # Next.js web dashboard
 │   ├── app/                    # App router pages
 │   │   ├── page.tsx            # Guided, URL-backed discovery landing
