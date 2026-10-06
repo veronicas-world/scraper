@@ -575,6 +575,147 @@ class SupabaseStorage:
             logger.error(f"Failed to fetch projects for formation backfill: {e}")
         return grouped
 
+    def iter_builders_for_sector_analysis(
+        self, page_size: int = 1000
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Yield pages of builders the formation rollup has scored.
+
+        Sector analytics only describe people with formation evidence;
+        builders with no score keep a null sector instead of a guess.
+        """
+        if not self._client:
+            return
+
+        columns = (
+            "id,name,github_username,bio,university,company_formation_score,"
+            "builder_score,formation_company,formation_role,"
+            "current_organization,current_organization_type,research_topics"
+        )
+        cursor = ""
+        while True:
+            try:
+                query = (
+                    self._client.table("builders")
+                    .select(columns)
+                    .gt("company_formation_score", 0)
+                    .order("id", desc=False)
+                    .limit(page_size)
+                )
+                if cursor:
+                    query = query.gt("id", cursor)
+                page = (query.execute()).data or []
+            except Exception as e:
+                logger.error(f"Failed to page builders for sector analysis: {e}")
+                return
+
+            if not page:
+                return
+            yield page
+            cursor = str(page[-1].get("id") or "")
+            if len(page) < page_size or not cursor:
+                return
+
+    def get_project_texts_for_builders(
+        self, builder_ids: list[str]
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Return project descriptive text grouped by builder for sector hints."""
+        if not self._client or not builder_ids:
+            return {}
+
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        try:
+            for i in range(0, len(builder_ids), 200):
+                batch = builder_ids[i:i + 200]
+                rows = (
+                    self._client.table("projects")
+                    .select(
+                        "builder_id,name,description,tech_stack,"
+                        "project_score,is_winner,hackathon_name"
+                    )
+                    .in_("builder_id", batch)
+                    .execute()
+                ).data or []
+                for row in rows:
+                    builder_id = row.get("builder_id")
+                    if builder_id:
+                        grouped.setdefault(builder_id, []).append(row)
+        except Exception as e:
+            logger.error(f"Failed to fetch project texts for sector analysis: {e}")
+        return grouped
+
+    def get_formation_signals_for_builders(
+        self, builder_ids: list[str]
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Return formation signals grouped by builder for a batch."""
+        if not self._client or not builder_ids:
+            return {}
+
+        grouped: dict[str, list[dict[str, Any]]] = {}
+        try:
+            for i in range(0, len(builder_ids), 200):
+                batch = builder_ids[i:i + 200]
+                rows = (
+                    self._client.table("company_formation_signals")
+                    .select(
+                        "builder_id,signal_type,company_name,role,evidence,source_url"
+                    )
+                    .in_("builder_id", batch)
+                    .execute()
+                ).data or []
+                for row in rows:
+                    builder_id = row.get("builder_id")
+                    if builder_id:
+                        grouped.setdefault(builder_id, []).append(row)
+        except Exception as e:
+            logger.error(f"Failed to fetch formation signals for sector analysis: {e}")
+        return grouped
+
+    def update_builder_sectors(self, rows: list[dict[str, Any]]) -> int:
+        """Batch-update builders.sector/sector_source. Returns rows updated.
+
+        Rows sharing a (sector, sector_source) payload are updated with one
+        statement per id batch, so a full backfill is a few dozen round trips.
+        """
+        if not self._client or not rows:
+            return 0
+
+        grouped: dict[tuple[str, str], list[str]] = {}
+        for row in rows:
+            key = (row.get("sector") or "", row.get("sector_source") or "")
+            grouped.setdefault(key, []).append(row["id"])
+
+        updated = 0
+        for (sector, source), ids in grouped.items():
+            payload: dict[str, Any] = {
+                "sector": sector or None,
+                "sector_source": source or None,
+            }
+            for i in range(0, len(ids), 100):
+                batch = ids[i:i + 100]
+                for attempt in range(3):
+                    try:
+                        self._client.table("builders").update(payload).in_(
+                            "id", batch
+                        ).execute()
+                        updated += len(batch)
+                        break
+                    except Exception as e:
+                        if attempt == 2:
+                            logger.error(f"Failed to update builder sectors: {e}")
+                        else:
+                            logger.warning(
+                                f"Builder sector update failed, retrying: {e}"
+                            )
+                            time.sleep(3 * (attempt + 1))
+        logger.info(f"Updated sector for {updated}/{len(rows)} builders")
+        return updated
+
+    def upsert_company_sectors(self, rows: list[dict[str, Any]]) -> int:
+        """Batch upsert the company -> sector lookup table."""
+        return self._batch_upsert(
+            "company_sectors", rows, on_conflict="company_name"
+        )
+
     def get_grant_pi_index(self) -> dict[tuple[str, str], dict[str, Any]]:
         """Index the best grant per (PI name, organization).
 

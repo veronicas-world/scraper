@@ -1,0 +1,368 @@
+company_name,sector,source,builder_count,top_builder,top_builder_formation_score
+Praan,robotics-hardware,builder-majority,1,Angad Daryani,87.9
+CodebuffAI,ai-ml,name-keyword,1,Victor Cheng,73.4
+The Simulation Company,ar-vr-simulation,manual,1,Andy Xu,73.4
+Argus-Labs,fintech,manual,1,Scott Sunarto,64.0
+NVIDIA,devtools-infra,builder-majority,2,Jaiveer Singh,64.0
+latchbio,biotech-health,manual,1,Maksim Smolin,64.0
+google,unknown,,5,Matthew Tang,64.0
+rocktree,ai-ml,builder-majority,1,Ryan Vu,64.0
+Plastic-Labs,ai-ml,manual,1,Vineeth Voruganti,64.0
+Anthropic,ai-ml,name-keyword,1,Adhish Chakravorty,64.0
+uselemma.ai,ai-ml,name-keyword,1,Cole Gawin,64.0
+natcar,robotics-hardware,builder-majority,1,Daniel Kim,64.0
+neuralinkcorp,biotech-health,manual,1,Nils André,64.0
+zero-one-group,ai-ml,builder-majority,1,Seya,63.6
+P2PHackClub,ai-ml,builder-majority,1,James Kerrane,59.6
+zachnology-com,robotics-hardware,manual,1,Zach B,59.6
+Fostera,ai-ml,builder-majority,1,Suryansh Tiwari,54.8
+Litewave AI,ai-ml,name-keyword,1,Shreyash Sridhar,54.1
+USACE,unknown,,1,oskarhurst,54.1
+Co-Founder At Digitalien,unknown,,1,Samarth Shiram shetty,54.1
+Amazon Kiro,devtools-infra,manual,1,Mohammad Zoraiz,54.1
+Meta,unknown,,1,Monica Tang,54.1
+Talos,fintech,manual,1,Mingkuan Yan,54.1
+phiadev,ai-ml,builder-majority,1,Carter Cote,54.1
+Predibase,ai-ml,manual,1,Arnav Garg,54.1
+Palantir Technologies,data-analytics,manual,1,Sophia Sharif,54.1
+VIT B,devtools-infra,builder-majority,1,Harshit Rajput,53.7
+BitRouterAI,ai-ml,name-keyword,1,Spikel,49.7
+Browser Use,ai-ml,manual,1,Alexander Yue,49.1
+prismers,devtools-infra,builder-majority,1,Xiang Chen,44.4
+UC San Diego,devtools-infra,builder-majority,15,Jian Chen,44.4
+JHU-CLSP,devtools-infra,builder-majority,1,TaiMing Lu,44.4
+IIT Bombay,devtools-infra,builder-majority,3,Aniruddha Mukherjee,44.4
+software-community,devtools-infra,builder-majority,1,Shivang Nagta,44.4
+AvitoTech,devtools-infra,builder-majority,1,Egor Tarasov,44.4
+UCBerkeley,ai-ml,builder-majority,1,Sarah Shi,44.4
+Uni Cards,devtools-infra,builder-majority,1,Aryansh Gupta,44.4
+HKU,devtools-infra,builder-majority,1,Binbin Huang,44.4
+hkuplg,devtools-infra,builder-majority,1,Cui Chen,44.4
+Azure,devtools-infra,builder-majority,1,Harshitha Vegaraju,44.4
+Timecho Ltd.,devtools-infra,builder-majority,1,Yongzao,44.4
+TU Wien,unknown,,3,Tobias Nießen,44.4
+Bunifu Capital,devtools-infra,builder-majority,1,Clency Christine,44.4
+jhoan.dev,devtools-infra,builder-majority,1,Jhoan,44.4
+Lumen Technologies,devtools-infra,builder-majority,1,Daria Dobrolinski,44.4
+Seconize,devtools-infra,builder-majority,1,Arnav Eluri ,44.4
+EIVA A/S and ITU Copenhaguen,devtools-infra,builder-majority,1,Olaya Álvarez Tuñón,44.4
+nextgarch,devtools-infra,builder-majority,1,Annus Zulfiqar,44.4
+microsoft,devtools-infra,builder-majority,2,Raul Kolarić,44.4
+SODAS,devtools-infra,builder-majority,1,Jonas Skjold Raaschou-Pedersen,44.4
+iJunior Soluções Digitais,devtools-infra,builder-majority,1,Tomas Moreira,44.4
+studioek,devtools-infra,builder-majority,1,Emre Kayık,44.4
+AIM-Harvard,biotech-health,builder-majority,1,Suraj Pai,44.4
+exe00,devtools-infra,builder-majority,1,Akmal Alif,44.4
+TeamHypertrophy,devtools-infra,builder-majority,1,Ghoul,44.4
+"hkust-taco, HKUST",ai-ml,builder-majority,1,Luyu Cheng,44.4
+expo,devtools-infra,builder-majority,1,Eliot Hertenstein,44.4
+Ostrya AI,ai-ml,name-keyword,1,Ishan Avasthi,44.4
+INESC TEC,devtools-infra,builder-majority,1,Ricardo B. Sousa,44.4
+"Univeristy of California, San Diego",ai-ml,builder-majority,1,Jaidev Shriram,44.4
+uwplse,fintech,builder-majority,1,James Yoo ,44.4
+Harmonytics,devtools-infra,builder-majority,1,Emre Aladağ,44.4
+NovatraX,devtools-infra,builder-majority,1,Soham Maity,44.4
+Callstack,devtools-infra,builder-majority,1,Artur Morys-Magiera,44.4
+HTWG Constance,devtools-infra,builder-majority,1,Oskar Borkenhagen,44.4
+doximity,devtools-infra,builder-majority,1,Gustavo Pantuza,44.4
+prosociallab,ai-ml,builder-majority,1,Donghoon Shin,44.4
+ISTA,ai-ml,builder-majority,1,Andrei Panferov,44.4
+ucbrise,devtools-infra,builder-majority,1,Chen WANG,44.4
+CosmosLabsKR,security,builder-majority,1,FARKHOD ABDUKODIROV,44.4
+Lab4Code,devtools-infra,builder-majority,1,André Palma,44.4
+ESTIN,ai-ml,builder-majority,1,Bouderbala Noureddine,44.4
+symbiotic-engineering,devtools-infra,builder-majority,1,Becca,44.4
+Retia,robotics-hardware,builder-majority,1,Skickar,44.4
+No,unknown,,1,wendian,44.4
+SDSC,devtools-infra,builder-majority,1,Tom Zhang,44.4
+Mozilla,devtools-infra,builder-majority,1,Nikolas,44.4
+pluto-alice,devtools-infra,builder-majority,1,Yuan Fu,44.4
+1337 - 42 NETWORK,devtools-infra,builder-majority,1,Bn-Khalil,44.4
+Learning-and-Intelligent-Systems,ai-ml,name-keyword,1,Sahit Chintalapudi,44.4
+ex-Andpad INC.,unknown,,1,Kedar Hegde,44.4
+"NUS, Google DeepMind, ByteDance, Tencent",ai-ml,builder-majority,1,Jinheng Xie,44.4
+NTNU,biotech-health,builder-majority,2,endrebak,44.4
+Epiphan,devtools-infra,builder-majority,1,Sarah Cross,44.4
+Snoou,unknown,,1,SAJJAD,44.4
+snapp-cab,devtools-infra,builder-majority,1,Amirhossein Nouri,44.4
+WSO2,devtools-infra,builder-majority,1,Delaksan Sritharan,44.4
+STWOSH,devtools-infra,builder-majority,1,Yasin KARAÇAM,44.4
+Zone24x7,devtools-infra,builder-majority,1,Anuja Rahul Gunasinghe,41.1
+SBU,devtools-infra,builder-majority,1,MohammadFauzel Sadeghizad,41.1
+EDB,ai-ml,builder-majority,1,Ayşe Bilge Gündüz,41.1
+Zappts,devtools-infra,builder-majority,1,Giulia,41.1
+Apple,unknown,,2,Alastair Paragas,41.1
+POSTECH,devtools-infra,builder-majority,1,Seungwook Kim,41.1
+Goldman Sachs,devtools-infra,builder-majority,1,Vitor Alves Pereira,41.1
+KAIST,devtools-infra,builder-majority,1,Hyunki Seong,41.1
+NextTechLabAP,devtools-infra,builder-majority,1,Rishvanth Katragadda,41.1
+htl donaustadt,data-analytics,builder-majority,1,Nico Thuniot,41.1
+Forithmus,devtools-infra,builder-majority,1,Ibrahim Ethem Hamamci,41.1
+Esker & INSA Lyon,ai-ml,builder-majority,1,Imene Kerboua,41.1
+Georgia Insitute of Technology,unknown,,2,Vijayraj Shanmugaraj,41.1
+UESTC | Megvii,devtools-infra,builder-majority,1,Li Haipeng,41.1
+Researcher,biotech-health,builder-majority,1,Marcos Costa,41.1
+Ocean Observatories Initiative Regional Cabled Array,ai-ml,builder-majority,1,Ada Carter,41.1
+Quip,security,builder-majority,1,Richard Li,41.1
+USTC,unknown,,2,Resistence,41.1
+princeton-nlp,ai-ml,name-keyword,1,Tianyu Gao,41.1
+JKUAT,devtools-infra,builder-majority,1,Perpetua Kabute,41.1
+35 Signal Unit,devtools-infra,builder-majority,1,Tom Gaillard,41.1
+SinSinStudio,devtools-infra,builder-majority,1,mreza mnejad,41.1
+georgiatech,devtools-infra,builder-majority,2,Karmesh Yadav,41.1
+Computer Vision Center(CVC),ai-ml,name-keyword,1,Gunjan Paul,41.1
+phpmyadmin,devtools-infra,builder-majority,1,Deven Bansod,41.1
+aws,devtools-infra,builder-majority,2,Dheeraj,41.1
+MorganStanley,ai-ml,builder-majority,1,Anshul Ranjan,41.1
+cispa,devtools-infra,builder-majority,1,Jannis Rautenstrauch,41.1
+umsi,devtools-infra,builder-majority,1,Anmol Panda,41.1
+Globant,devtools-infra,builder-majority,1,Bruno Esparza,41.1
+Hark,ai-ml,builder-majority,1,Tanmay Gupta,41.1
+KernelOP,devtools-infra,builder-majority,1,Matthew Macri,41.1
+Plasma Beams and Interface Science Group,devtools-infra,builder-majority,1,YK. Heri,41.1
+TUM & IP Paris,devtools-infra,builder-majority,1,Eddie Groh,41.1
+KTH,ai-ml,builder-majority,1,Shivam Mehta,41.1
+ireallydontcare,security,builder-majority,1,Tillson Galloway,41.1
+Qualtrics,devtools-infra,builder-majority,1,Julia Smerdel,41.1
+Koc Uni,devtools-infra,builder-majority,1,İsmail Çetin,41.1
+CISPA Helmholtz Center for Information Security,security,name-keyword,1,Arthur Correnson,41.1
+SpaceX,space-defense,name-keyword,1,Zach Boyle,41.1
+OtterSec,devtools-infra,builder-majority,1,Harrison Green,41.1
+CUHK,e-commerce,builder-majority,1,Shengju Qian,41.1
+NCSU,ai-ml,builder-majority,1,Wei Fu,41.1
+SchoolofComputerScience,devtools-infra,builder-majority,1,Simon Chu,41.1
+IDEA,ai-ml,builder-majority,1,Ren Tianhe,41.1
+42 Network,security,builder-majority,1,Amine Ait Ouazghour,41.1
+ABC Legal,devtools-infra,builder-majority,1,Kramer Johnson,41.1
+TeamPing,ai-ml,builder-majority,1,Vaibhav Kumar,41.1
+MPS Informática,devtools-infra,builder-majority,1,Marcio Vinicius de Souza da Rocha,41.1
+Northwestern.edu,fintech,builder-majority,1,Alvin Chen,41.1
+Senai,ai-ml,name-keyword,1,Lucas Tavares Bento,34.5
+GDG RBU,devtools-infra,builder-majority,1,Aarpit Jethwa,34.5
+GaTech,unknown,,2,S.XIE,34.5
+METR,ai-ml,manual,2,Manish Shetty,34.5
+Nubank,fintech,name-keyword,1,Caio Andrade,34.5
+Leibniz-IPHT,devtools-infra,builder-majority,1,Jacopo Abramo,34.5
+Vosker,devtools-infra,builder-majority,1,Sulem Yong Vasitha F,34.5
+ETH Zürich,devtools-infra,builder-majority,1,Yuto Takano,34.5
+WHU & USTC,devtools-infra,builder-majority,1,LY,34.5
+KMUTT,devtools-infra,builder-majority,1,Panurut Sirinapaisan,34.5
+amd,ai-ml,builder-majority,1,Ilija Kalinić,34.5
+Cin- UFPE,devtools-infra,builder-majority,1,Eduardo Santana,34.5
+clear-street,devtools-infra,builder-majority,1,Matthew Schlenker,34.5
+RevEng.AI,ai-ml,name-keyword,1,Lukas Seidel,34.5
+Google DeepMind,devtools-infra,builder-majority,1,Yash Shah,34.5
+GERCOM - Grupo Estudos Redes de Computadores e Multimídia,devtools-infra,builder-majority,1,Esdras Silva,34.5
+RobertsLab,devtools-infra,builder-majority,1,Chris Mantegna,34.5
+Finnos Oy,devtools-infra,builder-majority,1,Konsta Keski-Mattinen,34.5
+UtrechtUniversity,ai-ml,builder-majority,1,Philip de Bruin,34.5
+convenia,devtools-infra,builder-majority,1,Pietro,34.5
+carrossel-caipira,devtools-infra,builder-majority,1,Murilo T. Gonzaga,34.5
+ufcg-lsd,devtools-infra,builder-majority,1,Ezequias Bernardo,34.5
+esportsdaily,gaming,name-keyword,1,Aby varghese,34.5
+IET DAVV,devtools-infra,builder-majority,1,Ashish Balodia,34.5
+TechNarts,devtools-infra,builder-majority,1,Arda Ceylan,34.5
+Bank Of Georgia,fintech,name-keyword,1,Aleksandre,34.5
+BITS Pilani,devtools-infra,builder-majority,1,AjayBadrinath,34.5
+ampl,devtools-infra,builder-majority,1,Eduardo Salazar,34.5
+Self,unknown,,1,Jesse,34.5
+Liquid AI,ai-ml,name-keyword,1,Zetian Li - ikun,34.5
+Dunder Mifflin Paper Company,devtools-infra,builder-majority,1,Mateus Cruzatto,34.5
+"Lab126, Amazon",devtools-infra,builder-majority,1,Siddharth Singh,31.2
+UCU,gaming,builder-majority,1,Oleksandra Stasiuk,31.2
+QMUL,devtools-infra,builder-majority,1,Ioanna Ntinou,31.2
+SCUT,devtools-infra,builder-majority,1,dddzg,31.2
+JetBrains,devtools-infra,builder-majority,1,Mark Ipatov,31.2
+eigen-ai-labs,ai-ml,name-keyword,1,Zilin Shen,31.2
+https://github.com/SAP,devtools-infra,builder-majority,1,AYUSH SINGH,31.2
+Amazon,devtools-infra,builder-majority,3,Fan JIN,31.2
+ByteDance,ai-ml,manual,1,Yufan Song,31.2
+"Akamai Technologies, India",ai-ml,name-keyword,1,Vishal R,31.2
+UNC Chapel Hill,devtools-infra,builder-majority,1,Benjamin Eldridge,31.2
+KAUST,ai-ml,builder-majority,1,Jian Shi,31.2
+ctc-uci,devtools-infra,builder-majority,1,Ethan Ho,31.2
+SYSU-UQ-MQ,ai-ml,builder-majority,1,Yufei Wang,31.2
+mitnlp,ai-ml,builder-majority,1,Adam Fisch,31.2
+IIIT Bangalore,devtools-infra,builder-majority,2,Siva Hitesh,31.2
+École Supérieure Polytechnique,devtools-infra,builder-majority,1,Mamour Dieng,31.2
+UNC Charlotte,devtools-infra,builder-majority,1,Zhaocong Yang,31.2
+personalrobotics,robotics-hardware,name-keyword,1,Aditya Vamsikrishna Mandalika,31.2
+IBM,devtools-infra,builder-majority,1,Nabil,31.2
+Aim Academics,edtech,builder-majority,1,Alexandrina Mehandzhiyska,31.2
+Prometheus AI,ai-ml,name-keyword,1,Ayogu Joshua Wilson,31.2
+roiket,devtools-infra,builder-majority,1,Milad Shaker,31.2
+pagbank,fintech,name-keyword,1,Melissa Falcão,31.2
+UWPRG,devtools-infra,builder-majority,1,Nisarg Joshi,31.2
+DockTech,devtools-infra,builder-majority,1,Jess,31.2
+Algo-Test,devtools-infra,builder-majority,1,Sandeep Kumar Singh,31.2
+relativityone Relativity ODA LLC,devtools-infra,builder-majority,1,Adam Biśta,31.2
+Massachusetts Insitute of Technology,devtools-infra,builder-majority,1,Timur Garipov,31.2
+Clarusway,devtools-infra,builder-majority,1,Gökhan Tekin,31.2
+Expedia,devtools-infra,builder-majority,1,Hunter Lewis,31.2
+42 Central,devtools-infra,builder-majority,1,Elidjah Maugalem,31.2
+Edinburgh Centre for Robotics,robotics-hardware,name-keyword,1,Zebin Huang,31.2
+SEA:ME Portugal,devtools-infra,builder-majority,1,Luiza Zilio,31.2
+Intuit,devtools-infra,builder-majority,1,Ben Christians,31.2
+BioGlyph,biotech-health,manual,1,eliottpark,31.2
+youmer,devtools-infra,builder-majority,1,youssef el haimer,31.2
+IFAD-IOE,data-analytics,builder-majority,1,Gagneet Kaur,31.2
+"IIEST, Shibpur",devtools-infra,builder-majority,1,Parnabrita Mondal,31.2
+Splendid Advice | DevInDev,devtools-infra,builder-majority,1,Raul Aquino,31.2
+USP,unknown,,1,julha marcolan,31.2
+Computer Vision Group,ai-ml,name-keyword,1,Julian Tanke,31.2
+Motorola Solutions,devtools-infra,builder-majority,1,Filip Szymeczko,31.2
+Harvard Edge Computing,devtools-infra,builder-majority,1,Yu-Shun Hsiao,31.2
+Deakin,devtools-infra,builder-majority,1,Aymen Khouas,31.2
+Suzano,devtools-infra,builder-majority,1,Amanda,31.2
+atlassian,devtools-infra,builder-majority,1,Farhad Yasir,31.2
+Ficc.ai,ai-ml,name-keyword,1,Ahmad Shayaan,31.2
+carbon-track,climate-energy,name-keyword,1,Jack Yu,29.4
+42Heilbronn,devtools-infra,builder-majority,1,Ajo Mathew,26.1
+Digitalcrafts,unknown,,2,Christopher Childers,26.1
+proximamumbai.com,ai-ml,name-keyword,1,Shlok Parab,26.1
+ecSeq Bioinformatics GmbH,biotech-health,name-keyword,1,Adam Nunn,26.1
+Codemode,devtools-infra,builder-majority,1,Ашим Жаксылык Алмасбекулы,26.1
+HFUT,devtools-infra,builder-majority,1,Liuzhilei,26.1
+National Center for Supercomputing Applications,devtools-infra,builder-majority,1,Asad Khan,26.1
+Êvolv Hair Parlor,devtools-infra,builder-majority,1,Ana Luna,26.1
+TSPi,unknown,,1,Armando Herrera Canelon ,26.1
+ServiceNow,unknown,,1,Yesha Ailani,26.1
+http://www.diagnijmegen.nl/,biotech-health,builder-majority,1,anindo-saha,26.1
+Wuxi AppTec,unknown,,1,Jonathan Stoll,26.1
+Microverse,robotics-hardware,name-keyword,1,Oluchi Theresa Ogbonna,26.1
+Allen AI,ai-ml,name-keyword,1,Abdallah Bashir,26.1
+Emory,unknown,,1,Julianne Todd,26.1
+Rigetti,devtools-infra,builder-majority,1,Andrew Gleeson,26.1
+5by5,devtools-infra,builder-majority,1,Cauê Matheus Ferreira Pinto,26.1
+gthparch,devtools-infra,builder-majority,1,Anurag Kar,26.1
+ClearCaptions LLC,robotics-hardware,builder-majority,1,Carson Rae,26.1
+USAC,devtools-infra,builder-majority,1,Jose Carlos Jimenez,26.1
+Wilko Web,devtools-infra,builder-majority,1,Dylan Wilkinson,26.1
+WuXi App Tech,unknown,,1,Austin Atkinson,26.1
+Flexcompute,devtools-infra,builder-majority,1,Dario Antonio Quintero Dominguez,26.1
+AirLab,robotics-hardware,builder-majority,3,Andrew Jong,19.4
+JPMorgan,devtools-infra,builder-majority,1,Nikhil Chauhan,16.2
+Robovitics,devtools-infra,builder-majority,1,MANASA R,16.2
+IIT GANDHINAGAR,devtools-infra,builder-majority,1,Aditya Tripathi,16.2
+TIO-IKIM,devtools-infra,builder-majority,1,Lisle Faray de Paiva,16.2
+UCB,devtools-infra,builder-majority,1,G. Yao,16.2
+ciandt,devtools-infra,builder-majority,1,Catarina Silva,16.2
+Nill,devtools-infra,builder-majority,1,Archit Pandey,16.2
+Building Block AI,ai-ml,name-keyword,1,Zihan (Avin) Wang,16.2
+"F5, Inc.",devtools-infra,builder-majority,1,Tianyue-Zhao,16.2
+Fulcrum Collaborations,consumer-social,name-keyword,1,Nick Moore,16.2
+ITESO,devtools-infra,builder-majority,1,Adrián Alejandro Cervantes Amezcua,16.2
+Justerico Industries,devtools-infra,builder-majority,1,Justin Federico,16.2
+KJSCE,security,builder-majority,1,Nidhi Nair,16.2
+TuSimple,unknown,,1,ZhijingX,16.2
+pcon-jsr,ai-ml,builder-majority,1,Ritesh Prasad,16.2
+The League of Amazing Programmers,devtools-infra,builder-majority,1,Savera Soin ,16.2
+MNNIT Allahabad,devtools-infra,builder-majority,1,Parnab Ghosh,16.2
+https://github.gatech.edu/mnatarajan30,devtools-infra,builder-majority,1,Manisha Natarajan,16.2
+zzu,devtools-infra,builder-majority,1,Zli,16.2
+athenahealth,devtools-infra,builder-majority,1,Akshay Kolte,16.2
+bioinfo-upch,devtools-infra,builder-majority,1,Ana Paula Vargas Ruiz,16.2
+North Point,unknown,,1,aamerson198,16.2
+Northwestern Univiersity,devtools-infra,builder-majority,1,Zhihan,16.2
+Uber,devtools-infra,builder-majority,1,Hariharan N,16.2
+VMware,ai-ml,builder-majority,1,Anusha Kamath,16.2
+IBM (United States),ai-ml,builder-majority,107,Dmitry Krotov,15.0
+Kajima Corporation (Japan),robotics-hardware,builder-majority,1,Daisuke Sato,15.0
+Simulation Technologies (United States),ar-vr-simulation,name-keyword,1,Sizhe Li,15.0
+Accenture (Switzerland),ai-ml,builder-majority,1,Bogdan Sacaleanu,15.0
+Red Hat (United States),ai-ml,builder-majority,4,Ligong Han,15.0
+Amazon (United States),ai-ml,builder-majority,11,Tim Kraska,15.0
+First Automotive Works (China),ai-ml,builder-majority,1,Jing Xu,15.0
+Apple (Israel),ai-ml,builder-majority,5,Yanghao Li,15.0
+Nvidia (United Kingdom),ai-ml,builder-majority,4,Dieter Fox,15.0
+Google (United States),ai-ml,builder-majority,27,Dheeraj Rajagopal,15.0
+Artificial Intelligence in Medicine (Canada),ai-ml,name-keyword,12,Hongyin Luo,15.0
+Ubisoft (Canada),ai-ml,builder-majority,1,Nicolas Grenon‐Godbout,15.0
+Samsung (South Korea),ai-ml,builder-majority,2,Bong Jun Ko,15.0
+Integrated Systems Incorporation (United States),ai-ml,builder-majority,10,David Balenson,15.0
+TE Connectivity (Switzerland),robotics-hardware,builder-majority,3,Sepehr Makhsous,15.0
+Wienerberger (Czechia),ai-ml,builder-majority,1,Bilge Yildiz,15.0
+JPMorgan Chase & Co (United States),ai-ml,builder-majority,2,Armineh Nourbakhsh,15.0
+EA Technology,robotics-hardware,builder-majority,1,Xingyu Lin,15.0
+BGI Group (China),ai-ml,builder-majority,2,Yi-Xiang Wang,15.0
+Nvidia (United States),robotics-hardware,builder-majority,6,Xinshuo Weng,15.0
+Cambridge Scientific (United States),ai-ml,builder-majority,2,Nathan Fulton,15.0
+Microsoft (United States),ai-ml,builder-majority,9,Emily Tseng,15.0
+Amazon (Germany),ai-ml,builder-majority,9,Quanfu Fan,15.0
+China Three Gorges Corporation (China),robotics-hardware,builder-majority,1,Ziwei Wang,15.0
+Hess (United States),ai-ml,builder-majority,1,Anna Rohrbach,15.0
+The Metropolitan Opera (United States),ai-ml,builder-majority,3,Megan Ung,15.0
+Chan Zuckerberg Initiative (United States),ai-ml,builder-majority,1,Preethi Raghavan,15.0
+System Biosciences (United States),unknown,,2,Shahin Mohammadi,15.0
+Intel (United States),ai-ml,builder-majority,4,Jeanne Shen,15.0
+Advanced MRI Technologies (United States),ai-ml,builder-majority,1,Sören Mindermann,15.0
+Biotronik (Singapore),ai-ml,builder-majority,1,Anuj Jain,15.0
+Oracle (United States),ai-ml,builder-majority,1,Long Lian,15.0
+Planet Biotechnology (United States),biotech-health,name-keyword,1,Gaétan Marceau Caron,15.0
+Open Knowledge (United Kingdom),ai-ml,builder-majority,1,Renata Ávila,15.0
+D-Wave Systems (Canada),robotics-hardware,builder-majority,1,Jason Yao,15.0
+Human Computer Interaction (Switzerland),ai-ml,builder-majority,1,Jeffrey P. Bigham,15.0
+Adobe Systems (United States),ai-ml,builder-majority,3,Mustafa Doga Dogan,15.0
+Carnegie Robotics (United States),robotics-hardware,name-keyword,4,Guo Ning Sue,15.0
+Athena Group (United States),ai-ml,builder-majority,1,Caleb Ziems,15.0
+Caterpillar (United States),ai-ml,builder-majority,1,Kushal Babel,15.0
+Cognizant (United States),ai-ml,builder-majority,1,K. Heinz,15.0
+Kord Technologies (United States),ai-ml,builder-majority,1,Sabina Elkins,15.0
+OpenAI (United States),ai-ml,name-keyword,1,Yung-Sung Chuang,15.0
+Samsung (United Kingdom),ai-ml,builder-majority,2,Hai Pham,15.0
+Flatiron Health (United States),biotech-health,builder-majority,1,Samuel Sledzieski,15.0
+Analog Devices (United States),robotics-hardware,builder-majority,1,Aviv Adler,15.0
+Toyota Motor Corporation (Switzerland),ai-ml,builder-majority,1,Mariah Schrum,15.0
+BioMimetic Systems (United States),robotics-hardware,builder-majority,2,Kendrick D. Cancio,15.0
+Health Innovations (United States),ai-ml,builder-majority,1,Ilan Reinstein,15.0
+Beijing Biocytogen (China),ai-ml,builder-majority,1,Huiyu Cai,15.0
+Salesforce (United States),ai-ml,builder-majority,1,Srijan Bansal,15.0
+Eaton (Taiwan),ai-ml,builder-majority,1,Feng Li,15.0
+Northrop Grumman (United States),ai-ml,builder-majority,1,Leonidas Spinoulas,15.0
+Luna Innovations (United States),robotics-hardware,builder-majority,1,Matthew Travers,15.0
+Illumina (United States),ai-ml,builder-majority,1,Abhimanyu Banerjee,15.0
+Active Technologies (Italy),robotics-hardware,builder-majority,1,Siva Kailas,15.0
+Meta (United States),ai-ml,builder-majority,3,Kris Kitani,15.0
+CTI BioPharma (United States),biotech-health,name-keyword,1,Paul A. Bertin,15.0
+Ciena (United States),ai-ml,builder-majority,1,Gabriel Tseng,15.0
+Minnow Environmental (Canada),climate-energy,name-keyword,1,Spandana Gella,15.0
+Xerox (Canada),ai-ml,builder-majority,1,Gustavo A. Vargas Hakim,15.0
+Johnson & Johnson (United States),ai-ml,builder-majority,1,Karan Girotra,15.0
+Medical Technologies (Czechia),biotech-health,name-keyword,1,Zongyi Li,15.0
+Newell Brands (United States),ai-ml,builder-majority,1,Stacy Justo,15.0
+Costello Medical Consulting (United Kingdom),biotech-health,name-keyword,1,Harry Freeman,15.0
+BC Platforms (Finland),ai-ml,builder-majority,1,Ruoming Pang,15.0
+Contextual Change (United States),ai-ml,builder-majority,1,Douwe Kiela,15.0
+Xuzhou Construction Machinery Group (China),ai-ml,builder-majority,1,Yikang Shen,15.0
+Huawei Technologies (Sweden),ai-ml,builder-majority,1,Yufei Cui,15.0
+WuXi AppTec (China),ai-ml,builder-majority,1,Lichao Mou,15.0
+Gubra (Denmark),ai-ml,builder-majority,1,Andreas Nygaard Madsen,15.0
+Sanofi (France),ai-ml,builder-majority,1,Abhinav Gupta,15.0
+GTx (United States),ai-ml,builder-majority,1,Natalie Friedman,15.0
+Synlab Czech (Czechia),ai-ml,builder-majority,1,Shalaleh Rismani,15.0
+Robert Bosch (United States),robotics-hardware,builder-majority,1,Ajay Kumar Tanwani,15.0
+Torc Robotics (United States),robotics-hardware,name-keyword,1,Roger Girgis,15.0
+Inter-Mountain Laboratories (United States),ai-ml,builder-majority,1,John J. Leonard,15.0
+Invicro (United States),ai-ml,builder-majority,1,Edoardo Maria Ponti,15.0
+TVS Motor Company (India),ai-ml,builder-majority,1,Ganesh Sankaran,15.0
+Huawei Technologies (Canada),ai-ml,builder-majority,1,Bahareh Nikpour,15.0
+State Grid Corporation of China (China),ai-ml,builder-majority,1,Yicheng Bai,15.0
+Altran (France),ai-ml,builder-majority,1,Timothée Lesort,15.0
+Boston Dynamics (United States),robotics-hardware,builder-majority,1,Sudharshan Suresh,15.0
+Google DeepMind (United Kingdom),ai-ml,builder-majority,1,Michiel A. Bakker,15.0
+China XD Group (China),ai-ml,builder-majority,1,Milad Cheraghalikhani,15.0
+Extreme Networks (United States),ai-ml,builder-majority,1,Frank Schäfer,15.0
+GS Engineering (United States),ai-ml,builder-majority,1,Sreyas Mohan,15.0
+Air Liquide (United Kingdom),ai-ml,builder-majority,1,Alexander Amini,15.0
+NCR (United States),ai-ml,builder-majority,1,Rupert Wegerif,15.0
+Taisei (Japan),ai-ml,builder-majority,1,Yuzhong Huang,15.0
+Sinopec (China),ai-ml,builder-majority,1,Le Zhang,15.0
+D-Tech (United States),ai-ml,builder-majority,1,Simon Stepputtis,15.0
+Laboratorio De Aplicaciones Farmacodinamicas (Spain),ai-ml,builder-majority,1,Kellin Pelrine,15.0
+Roche (Switzerland),biotech-health,builder-majority,1,Richard Bonneau,15.0
+AMT (United States),ai-ml,builder-majority,1,Rosanna Bellini,15.0
+China National Building Materials Group (China),ai-ml,builder-majority,1,Yun-Hao Cao,15.0
+Clinical Innovations (United States),biotech-health,name-keyword,1,Dina Katabi,15.0
+Sony Corporation (United States),ai-ml,builder-majority,1,Andréanne Lemay,15.0
+Space Micro (United States),ai-ml,builder-majority,1,Cameron M. Smith,15.0
+Aditya Birla (India),ai-ml,builder-majority,1,Ankit Shah,15.0
