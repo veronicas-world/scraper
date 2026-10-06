@@ -37,6 +37,8 @@ export interface Builder {
   company_formation_score: number;
   formation_company: string | null;
   formation_role: string | null;
+  sector: string | null;
+  sector_source: string | null;
   student_status: string;
   student_confidence: number;
   student_signals: string[];

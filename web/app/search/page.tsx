@@ -76,6 +76,7 @@ export default async function SearchPage({
       filters.freshness ||
       filters.min_score ||
       filters.min_formation_score ||
+      filters.sector ||
       filters.sort
   );
 

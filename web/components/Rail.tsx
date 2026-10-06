@@ -45,9 +45,9 @@ export function navSections(badges: NavBadges): NavSection[] {
     },
     {
       label: "Companies",
-      desc: "Formation signals and names",
+      desc: "Formation signals and sectors",
       href: "/formation",
-      routes: ["/formation"],
+      routes: ["/formation", "/sectors"],
       badge: formatBadge(badges.companies),
     },
     {

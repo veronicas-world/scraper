@@ -16,6 +16,7 @@ export const PALETTE_DESTINATIONS: {
   { label: "Data health", hint: "Coverage and collector status", section: "Data health", href: "/dashboard" },
   { label: "Scoring leaderboard", hint: "All builders ranked", section: "Founders", href: "/leaderboard" },
   { label: "Company formation", hint: "Company signals ranked", section: "Companies", href: "/formation" },
+  { label: "Sectors", hint: "Where builders cluster by sector", section: "Companies", href: "/sectors" },
   { label: "Schools", hint: "University rollups", section: "Schools", href: "/schools" },
   { label: "Labs", hint: "Lab rosters and spinouts", section: "Schools", href: "/labs" },
   { label: "Events", hint: "Hackathons and demo days", section: "Schools", href: "/events" },

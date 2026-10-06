@@ -14,6 +14,7 @@ import {
   fetchBuilderPatents,
   formatMoney,
   grantSourceLabel,
+  sectorLabel,
 } from "@/lib/queries";
 import { normalizeExternalUrl } from "@/lib/urls";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
@@ -162,6 +163,14 @@ export default async function BuilderProfilePage({
             >
               {builder.university && <span>{builder.university}</span>}
               {builder.location && <span>{builder.location}</span>}
+              {builder.sector && (
+                <Link
+                  href={`/sectors?sector=${builder.sector}`}
+                  className="inline-link"
+                >
+                  {sectorLabel(builder.sector)} sector
+                </Link>
+              )}
               {builder.github_username && (
                 <a
                   href={`https://github.com/${builder.github_username}`}

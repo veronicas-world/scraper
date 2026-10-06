@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BuilderFilters } from "@/lib/queries";
+import { BuilderFilters, SECTOR_LABELS } from "@/lib/queries";
 
 export function FilterBar({
   action,
@@ -22,6 +22,7 @@ export function FilterBar({
       filters.min_patents ||
       filters.min_formation_score ||
       filters.min_score ||
+      filters.sector ||
       filters.search ||
       filters.source ||
       filters.student_status ||
@@ -200,7 +201,22 @@ export function FilterBar({
               <option value="true">Recent papers</option>
             </select>
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
+            <select
+              name="sector"
+              defaultValue={filters.sector || ""}
+              className="field"
+              aria-label="Sector"
+            >
+              <option value="">Any sector</option>
+              {Object.entries(SECTOR_LABELS).map(([slug, label]) => (
+                <option key={slug} value={slug}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-2">
             <select
               name="sort"
               defaultValue={filters.sort || ""}

@@ -160,7 +160,11 @@ student-builder-discovery/
 │   │   ├── sources.yaml        # Which sources, events, and hackathons to scrape
 │   │   ├── scoring.yaml        # Scoring weights and tag thresholds
 │   │   └── universities.yaml   # University reference data for student detection
-│   └── main.py                 # Orchestrator: collect → merge → enrich → score → store
+│   ├── olympiad_seed.py       # Olympiad seed-list collector (reads public archives, writes files)
+│   ├── olympiad_import.py    # Import medalist seeds as builders + olympiad_medal signals
+│   ├── olympiad_github_match.py # Resolve medalists to GitHub accounts by name search
+│   ├── sector_analysis.py     # Classify builders into sectors from stored evidence
+│   └── main.py                # Orchestrator: collect → merge → enrich → score → store
 ├── .github/workflows/
 │   └── scrape.yml              # Manual-run workflow (scheduled runs paused)
 ├── web/                        # Next.js web dashboard
@@ -170,6 +174,7 @@ student-builder-discovery/
 │   │   ├── search/             # Advanced search with saved searches
 │   │   ├── leaderboard/        # Scoring leaderboard
 │   │   ├── schools/            # University rollup
+│   │   ├── sectors/            # Sector clustering overview + drill-down
 │   │   ├── labs/               # Top research labs and spinouts
 │   │   ├── papers/             # Formative papers ranked by importance
 │   │   ├── add/                # Add new builder manually
@@ -200,6 +205,8 @@ student-builder-discovery/
 - **Lab rosters** — resolves research-lab membership from the affiliation text printed on publications (OpenAlex `raw_affiliation_strings`), the only free surface that matches below the institution level; aliases live in `scrapers/config/labs.yaml`
 - **Reverification** — refreshes public GitHub company/bio fields for the high-conviction shortlist, then rotates through the wider known GitHub population, plus dated OpenAlex affiliations for lab-linked builders; it records evidence without silently changing scores or student status
 - **Company formation signals** — records public founder language, company affiliations, shipped projects, team formation, hackathon wins, accelerator batches (e.g. "YC W24"), hiring language, grants, and patents as source-linked evidence separate from research impact; academic names in company fields ("MIT", "UCSD") are recognized as schools via the universities catalog rather than counted as companies
+- **Olympiad medalists** — collects public result archives (IMO, IOI, IPhO, USACO camp/EGOI, ICPC World Finals via cphof, USAMO via AoPS, USAPhO U.S. Physics Team) into a tiered seed list, imports tier A+B medalists as builders with an `olympiad_medal` signal weighted at 14 in the formation rollup, and resolves them to GitHub accounts via GraphQL user search with strict name matching — ambiguous names and already-claimed logins are never attached, and every decision lands in a review CSV
+- **Sector classification** — classifies every builder with stored evidence (formation companies, bios, projects, research topics) into a fixed sector taxonomy via transparent keyword rules plus a hand-reviewed override table; the `/sectors` dashboard page shows where formation signal clusters by sector, with per-sector builder and researcher watch lists and a sector filter in search
 
 ### Ingestion health:
 Every collector and storage step writes a row to `source_runs`, and the

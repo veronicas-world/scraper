@@ -30,6 +30,7 @@ export type BuilderFilters = {
   min_patents?: string;
   min_formation_score?: string;
   min_score?: string;
+  sector?: string;
   search?: string;
   source?: string;
   student_status?: string;
@@ -181,6 +182,30 @@ export function parseSearchIntent(
     }
   }
 
+  // Sector-only vocabulary: ai/biotech/robotics/security already route to
+  // research topic filters, so these cover sectors without a topic twin.
+  const sectorPatterns: Array<[string, string]> = [
+    ["fintech", "fintech"],
+    ["climate tech", "climate-energy"],
+    ["climate", "climate-energy"],
+    ["clean energy", "climate-energy"],
+    ["developer tools", "devtools-infra"],
+    ["dev tools", "devtools-infra"],
+    ["devtools", "devtools-infra"],
+    ["edtech", "edtech"],
+    ["e-commerce", "e-commerce"],
+    ["ecommerce", "e-commerce"],
+    ["gaming", "gaming"],
+    ["space tech", "space-defense"],
+    ["consumer", "consumer-social"],
+  ];
+  for (const [phrase, sectorSlug] of sectorPatterns) {
+    if (text.includes(phrase)) {
+      next.sector ||= sectorSlug;
+      break;
+    }
+  }
+
   const universityAliases: Array<[string, string]> = [
     ["stanford", "Stanford University"],
     ["mit", "Massachusetts Institute of Technology"],
@@ -283,6 +308,9 @@ export function parseSearchIntent(
   ]);
   let residualText = text;
   for (const [phrase] of topicPatterns) {
+    residualText = residualText.replaceAll(phrase, " ");
+  }
+  for (const [phrase] of sectorPatterns) {
     residualText = residualText.replaceAll(phrase, " ");
   }
   for (const [phrase] of universityAliases) {
@@ -470,6 +498,7 @@ export const BUILDER_LIST_COLUMNS =
   "id, name, github_username, university, location, degree_level, " +
   "research_topics, paper_count, total_citations, grant_count, patent_count, " +
   "funding_total, company_formation_score, formation_company, builder_score, " +
+  "sector, sector_source, " +
   "tags, highlights, needs_reverification, graduation_flag, github_followers, " +
   "github_total_repos, github_total_commits, student_status, source_platforms, " +
   "linkedin_url, updated_at";
@@ -520,6 +549,7 @@ const fetchBuildersCached = unstable_cache(
       effectiveFilters.min_grants ||
       effectiveFilters.min_patents ||
       effectiveFilters.min_formation_score ||
+      effectiveFilters.sector ||
       effectiveFilters.search ||
       effectiveFilters.source ||
       effectiveFilters.student_status ||
@@ -605,6 +635,9 @@ const fetchBuildersCached = unstable_cache(
       "company_formation_score",
       parseFloat(effectiveFilters.min_formation_score)
     );
+  }
+  if (effectiveFilters.sector) {
+    query = query.eq("sector", effectiveFilters.sector);
   }
   if (effectiveFilters.search) {
     // Quote the values: PostgREST's or= grammar requires double quotes around
@@ -1173,6 +1206,133 @@ export async function fetchFormationSignalCounts(): Promise<
   try {
     return await fetchFormationSignalCountsCached();
   } catch {
+    return [];
+  }
+}
+
+/* -------------------------------- sectors -------------------------------- */
+
+// Mirrors SECTOR_LABELS in scrapers/sector_analysis.py.
+export const SECTOR_LABELS: Record<string, string> = {
+  "ai-ml": "AI & ML",
+  "devtools-infra": "Dev tools & infra",
+  "biotech-health": "Biotech & health",
+  "climate-energy": "Climate & energy",
+  "robotics-hardware": "Robotics & hardware",
+  fintech: "Fintech",
+  "consumer-social": "Consumer & social",
+  edtech: "Education",
+  gaming: "Gaming",
+  "space-defense": "Space & defense",
+  security: "Security",
+  "data-analytics": "Data & analytics",
+  "e-commerce": "E-commerce",
+  "ar-vr-simulation": "Simulation, AR & VR",
+};
+
+export function sectorLabel(slug: string | null | undefined): string {
+  return (slug && SECTOR_LABELS[slug]) || slug || "Unclassified";
+}
+
+export interface SectorStat {
+  sector: string;
+  builders: number;
+  with_formation: number;
+  companies: number;
+  sum_formation: number;
+  mean_formation: number;
+  max_formation: number;
+  founders: number;
+}
+
+export interface SectorBuilder {
+  id: string;
+  name: string | null;
+  github_username: string | null;
+  university: string | null;
+  location: string | null;
+  builder_score: number;
+  company_formation_score: number | null;
+  formation_company: string | null;
+  formation_role: string | null;
+  research_topics: string[] | null;
+  is_protected: boolean | null;
+  graduation_flag: string | null;
+}
+
+export interface SectorResearcher {
+  id: string;
+  name: string | null;
+  github_username: string | null;
+  university: string | null;
+  location: string | null;
+  builder_score: number;
+  research_topics: string[] | null;
+  graduation_flag: string | null;
+}
+
+const fetchSectorOverviewCached = unstable_cache(
+  async (): Promise<SectorStat[]> => {
+    try {
+      const { data, error } = await supabase.rpc("get_sector_overview");
+      if (error) throw error;
+      return (data || []).map((row: Record<string, unknown>) => ({
+        sector: String(row.sector),
+        builders: Number(row.builders),
+        with_formation: Number(row.with_formation),
+        companies: Number(row.companies),
+        sum_formation: Number(row.sum_formation),
+        mean_formation: Number(row.mean_formation),
+        max_formation: Number(row.max_formation),
+        founders: Number(row.founders),
+      }));
+    } catch (e) {
+      console.error("Failed to fetch sector overview:", e);
+      throw e;
+    }
+  },
+  ["sector-overview"],
+  { revalidate: 300 }
+);
+
+export async function fetchSectorOverview(): Promise<SectorStat[]> {
+  try {
+    return await fetchSectorOverviewCached();
+  } catch {
+    return [];
+  }
+}
+
+export async function fetchSectorBuilders(
+  sector: string,
+  limit = 120
+): Promise<SectorBuilder[]> {
+  try {
+    const { data, error } = await supabase.rpc("get_sector_builders", {
+      p_sector: sector,
+      limit_count: limit,
+    });
+    if (error) throw error;
+    return (data || []) as SectorBuilder[];
+  } catch (e) {
+    console.error("Failed to fetch sector builders:", e);
+    return [];
+  }
+}
+
+export async function fetchSectorResearchers(
+  sector: string,
+  limit = 8
+): Promise<SectorResearcher[]> {
+  try {
+    const { data, error } = await supabase.rpc("get_sector_researchers", {
+      p_sector: sector,
+      limit_count: limit,
+    });
+    if (error) throw error;
+    return (data || []) as SectorResearcher[];
+  } catch (e) {
+    console.error("Failed to fetch sector researchers:", e);
     return [];
   }
 }
