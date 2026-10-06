@@ -66,6 +66,7 @@ SIGNAL_WEIGHTS = {
     "patent": 16.0,
     "grant_award": 16.0,
     "hackathon_win": 14.0,
+    "olympiad_medal": 14.0,
     "hiring_signal": 12.0,
     "team_formation": 10.0,
     "shipping_activity": 8.0,

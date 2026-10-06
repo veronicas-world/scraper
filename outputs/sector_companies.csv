@@ -66,7 +66,6 @@ Callstack,devtools-infra,builder-majority,1,Artur Morys-Magiera,44.4
 HTWG Constance,devtools-infra,builder-majority,1,Oskar Borkenhagen,44.4
 doximity,devtools-infra,builder-majority,1,Gustavo Pantuza,44.4
 prosociallab,ai-ml,builder-majority,1,Donghoon Shin,44.4
-ISTA,ai-ml,builder-majority,1,Andrei Panferov,44.4
 ucbrise,devtools-infra,builder-majority,1,Chen WANG,44.4
 CosmosLabsKR,security,builder-majority,1,FARKHOD ABDUKODIROV,44.4
 Lab4Code,devtools-infra,builder-majority,1,André Palma,44.4
@@ -87,6 +86,7 @@ Snoou,unknown,,1,SAJJAD,44.4
 snapp-cab,devtools-infra,builder-majority,1,Amirhossein Nouri,44.4
 WSO2,devtools-infra,builder-majority,1,Delaksan Sritharan,44.4
 STWOSH,devtools-infra,builder-majority,1,Yasin KARAÇAM,44.4
+ISTA,ai-ml,builder-majority,1,Andrei Panferov,42.1
 Zone24x7,devtools-infra,builder-majority,1,Anuja Rahul Gunasinghe,41.1
 SBU,devtools-infra,builder-majority,1,MohammadFauzel Sadeghizad,41.1
 EDB,ai-ml,builder-majority,1,Ayşe Bilge Gündüz,41.1
@@ -217,6 +217,7 @@ Suzano,devtools-infra,builder-majority,1,Amanda,31.2
 atlassian,devtools-infra,builder-majority,1,Farhad Yasir,31.2
 Ficc.ai,ai-ml,name-keyword,1,Ahmad Shayaan,31.2
 carbon-track,climate-energy,name-keyword,1,Jack Yu,29.4
+IBM (United States),ai-ml,builder-majority,107,Kiwhan Song,29.0
 42Heilbronn,devtools-infra,builder-majority,1,Ajo Mathew,26.1
 Digitalcrafts,unknown,,2,Christopher Childers,26.1
 proximamumbai.com,ai-ml,name-keyword,1,Shlok Parab,26.1
@@ -266,7 +267,6 @@ North Point,unknown,,1,aamerson198,16.2
 Northwestern Univiersity,devtools-infra,builder-majority,1,Zhihan,16.2
 Uber,devtools-infra,builder-majority,1,Hariharan N,16.2
 VMware,ai-ml,builder-majority,1,Anusha Kamath,16.2
-IBM (United States),ai-ml,builder-majority,107,Dmitry Krotov,15.0
 Kajima Corporation (Japan),robotics-hardware,builder-majority,1,Daisuke Sato,15.0
 Simulation Technologies (United States),ar-vr-simulation,name-keyword,1,Sizhe Li,15.0
 Accenture (Switzerland),ai-ml,builder-majority,1,Bogdan Sacaleanu,15.0

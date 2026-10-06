@@ -680,6 +680,20 @@ def manual_override_for(builder: BuilderRecord) -> tuple[str, str] | None:
     return None
 
 
+def has_classifiable_evidence(builder: BuilderRecord) -> bool:
+    """Whether any evidence lane exists to classify from.
+
+    Name-only builders (for example freshly imported olympiad medalists
+    awaiting GitHub enrichment) keep a null sector instead of a guess.
+    """
+    return bool(
+        builder.formation_score > 0
+        or builder.research_topics
+        or (builder.bio or "").strip()
+        or builder.projects
+    )
+
+
 def classify_builder(builder: BuilderRecord) -> BuilderRecord:
     override = manual_override_for(builder)
     if override:
@@ -773,6 +787,9 @@ def _headline(builder: BuilderRecord) -> str:
         evidence = (signal.get("evidence") or "").strip()
         if evidence:
             return evidence
+    bio = (builder.bio or "").strip()
+    if bio:
+        return bio[:90]
     return "formation activity signals only"
 
 
@@ -862,16 +879,29 @@ def sector_stats(
 
     stats = []
     for sector, builders in grouped.items():
-        scores = [b.formation_score for b in builders]
+        scores = [b.formation_score for b in builders if b.formation_score > 0]
+        formation_members = [b for b in builders if b.formation_score > 0]
+        watch = sorted(
+            (
+                b
+                for b in builders
+                if b.formation_score == 0 and b.builder_score > 0
+            ),
+            key=lambda b: b.builder_score,
+            reverse=True,
+        )[:5]
         stats.append(
             {
                 "sector": sector,
                 "label": SECTOR_LABELS.get(sector, sector),
                 "builders": len(builders),
+                "with_formation": len(formation_members),
                 "companies": companies_by_sector.get(sector, 0),
-                "sum_formation": round(sum(scores), 1),
-                "mean_formation": round(statistics.mean(scores), 1),
-                "max_formation": round(max(scores), 1),
+                "sum_formation": round(sum(scores), 1) if scores else 0.0,
+                "mean_formation": round(statistics.mean(scores), 1)
+                if scores
+                else 0.0,
+                "max_formation": round(max(scores), 1) if scores else 0.0,
                 "founders": sum(1 for b in builders if b.is_founder),
                 "top_builder_score": round(
                     max(b.builder_score for b in builders), 1
@@ -887,10 +917,19 @@ def sector_stats(
                         "headline": b.headline,
                     }
                     for b in sorted(
-                        builders,
+                        formation_members,
                         key=lambda b: (b.formation_score, b.builder_score),
                         reverse=True,
                     )[:8]
+                ],
+                "watch": [
+                    {
+                        "name": b.name,
+                        "github": b.github_username,
+                        "builder_score": round(b.builder_score, 1),
+                        "headline": b.headline,
+                    }
+                    for b in watch
                 ],
             }
         )
@@ -902,14 +941,19 @@ def write_outputs(
     companies: list[CompanyRecord],
     stats: list[dict],
     queue_size: int,
+    scanned: int = 0,
 ) -> None:
     OUTPUTS_DIR.mkdir(parents=True, exist_ok=True)
     run_date = date.today().isoformat()
 
     summary = {
         "run_date": run_date,
-        "builders_with_formation": len(records),
-        "classified": sum(1 for r in records if r.sector),
+        "builders_scanned": scanned or len(records),
+        "builders_classified": sum(1 for r in records if r.sector),
+        "with_formation": sum(1 for r in records if r.formation_score > 0),
+        "classified_without_formation": sum(
+            1 for r in records if r.sector and r.formation_score == 0
+        ),
         "companies": len(companies),
         "companies_classified": sum(1 for c in companies if c.sector),
         "sectors": stats,
@@ -999,34 +1043,37 @@ def write_report(
     lines: list[str] = [
         "# Company-formation sectors",
         "",
-        f"_Run {summary['run_date']} · {summary['builders_with_formation']}"
-        f" builders with formation evidence · {summary['companies']}"
+        f"_Run {summary['run_date']} · {summary['builders_scanned']}"
+        f" builders scanned · {summary['builders_classified']}"
+        " classified · {summary['companies']}"
         " distinct formation companies · classifier: keyword taxonomy"
         " + manual overrides_",
         "",
         "## Sector ranking",
         "",
-        "Ranked by total formation score; founders count builders with a"
-        " founder signal (founder/CEO language or role), not just an"
-        " employer affiliation.",
+        "Ranked by total formation score. Builders counts everyone classified"
+        " (including researchers and medalists without formation evidence);"
+        " 'w/ formation' is the company-building subset. Founders counts"
+        " builders with a founder signal (founder/CEO language or role), not"
+        " just an employer affiliation.",
         "",
-        "| # | Sector | Builders | Companies | Σ formation | mean | max | Founders |",
-        "|--:|--------|---------:|----------:|------------:|-----:|----:|---------:|",
+        "| # | Sector | Builders | w/ formation | Companies | Σ formation | mean | max | Founders |",
+        "|--:|--------|---------:|-------------:|----------:|------------:|-----:|----:|---------:|",
     ]
     ranked = [s for s in stats if s["sector"] != "unknown"]
     for i, s in enumerate(ranked, start=1):
         lines.append(
-            f"| {i} | {s['label']} | {s['builders']} | {s['companies']} "
-            f"| {s['sum_formation']} | {s['mean_formation']} "
+            f"| {i} | {s['label']} | {s['builders']} | {s['with_formation']} "
+            f"| {s['companies']} | {s['sum_formation']} | {s['mean_formation']} "
             f"| {s['max_formation']} | {s['founders']} |"
         )
     unknown = next((s for s in stats if s["sector"] == "unknown"), None)
     if unknown:
         lines.append(
             f"| — | Unclassified | {unknown['builders']} | "
-            f"{unknown['companies']} | {unknown['sum_formation']} "
-            f"| {unknown['mean_formation']} | {unknown['max_formation']} "
-            f"| {unknown['founders']} |"
+            f"{unknown['with_formation']} | {unknown['companies']} "
+            f"| {unknown['sum_formation']} | {unknown['mean_formation']} "
+            f"| {unknown['max_formation']} | {unknown['founders']} |"
         )
 
     lines += ["", "## Sector detail", ""]
@@ -1034,9 +1081,10 @@ def write_report(
         lines += [
             f"### {i}. {s['label']} — Σ formation {s['sum_formation']}",
             "",
-            f"{s['builders']} builders · {s['companies']} companies ·"
-            f" {s['founders']} with founder signals · best single builder"
-            f" score {s['top_builder_score']}",
+            f"{s['builders']} builders ({s['with_formation']} with formation"
+            f" evidence) · {s['companies']} companies · {s['founders']} with"
+            f" founder signals · best single builder score"
+            f" {s['top_builder_score']}",
             "",
             "| Builder | GitHub | Company | Formation | Score | Founder | Evidence |",
             "|---------|--------|---------|-----------:|------:|---------|-----------|",
@@ -1049,6 +1097,19 @@ def write_report(
                 f"| {t['formation_score']} | {t['builder_score']} "
                 f"| {founder} | {t['headline']} |"
             )
+        if s["watch"]:
+            lines += [
+                "",
+                "Researchers & medalists to watch (no formation evidence yet):",
+                "",
+                "| Builder | GitHub | Score | Evidence |",
+                "|---------|--------|------:|-----------|",
+            ]
+            for t in s["watch"]:
+                lines.append(
+                    f"| {t['name']} | {t['github'] or ''} "
+                    f"| {t['builder_score']} | {t['headline']} |"
+                )
         lines.append("")
 
     lines += [
@@ -1087,10 +1148,15 @@ def run(
         logger.error("Supabase is not configured; set SUPABASE_URL and SUPABASE_KEY")
         return {"status": "skipped", "reason": "supabase not configured"}
 
-    records = [classify_builder(r) for r in load_dataset(storage, limit)]
+    scanned = load_dataset(storage, limit)
+    records = [
+        classify_builder(record)
+        for record in scanned
+        if has_classifiable_evidence(record)
+    ]
     companies = classify_companies(records)
     stats = sector_stats(records, companies)
-    write_outputs(records, companies, stats, queue_size)
+    write_outputs(records, companies, stats, queue_size, scanned=len(scanned))
 
     persisted = {"builders": 0, "companies": 0}
     if write:
@@ -1118,16 +1184,21 @@ def run(
 
     summary = {
         "status": "success",
-        "builders_with_formation": len(records),
+        "builders_scanned": len(scanned),
         "builders_classified": sum(1 for r in records if r.sector),
+        "with_formation": sum(1 for r in records if r.formation_score > 0),
+        "classified_without_formation": sum(
+            1 for r in records if r.sector and r.formation_score == 0
+        ),
         "companies": len(companies),
         "companies_classified": sum(1 for c in companies if c.sector),
         "persisted": persisted if write else None,
         "top_sectors": [
             {
                 "sector": s["label"],
-                "sum_formation": s["sum_formation"],
                 "builders": s["builders"],
+                "with_formation": s["with_formation"],
+                "sum_formation": s["sum_formation"],
                 "founders": s["founders"],
             }
             for s in stats[:8]

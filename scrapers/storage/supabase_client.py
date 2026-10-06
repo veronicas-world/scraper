@@ -578,10 +578,11 @@ class SupabaseStorage:
     def iter_builders_for_sector_analysis(
         self, page_size: int = 1000
     ) -> Iterator[list[dict[str, Any]]]:
-        """Yield pages of builders the formation rollup has scored.
+        """Yield pages of builders for sector classification.
 
-        Sector analytics only describe people with formation evidence;
-        builders with no score keep a null sector instead of a guess.
+        Every builder is in scope: formation evidence decides the ranking,
+        while research topics, bios, and projects can classify researchers
+        and medalists who have not (yet) formed anything publicly.
         """
         if not self._client:
             return
@@ -597,7 +598,6 @@ class SupabaseStorage:
                 query = (
                     self._client.table("builders")
                     .select(columns)
-                    .gt("company_formation_score", 0)
                     .order("id", desc=False)
                     .limit(page_size)
                 )
@@ -715,6 +715,56 @@ class SupabaseStorage:
         return self._batch_upsert(
             "company_sectors", rows, on_conflict="company_name"
         )
+
+    def iter_builder_name_index(
+        self, page_size: int = 1000
+    ) -> Iterator[list[dict[str, Any]]]:
+        """Yield pages of identity columns for every stored builder.
+
+        Importers use this to match external records against existing
+        builders by normalized name before creating new rows.
+        """
+        if not self._client:
+            return
+
+        columns = "id,name,github_username,highlights,source_platforms"
+        cursor = ""
+        while True:
+            try:
+                query = (
+                    self._client.table("builders")
+                    .select(columns)
+                    .order("id", desc=False)
+                    .limit(page_size)
+                )
+                if cursor:
+                    query = query.gt("id", cursor)
+                page = (query.execute()).data or []
+            except Exception as e:
+                logger.error(f"Failed to page builder name index: {e}")
+                return
+
+            if not page:
+                return
+            yield page
+            cursor = str(page[-1].get("id") or "")
+            if len(page) < page_size or not cursor:
+                return
+
+    def update_builder_partial(
+        self, builder_id: str, fields: dict[str, Any]
+    ) -> bool:
+        """Update a subset of builder columns by id."""
+        if not self._client or not builder_id or not fields:
+            return False
+        try:
+            self._client.table("builders").update(fields).eq(
+                "id", builder_id
+            ).execute()
+            return True
+        except Exception as e:
+            logger.error(f"Failed to update builder {builder_id}: {e}")
+            return False
 
     def get_grant_pi_index(self) -> dict[tuple[str, str], dict[str, Any]]:
         """Index the best grant per (PI name, organization).
