@@ -1,0 +1,287 @@
+{
+ "meta": {
+  "search_id": "faa4lS1CX0GpsagT5W-tQQ",
+  "total": 3,
+  "offset": 0,
+  "limit": 10,
+  "sort_field": "fiscal_year",
+  "sort_order": "desc",
+  "sorted_by_relevance": true,
+  "properties": {
+   "URL": "https:/reporter.nih.gov/search/faa4lS1CX0GpsagT5W-tQQ/projects"
+  }
+ },
+ "results": [
+  {
+   "appl_id": 11369861,
+   "subproject_id": "7778",
+   "fiscal_year": 2026,
+   "project_num": "5U19NS132303-04",
+   "organization": {
+    "org_name": "UNIVERSITY OF CALIFORNIA BERKELEY",
+    "city": null,
+    "country": null,
+    "org_city": "BERKELEY",
+    "org_country": "UNITED STATES",
+    "org_state": "CA",
+    "org_state_name": null,
+    "dept_type": null,
+    "fips_country_code": null,
+    "org_duns": [
+     "124726725"
+    ],
+    "org_ueis": [
+     "GS3YEVSS12N6"
+    ],
+    "primary_duns": "124726725",
+    "primary_uei": "GS3YEVSS12N6",
+    "org_fips": "US",
+    "org_ipf_code": "577502",
+    "org_zipcode": "947201509",
+    "external_org_id": 577502
+   },
+   "award_type": "5",
+   "activity_code": "U19",
+   "award_amount": 427885,
+   "is_active": true,
+   "principal_investigators": [
+    {
+     "profile_id": 1900251,
+     "first_name": "JENNIFER",
+     "middle_name": "A",
+     "last_name": "DOUDNA",
+     "is_contact_pi": true,
+     "full_name": "JENNIFER A DOUDNA",
+     "title": "PROFESSOR"
+    }
+   ],
+   "contact_pi_name": "DOUDNA, JENNIFER A",
+   "program_officers": [],
+   "agency_ic_admin": {
+    "code": "NS",
+    "abbreviation": "NINDS",
+    "name": "National Institute of Neurological Disorders and Stroke",
+    "admin_org_id": "12500053",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2026,
+     "code": "NS",
+     "name": "National Institute of Neurological Disorders and Stroke",
+     "abbreviation": "NINDS",
+     "total_cost": 427885.0,
+     "direct_cost_ic": 323236.0,
+     "indirect_cost_ic": 104649.0
+    }
+   ],
+   "project_start_date": "2023-05-15T00:00:00",
+   "project_end_date": "2028-04-30T00:00:00",
+   "organization_type": {
+    "name": "Domestic Higher Education",
+    "code": "10",
+    "is_other": true
+   },
+   "full_study_section": {
+    "srg_code": "ZRG1",
+    "srg_flex": null,
+    "sra_designator_code": "MGG",
+    "sra_flex_code": "G",
+    "group_code": null,
+    "name": "Special Emphasis Panel[ZRG1-MGG-G]"
+   },
+   "award_notice_date": "2026-06-29T00:00:00",
+   "is_new": false,
+   "core_project_num": "U19NS132303",
+   "project_title": "Resource Core III: Biological Impacts Core",
+   "budget_start": "2026-05-01T00:00:00",
+   "budget_end": "2027-04-30T00:00:00",
+   "funding_mechanism": "Non-SBIR/STTR",
+   "project_detail_url": "https://reporter.nih.gov/project-details/11369861",
+   "date_added": "2026-07-04T17:03:59"
+  },
+  {
+   "appl_id": 11088793,
+   "subproject_id": null,
+   "fiscal_year": 2025,
+   "project_num": "5U19NS132303-03",
+   "organization": {
+    "org_name": "UNIVERSITY OF CALIFORNIA BERKELEY",
+    "city": null,
+    "country": null,
+    "org_city": "BERKELEY",
+    "org_country": "UNITED STATES",
+    "org_state": "CA",
+    "org_state_name": null,
+    "dept_type": "BIOCHEMISTRY",
+    "fips_country_code": null,
+    "org_duns": [
+     "124726725"
+    ],
+    "org_ueis": [
+     "GS3YEVSS12N6"
+    ],
+    "primary_duns": "124726725",
+    "primary_uei": "GS3YEVSS12N6",
+    "org_fips": "US",
+    "org_ipf_code": "577502",
+    "org_zipcode": "947201509",
+    "external_org_id": 577502
+   },
+   "award_type": "5",
+   "activity_code": "U19",
+   "award_amount": 4367220,
+   "is_active": false,
+   "principal_investigators": [
+    {
+     "profile_id": 1900251,
+     "first_name": "JENNIFER",
+     "middle_name": "A",
+     "last_name": "DOUDNA",
+     "is_contact_pi": true,
+     "full_name": "JENNIFER A DOUDNA",
+     "title": "PROFESSOR"
+    }
+   ],
+   "contact_pi_name": "DOUDNA, JENNIFER A",
+   "program_officers": [
+    {
+     "first_name": "TIMOTHY",
+     "middle_name": "M",
+     "last_name": "LAVAUTE",
+     "full_name": "TIMOTHY M LAVAUTE"
+    }
+   ],
+   "agency_ic_admin": {
+    "code": "NS",
+    "abbreviation": "NINDS",
+    "name": "National Institute of Neurological Disorders and Stroke",
+    "admin_org_id": "12500053",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2025,
+     "code": "OD",
+     "name": "NIH Office of the Director",
+     "abbreviation": "OD",
+     "total_cost": 4367220.0,
+     "direct_cost_ic": 4816321.0,
+     "indirect_cost_ic": 1027362.0
+    }
+   ],
+   "project_start_date": "2023-05-15T00:00:00",
+   "project_end_date": "2028-04-30T00:00:00",
+   "organization_type": {
+    "name": "SCHOOLS OF ARTS AND SCIENCES",
+    "code": "10",
+    "is_other": false
+   },
+   "full_study_section": {
+    "srg_code": "ZRG1",
+    "srg_flex": null,
+    "sra_designator_code": "MGG",
+    "sra_flex_code": "G",
+    "group_code": "70",
+    "name": "Special Emphasis Panel[ZRG1-MGG-G(70)R]"
+   },
+   "award_notice_date": "2025-06-16T00:00:00",
+   "is_new": false,
+   "core_project_num": "U19NS132303",
+   "project_title": "Correction of Neurological Disease via Allele Specific Excision of Pathogenic Repeats",
+   "budget_start": "2025-05-01T00:00:00",
+   "budget_end": "2026-04-30T00:00:00",
+   "funding_mechanism": "Non-SBIR/STTR",
+   "project_detail_url": "https://reporter.nih.gov/project-details/11088793",
+   "date_added": "2025-07-12T16:13:49"
+  },
+  {
+   "appl_id": 11088802,
+   "subproject_id": "7778",
+   "fiscal_year": 2025,
+   "project_num": "5U19NS132303-03",
+   "organization": {
+    "org_name": "UNIVERSITY OF CALIFORNIA BERKELEY",
+    "city": null,
+    "country": null,
+    "org_city": "BERKELEY",
+    "org_country": "UNITED STATES",
+    "org_state": "CA",
+    "org_state_name": null,
+    "dept_type": null,
+    "fips_country_code": null,
+    "org_duns": [
+     "124726725"
+    ],
+    "org_ueis": [
+     "GS3YEVSS12N6"
+    ],
+    "primary_duns": "124726725",
+    "primary_uei": "GS3YEVSS12N6",
+    "org_fips": "US",
+    "org_ipf_code": "577502",
+    "org_zipcode": "947201509",
+    "external_org_id": 577502
+   },
+   "award_type": "5",
+   "activity_code": "U19",
+   "award_amount": 623889,
+   "is_active": false,
+   "principal_investigators": [
+    {
+     "profile_id": 1900251,
+     "first_name": "JENNIFER",
+     "middle_name": "A",
+     "last_name": "DOUDNA",
+     "is_contact_pi": true,
+     "full_name": "JENNIFER A DOUDNA",
+     "title": "PROFESSOR"
+    }
+   ],
+   "contact_pi_name": "DOUDNA, JENNIFER A",
+   "program_officers": [],
+   "agency_ic_admin": {
+    "code": "NS",
+    "abbreviation": "NINDS",
+    "name": "National Institute of Neurological Disorders and Stroke",
+    "admin_org_id": "12500053",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2025,
+     "code": "NS",
+     "name": "National Institute of Neurological Disorders and Stroke",
+     "abbreviation": "NINDS",
+     "total_cost": 623889.0,
+     "direct_cost_ic": 688046.0,
+     "indirect_cost_ic": 146766.0
+    }
+   ],
+   "project_start_date": "2023-05-15T00:00:00",
+   "project_end_date": "2028-04-30T00:00:00",
+   "organization_type": {
+    "name": "Domestic Higher Education",
+    "code": "10",
+    "is_other": true
+   },
+   "full_study_section": {
+    "srg_code": "ZRG1",
+    "srg_flex": null,
+    "sra_designator_code": "MGG",
+    "sra_flex_code": "G",
+    "group_code": null,
+    "name": "Special Emphasis Panel[ZRG1-MGG-G]"
+   },
+   "award_notice_date": "2025-06-16T00:00:00",
+   "is_new": false,
+   "core_project_num": "U19NS132303",
+   "project_title": "Resource Core III: Biological Impacts Core",
+   "budget_start": "2025-05-01T00:00:00",
+   "budget_end": "2026-04-30T00:00:00",
+   "funding_mechanism": "Non-SBIR/STTR",
+   "project_detail_url": "https://reporter.nih.gov/project-details/11088802",
+   "date_added": "2025-07-12T16:13:49"
+  }
+ ]
+}

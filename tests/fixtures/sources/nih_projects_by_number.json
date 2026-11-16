@@ -1,0 +1,111 @@
+{
+ "meta": {
+  "search_id": "_i-xwlphv0uO1XkUyH6I6A",
+  "total": 1,
+  "offset": 0,
+  "limit": 5,
+  "sort_field": null,
+  "sort_order": "ASC",
+  "sorted_by_relevance": true,
+  "properties": {
+   "URL": "https:/reporter.nih.gov/search/_i-xwlphv0uO1XkUyH6I6A/projects"
+  }
+ },
+ "results": [
+  {
+   "appl_id": 9754113,
+   "subproject_id": null,
+   "fiscal_year": 2019,
+   "project_num": "5R01DK102815-05",
+   "organization": {
+    "org_name": "NORTHWESTERN UNIVERSITY",
+    "city": null,
+    "country": null,
+    "org_city": "CHICAGO",
+    "org_country": "UNITED STATES",
+    "org_state": "IL",
+    "org_state_name": null,
+    "dept_type": "INTERNAL MEDICINE/MEDICINE",
+    "fips_country_code": null,
+    "org_duns": [
+     "005436803"
+    ],
+    "org_ueis": [
+     "KG76WYENL5K1"
+    ],
+    "primary_duns": "005436803",
+    "primary_uei": "KG76WYENL5K1",
+    "org_fips": "US",
+    "org_ipf_code": "6144650",
+    "org_zipcode": "606114579",
+    "external_org_id": 6144650
+   },
+   "award_type": "5",
+   "activity_code": "R01",
+   "award_amount": 355904,
+   "is_active": false,
+   "principal_investigators": [
+    {
+     "profile_id": 10013210,
+     "first_name": "Nicolae",
+     "middle_name": "Valentin",
+     "last_name": "David",
+     "is_contact_pi": true,
+     "full_name": "Nicolae Valentin David",
+     "title": "ASSISTANT PROFESSOR"
+    }
+   ],
+   "contact_pi_name": "DAVID, NICOLAE VALENTIN",
+   "program_officers": [
+    {
+     "first_name": "KEVIN",
+     "middle_name": "E",
+     "last_name": "CHAN",
+     "full_name": "KEVIN E CHAN"
+    }
+   ],
+   "agency_ic_admin": {
+    "code": "DK",
+    "abbreviation": "NIDDK",
+    "name": "National Institute of Diabetes and Digestive and Kidney Diseases",
+    "admin_org_id": "12500020",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2019,
+     "code": "DK",
+     "name": "National Institute of Diabetes and Digestive and Kidney Diseases",
+     "abbreviation": "NIDDK",
+     "total_cost": 355904.0,
+     "direct_cost_ic": 263092.0,
+     "indirect_cost_ic": 92812.0
+    }
+   ],
+   "project_start_date": "2015-08-01T00:00:00",
+   "project_end_date": "2020-09-15T00:00:00",
+   "organization_type": {
+    "name": "SCHOOLS OF MEDICINE",
+    "code": "10",
+    "is_other": false
+   },
+   "full_study_section": {
+    "srg_code": "PBKD",
+    "srg_flex": null,
+    "sra_designator_code": null,
+    "sra_flex_code": null,
+    "group_code": null,
+    "name": "Pathobiology of Kidney Disease Study Section[PBKD]"
+   },
+   "award_notice_date": "2019-07-03T00:00:00",
+   "is_new": false,
+   "core_project_num": "R01DK102815",
+   "project_title": "Regulation of FGF23 in Chronic Kidney Disease (CKD) by iron and inflammation",
+   "budget_start": "2019-08-01T00:00:00",
+   "budget_end": "2020-09-15T00:00:00",
+   "funding_mechanism": "Non-SBIR/STTR",
+   "project_detail_url": "https://reporter.nih.gov/project-details/9754113",
+   "date_added": "2019-08-03T20:11:08"
+  }
+ ]
+}

@@ -1,0 +1,94 @@
+schema_version: 1
+mission_version: "2026-11-16.stargate.3"
+database_installation: not_installed_local_workflow_only
+mission:
+  name: Stargate
+  legacy_names: [Macondo]
+  purpose: People tracker and talent/research/resource directory.
+  formation_role: Company formation is an additive lens, never an admission requirement.
+  valuable_without_company:
+    - Medalists and other nonfounders
+    - Students, builders and researchers
+    - Labs, programs, communities and useful resources
+  lanes: [people, talent, research, resources, formation]
+  evidence_rules:
+    - Cite source URLs and dates; distinguish observation time from event time.
+    - Missing coverage is unknown, not negative evidence about a person.
+    - Definitions and institutional prestige do not prove person membership.
+    - Keep talent, research and formation distinct; preserve reviewed priority.
+policy:
+  operating_mode: on_demand_research
+  automatic_refresh: false
+  automatic_recording: false
+  evidence_storage: temporary_local_bundle
+  selected_names: separate_explicit_export
+  tool_freshness: verify_current_schema_and_official_source_at_search_time
+  current_research: same_run_source_checks_by_default
+  archive_export: offline_original_as_of
+  lookup_order:
+    - For existing-directory questions, read-only private bootstrap and stored evidence.
+    - Choose current permitted research tools for the search; prior outputs are dated context.
+    - Retrieve temporary evidence, synthesize a cited downloadable paper, export selected names separately.
+  source_holds:
+    - Devpost expansion is held pending permission.
+    - Default-commercial Product Hunt expansion is held pending permission.
+    - LinkedIn automation and contact harvesting are excluded.
+    - Broad discovery and legacy scheduled scrapers remain paused.
+  guardrails:
+    - Preserve protected prospects, original records and private workflow data.
+    - Never send private notes, lists, outreach or contacts to providers.
+    - No new accounts, paid dependencies, deployment or broad scrapes without relevant authorization.
+    - A Factory plan is unexecuted until the authorized operation and read-back succeed.
+    - Showing results never advances a review checkpoint.
+    - No automatic refresh, startup catch-up or recording, even if the old database policy says maintenance is due.
+    - Do not save research facts, resources, journals, history or names to the database; preserve all existing data.
+    - Export names only when explicitly selected, separately from the cited paper; an export is not a database save or identity link.
+    - ReadAutomation is authoritative for actual job status; honor paused status and never resume without a new explicit user instruction.
+  provider_needs:
+    - No Harmonic account, key or allowance exists or is required; its docs are reference architecture only.
+    - Check current tool schemas and official source/API support, deprecations, access, free limits and rights at search time; record source_checked_at separately from publication dates.
+    - An adapter being installed or an old audit passing does not establish current support, permission, freshness or complete coverage; disclose unknowns.
+runtime:
+  research_executor: native_factory_tools_and_stateless_gateway
+  route_catalog: scrapers.research_sources.list_routes
+  network_opt_in: explicit_research_fetch_only
+  fetch_budget: gateway_defaults_with_partial_overrides
+  freshness_policy: scrapers.research_freshness.normalize_policy
+  plan_command: python3 -m scrapers.stargate research --query QUERY
+  fetch_command: python3 -m scrapers.stargate research --fetch --input-file PUBLIC_QUERY.json
+  export_command: python3 -m scrapers.stargate research --export --input-file BUNDLE --output-file PAPER.md
+  scope: New current external research requires actual same-run source checks and explicit outcomes, without DB recording. Planning/export stay offline; explicit fetch opts into network and native handoffs require actual tool calls. Archive exports preserve original as-of dates.
+automation:
+  run_mode: on_demand_only
+  startup_catchup: disabled
+  authority: Read actual native Factory status; the local seed and old database automation cache are not live job state.
+  resume_rule: Never resume the paused weekly job without a new explicit user instruction.
+  paid_calls: false
+startup:
+  operation: bootstrap
+  scope: read_only_existing_directory_or_private_state_questions
+  arguments:
+    include_candidates: false
+    candidate_limit: 20
+  result_keys:
+    - schema_version
+    - checked_at
+    - mission
+    - policy
+    - runtime
+    - coverage
+    - maintenance
+    - gaps
+    - automation
+    - next_actions
+references:
+  - AGENTS.md
+  - docs/macondo.md
+  - docs/macondo_startup.md
+  - docs/macondo_sources.md
+  - docs/macondo_catalog.md
+  - docs/macondo_find.md
+# Dated owner-local provenance, optional and not distributed with the repository.
+owner_local_optional_evidence:
+  - outputs/macondo_phase1_audit.md
+  - outputs/macondo_phase2_research.md

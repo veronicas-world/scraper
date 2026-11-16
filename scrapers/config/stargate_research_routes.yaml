@@ -1,0 +1,87 @@
+# Review overlay for on-demand native page reads (scrapers/sources/research_pages.py).
+#
+# Authority: scrapers/config/macondo_discovery_targets.yaml stays the permission
+# record. This file cannot change it. A review entry may only confirm a dated,
+# bounded, user-initiated read of one exact URL of a target the registry marks
+# "manual"; an entry for a held or allowed target makes the whole file invalid.
+# "native_read_ok" means no restriction was found on the review date. It is not
+# a reuse grant and not blanket permission for the site.
+schema_version: 1
+checked_on: "2026-11-12"
+robots_max_age_days: 7
+review_max_age_days: 30
+max_reads_per_host: 6
+
+# Standing source holds and contact brokers. Never read natively.
+blocked_hosts:
+  - linkedin.com
+  - devpost.com
+  - producthunt.com
+  - crunchbase.com
+  - pitchbook.com
+  - harmonic.ai
+  - sbir.gov
+  - orcid.org
+  - zoominfo.com
+  - rocketreach.co
+  - apollo.io
+  - signalhire.com
+  - facebook.com
+  - instagram.com
+  - x.com
+  - twitter.com
+
+reviews:
+  - target: "tto:mit"
+    url: "https://tlo.mit.edu/industry-entrepreneurs/startups"
+    reviewed_on: "2026-11-12"
+    decision: native_read_ok
+    robots:
+      status: 200
+      checked_on: "2026-11-12"
+      allowed_for_wildcard: true
+      basis: robots_wildcard_group
+      crawl_delay_seconds: null
+    terms:
+      status: not_found
+      url: null
+    note: >-
+      Current robots.txt has one wildcard group; the startups path is not
+      disallowed and no agent-specific block exists. No site terms page was
+      found on the host by search on the review date. One bounded fact read of
+      this URL per request; a listing is not a license, investment or founder
+      statement.
+  - target: "tto:columbia"
+    url: "https://techventures.columbia.edu/about-ctv/columbia-start-ups"
+    reviewed_on: "2026-11-12"
+    decision: native_read_ok
+    robots:
+      status: 200
+      checked_on: "2026-11-12"
+      allowed_for_wildcard: true
+      basis: robots_wildcard_group
+      crawl_delay_seconds: null
+    terms:
+      status: reviewed_no_grant_no_automation_ban
+      url: "https://www.columbia.edu/content/copyright"
+    note: >-
+      Current robots.txt has one wildcard group; the start-ups path is not
+      disallowed. The university copyright page read on the review date covers
+      infringement notices and network users; it states no automation, AI or
+      commercial-use restriction for site visitors and grants no reuse right.
+  - target: "lab:bair"
+    url: "https://bair.berkeley.edu/people/faculty"
+    reviewed_on: "2026-11-12"
+    decision: native_read_ok
+    robots:
+      status: 404
+      checked_on: "2026-11-12"
+      allowed_for_wildcard: true
+      basis: no_robots_file
+      crawl_delay_seconds: null
+    terms:
+      status: not_found
+      url: null
+    note: >-
+      The host answers 404 for robots.txt, so it publishes no robots rules.
+      The registered page lists faculty only, not students or all members.

@@ -1,0 +1,13 @@
+{
+  "SessionStart": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "python3 -B \"$FACTORY_PROJECT_DIR\"/scrapers/macondo_startup.py",
+          "timeout": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+ "content": "\n<h1>Results for 48th ICPC World Finals</h1>\n<h2>Awards</h2>\n<table class=\"table\"><tr>\n            <th scope=\"col\">Place</th>\n            <th scope=\"col\">Team</th>\n            <th scope=\"col\">Award</th>\n            <th scope=\"col\">Solved problems</th>\n            <th scope=\"col\">Total time</th>\n            <th scope=\"col\">Time of last accepted submission</th>\n        </tr><tr>\n                <th scope=\"row\">1</th>\n                <th scope=\"row\">Peking University</th>\n                <td>Gold Medal</td>\n                <td>9</td>\n                <td>935</td>\n                <td>241</td>\n            </tr><tr>\n                <th scope=\"row\">2</th>\n                <th scope=\"row\">Moscow Institute of Physics and Technology</th>\n                <td>Gold Medal</td>\n                <td>9</td>\n                <td>1212</td>\n                <td>249</td>\n            </tr></table>\n<h2>Highest Honors</h2>\n<table class=\"table\"><tr>\n                    <th scope=\"col\">Rank</th>\n                    <th scope=\"col\">Team</th>\n                    <th scope=\"col\">Solved problems</th>\n                </tr><tr>\n                        <th scope=\"row\">13</th>\n                        <th scope=\"row\">ETH Zürich</th>\n                        <td>7</td>\n                    </tr><tr>\n                        <th scope=\"row\">13</th>\n                        <th scope=\"row\">Harvard University</th>\n                        <td>7</td>\n                    </tr></table>\n",
+ "id": 92836,
+ "page": "results",
+ "space": "worldfinals",
+ "title": "Results",
+ "version": 4
+}

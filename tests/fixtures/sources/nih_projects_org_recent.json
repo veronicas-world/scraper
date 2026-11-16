@@ -1,0 +1,206 @@
+{
+ "meta": {
+  "search_id": "1fpGFeeT5Uy0rCVaQcphVw",
+  "total": 2,
+  "offset": 0,
+  "limit": 5,
+  "sort_field": "award_notice_date",
+  "sort_order": "desc",
+  "sorted_by_relevance": false,
+  "properties": {
+   "URL": "https:/reporter.nih.gov/search/1fpGFeeT5Uy0rCVaQcphVw/projects"
+  }
+ },
+ "results": [
+  {
+   "appl_id": 11426980,
+   "subproject_id": null,
+   "fiscal_year": 2026,
+   "project_num": "1R01AG102702-01",
+   "organization": {
+    "org_name": "MASSACHUSETTS INSTITUTE OF TECHNOLOGY",
+    "city": null,
+    "country": null,
+    "org_city": "CAMBRIDGE",
+    "org_country": "UNITED STATES",
+    "org_state": "MA",
+    "org_state_name": null,
+    "dept_type": "NONE",
+    "fips_country_code": null,
+    "org_duns": [
+     "001425594"
+    ],
+    "org_ueis": [
+     "E2NYLCDML6V1"
+    ],
+    "primary_duns": "001425594",
+    "primary_uei": "E2NYLCDML6V1",
+    "org_fips": "US",
+    "org_ipf_code": "4911501",
+    "org_zipcode": "021421029",
+    "external_org_id": 4911501
+   },
+   "award_type": "1",
+   "activity_code": "R01",
+   "award_amount": 682537,
+   "is_active": true,
+   "principal_investigators": [
+    {
+     "profile_id": 12607607,
+     "first_name": "Mark",
+     "middle_name": "Thomas",
+     "last_name": "Harnett",
+     "is_contact_pi": true,
+     "full_name": "Mark Thomas Harnett",
+     "title": "ASSOCIATE PROFESSOR OF NEUROSCIENCE"
+    }
+   ],
+   "contact_pi_name": "HARNETT, MARK THOMAS",
+   "program_officers": [
+    {
+     "first_name": "AMANDA",
+     "middle_name": "",
+     "last_name": "DIBATTISTA",
+     "full_name": "AMANDA  DIBATTISTA"
+    }
+   ],
+   "agency_ic_admin": {
+    "code": "AG",
+    "abbreviation": "NIA",
+    "name": "National Institute on Aging",
+    "admin_org_id": "12500002",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2026,
+     "code": "AG",
+     "name": "National Institute on Aging",
+     "abbreviation": "NIA",
+     "total_cost": 682537.0,
+     "direct_cost_ic": 441226.0,
+     "indirect_cost_ic": 241311.0
+    }
+   ],
+   "project_start_date": "2026-09-20T00:00:00",
+   "project_end_date": "2031-06-30T00:00:00",
+   "organization_type": {
+    "name": "SCHOOLS OF ARTS AND SCIENCES",
+    "code": "10",
+    "is_other": false
+   },
+   "full_study_section": {
+    "srg_code": "NDPR",
+    "srg_flex": null,
+    "sra_designator_code": null,
+    "sra_flex_code": null,
+    "group_code": null,
+    "name": "Neurodifferentiation, Plasticity, Regeneration and Rhythmicity Study Section[NDPR]"
+   },
+   "award_notice_date": "2026-09-17T00:00:00",
+   "is_new": false,
+   "core_project_num": "R01AG102702",
+   "project_title": "Changes in cortical silent synapses and cognitive flexibility over the lifespan of humans and mice",
+   "budget_start": "2026-09-20T00:00:00",
+   "budget_end": "2027-06-30T00:00:00",
+   "funding_mechanism": "Non-SBIR/STTR",
+   "project_detail_url": "https://reporter.nih.gov/project-details/11426980",
+   "date_added": "2026-09-26T17:03:52"
+  },
+  {
+   "appl_id": 11452511,
+   "subproject_id": null,
+   "fiscal_year": 2026,
+   "project_num": "1K99AG095269-01A1",
+   "organization": {
+    "org_name": "MASSACHUSETTS INSTITUTE OF TECHNOLOGY",
+    "city": null,
+    "country": null,
+    "org_city": "CAMBRIDGE",
+    "org_country": "UNITED STATES",
+    "org_state": "MA",
+    "org_state_name": null,
+    "dept_type": "OTHER HEALTH PROFESSIONS",
+    "fips_country_code": null,
+    "org_duns": [
+     "001425594"
+    ],
+    "org_ueis": [
+     "E2NYLCDML6V1"
+    ],
+    "primary_duns": "001425594",
+    "primary_uei": "E2NYLCDML6V1",
+    "org_fips": "US",
+    "org_ipf_code": "4911501",
+    "org_zipcode": "021421029",
+    "external_org_id": 4911501
+   },
+   "award_type": "1",
+   "activity_code": "K99",
+   "award_amount": 134568,
+   "is_active": true,
+   "principal_investigators": [
+    {
+     "profile_id": 78819348,
+     "first_name": "Md Rezaul",
+     "middle_name": "",
+     "last_name": "Islam",
+     "is_contact_pi": true,
+     "full_name": "Md Rezaul  Islam",
+     "title": "POSTDOCTORAL FELLOW"
+    }
+   ],
+   "contact_pi_name": "ISLAM, MD REZAUL ",
+   "program_officers": [
+    {
+     "first_name": "ERIN",
+     "middle_name": "EMILY",
+     "last_name": "GRAY",
+     "full_name": "ERIN EMILY GRAY"
+    }
+   ],
+   "agency_ic_admin": {
+    "code": "AG",
+    "abbreviation": "NIA",
+    "name": "National Institute on Aging",
+    "admin_org_id": "12500002",
+    "admin_funding_url": ""
+   },
+   "agency_ic_fundings": [
+    {
+     "fy": 2026,
+     "code": "AG",
+     "name": "National Institute on Aging",
+     "abbreviation": "NIA",
+     "total_cost": 134568.0,
+     "direct_cost_ic": 124600.0,
+     "indirect_cost_ic": 9968.0
+    }
+   ],
+   "project_start_date": "2026-09-17T00:00:00",
+   "project_end_date": "2028-08-31T00:00:00",
+   "organization_type": {
+    "name": "SCHOOLS OF ARTS AND SCIENCES",
+    "code": "10",
+    "is_other": false
+   },
+   "full_study_section": {
+    "srg_code": "ZRG1",
+    "srg_flex": null,
+    "sra_designator_code": "AN",
+    "sra_flex_code": "N",
+    "group_code": "26",
+    "name": "Special Emphasis Panel[ZRG1 AN-N (26)]"
+   },
+   "award_notice_date": "2026-09-17T00:00:00",
+   "is_new": false,
+   "core_project_num": "K99AG095269",
+   "project_title": "Cellular Mechanisms of Selective Interneuronal Vulnerability in Alzheimer’s Disease",
+   "budget_start": "2026-09-17T00:00:00",
+   "budget_end": "2027-08-31T00:00:00",
+   "funding_mechanism": "Other Research-Related",
+   "project_detail_url": "https://reporter.nih.gov/project-details/11452511",
+   "date_added": "2026-09-19T17:04:02"
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "response": {
+  "serviceNotification": [
+   {
+    "notificationType": "ERROR",
+    "notificationCode": "AwardAPI-002",
+    "notificationMessage": "SHOULD_NOT_BE_RETAINED provider text"
+   }
+  ]
+ }
+}

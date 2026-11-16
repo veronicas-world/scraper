@@ -1,0 +1,84 @@
+{
+ "response": {
+  "award": [
+   {
+    "abstractText": "SHOULD_BE_DROPPED_ABSTRACT",
+    "activeAwd": "false",
+    "agency": "NSF",
+    "awardAgencyCode": "4900",
+    "awardee": "UNIVERSITY OF MONTANA",
+    "awardeeAddress": "1 EXAMPLE ST",
+    "awardeeCity": "MISSOULA",
+    "awardeeCountryCode": "US",
+    "awardeeDistrict": "01",
+    "awardeeDistrictCode": "MT01",
+    "awardeeName": "University of Montana",
+    "awardeePhone": "5550101",
+    "awardeeStateCode": "MT",
+    "awardeeZipCode": "000000000",
+    "cfdaNumber": "47.076",
+    "date": "09/20/2010",
+    "dirAbbr": "EDU",
+    "divAbbr": "EES",
+    "estimatedTotalAmt": "99911",
+    "expDate": "08/31/2012",
+    "fundAgencyCode": "4900",
+    "fundProgramName": "ADVANCE-PAID",
+    "fundsObligated": [
+     "FY 2010 = $99,911.00"
+    ],
+    "fundsObligatedAmt": "99911",
+    "histAwd": "false",
+    "id": "1052893",
+    "initAmendmentDate": "09/20/2010",
+    "latestAmendmentDate": "09/20/2010",
+    "managingPec": "756800",
+    "orgCodeDir": "11000000",
+    "orgCodeDiv": "11060000",
+    "orgLongName": "Directorate for STEM Education",
+    "orgLongName2": "Div. of Equity for Excellence in STEM",
+    "orgUrl": "https://www.nsf.gov/div/index.jsp?div=EES",
+    "parentUeiNumber": "",
+    "pdPIName": "Penelope F Kukuk",
+    "perfAddress": "1 EXAMPLE ST",
+    "perfCity": "MISSOULA",
+    "perfCountryCode": "US",
+    "perfDistrict": "01",
+    "perfDistrictCode": "MT01",
+    "perfLocation": "University of Montana",
+    "perfStateCode": "MT",
+    "perfZipCode": "000000000",
+    "pi": [
+     "Penelope F Kukuk first.last@example.edu"
+    ],
+    "piEmail": "first.last@example.edu",
+    "piFirstName": "Penelope",
+    "piId": "000004080",
+    "piLastName": "Kukuk",
+    "piMiddeInitial": "F",
+    "poEmail": "officer@example.gov",
+    "poName": "Beth Mitchneck",
+    "poPhone": "5550100",
+    "primaryProgram": [
+     "04001011DB NSF Education & Human Resource"
+    ],
+    "progEleCode": "756800",
+    "program": "ADVANCE-PAID",
+    "progRefCode": "7568",
+    "projectOutComesReport": "<p>SHOULD_BE_DROPPED_OUTCOMES</p>",
+    "publicAccessMandate": "0",
+    "startDate": "09/15/2010",
+    "title": "Indigenous Women in Science Network (IWSN)  Third Annual Meeting",
+    "transType": "Standard Grant",
+    "ueiNumber": "DAY7Z8ZD48Q3",
+    "jrnl": "SHOULD_BE_DROPPED_JRNL",
+    "publicationResearch": "SHOULD_BE_DROPPED_PUBRESEARCH"
+   }
+  ],
+  "metadata": {
+   "totalCount": 1,
+   "rpp": 25,
+   "offset": 0
+  }
+ }
+}

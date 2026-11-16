@@ -1,0 +1,5174 @@
+# Policy definitions only. lab_pages discovery is DISABLED: 0 of 14 lab targets permitted.
+# Automatic fetch is enabled only for the 3 program targets with verified official RSS routes (see handoff).
+schema_version: 1
+registry_version: 2026-11-11.3
+checked_on: '2026-11-11'
+scope: definitions_and_policy_only
+research:
+  user_agent: MacondoDiscoveryPolicyCheck/1.0 (one-time official directory eligibility review; no contacts)
+  max_total_gets: 200
+  max_gets_per_host: 6
+  actual_gets: 152
+  adapter_smoke_gets: 2
+  cumulative_official_discovery_gets: 154
+  cumulative_max_gets_per_host: 5
+  actual_hosts: 66
+  actual_max_gets_per_host: 4
+  phases:
+  - Initial page/terms check with descriptive research user agent.
+  - Canonical redirect follow-up and cross-host terms checks within the same cumulative budget.
+  - 'Route verification: official RSS candidates and cross-host university policy pages.'
+  timing_caveat: Initial reads enforced >=3.05 seconds but did not guarantee every longer applicable Crawl-delay.
+    Later reads used the conservative maximum published delay. No pages were refetched merely to redo
+    timing; exact historical compliance cannot be reconstructed.
+  production_ua_recheck: Saved directives were re-evaluated offline against Macondo-public-metadata; zero
+    allow/deny differences from the research agent. Future fetches must recheck live robots.
+  network_after_final_checks: 2
+  accounting_scope: 'Historical research actual_gets remains152. The separately approved CDL adapter smoke
+    adds2: cumulative154/200; CDL3+2=5/6. No allowance reset or new requests during this offline enrichment.'
+rules:
+  production_user_agent: Macondo-public-metadata
+  recheck_robots_before_fetch: true
+  unknown_rights_block_fetch: true
+  no_redirects_or_retries: true
+  no_raw_pages_or_contacts: true
+  permission_authority: Reachability is not permission. allowed_metadata currently requires a verified
+    official RSS route on the same host, robots access for the declared user agent, and no discovered
+    restrictive terms.
+  storage_authority: Local definitions only; no database import. Permitted fetches keep a content hash
+    and bounded relevant linked facts, never mirrored pages, feeds or rosters.
+  hold_authority: Explicit restrictive terms and technical denials are holds; only new explicit authorization
+    or changed published policy can lift them.
+hosts:
+  8vc.com:
+    robots_url: https://8vc.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: affe947cf16295ce87beb6af780b736ee7e0a9c091d26d642352e900c08ad8d3
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /advisors'
+    - 'Disallow: /companies?industry='
+    - 'Disallow: https://jobs.8vc.com/companies'
+    - 'Disallow: /resources?ed9d5e73_page='
+    - 'Disallow: /industries'
+    - 'Disallow: /resources/12/28/kubernetes-a-love-story'
+    - 'Disallow: /team/andrew-camel'
+    - 'Disallow: /team/caroline-graham'
+    - 'Disallow: /team/clay-spence'
+    - 'Disallow: /theses/biology'
+    - 'Disallow: /whitepapers/tech-bubble-golden-age'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  activate.org:
+    robots_url: https://activate.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ea8e85a2b5420fc4539c4997c85a6821500c4e4a4ebb410b0c926f648fddb5ce
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /_hcms/preview/'
+    - 'Disallow: /hs/manage-preferences/'
+    - 'Disallow: /hs/preferences-center/'
+    - 'Disallow: /*?*hs_preview=*'
+    - 'Disallow: /*?*hsCacheBuster=*'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  ai.stanford.edu:
+    robots_url: https://ai.stanford.edu/robots.txt
+    http_status: null
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: null
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  arcinstitute.org:
+    robots_url: https://arcinstitute.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 2fd9be836151c0607862e21fc05c20243d5f1f730f2542898144d4f578015ad8
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /api/'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  bair.berkeley.edu:
+    robots_url: https://bair.berkeley.edu/robots.txt
+    http_status: 404
+    interpretation: not_found_404
+    checked_on: '2026-11-11'
+    body_sha256: 8abb0b0262d39a4525986fc02e276cb53ec358ebf6d5e0ec69b256aadee2a3ae
+    directives: []
+    evidence_complete: false
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  bases.stanford.edu:
+    robots_url: https://bases.stanford.edu/robots.txt
+    http_status: 404
+    interpretation: not_found_404
+    checked_on: '2026-11-11'
+    body_sha256: 2050dee4af29853da17efdfbc7503502931d30a7d74d8a05bd9c7189a14a5cf4
+    directives: []
+    evidence_complete: false
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  biohub.org:
+    robots_url: https://biohub.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 65c9094527689fc1c3e3bffe7ca931ba561546a3424eba95a82f2c2ecb1f1e51
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 4
+    adapter_smoke_gets: 0
+    cumulative_requests: 4
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  birck.research.purdue.edu:
+    robots_url: https://birck.research.purdue.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ede4f15ca88dba62f748594514b8cc8125991fccf2fce890edac5b8f590a960d
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp/wp-admin/'
+    - 'Allow: /wp/wp-admin/admin-ajax.php'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  citrisfoundry.org:
+    robots_url: https://citrisfoundry.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 39a01e1d02a8b447b8fbb97e0094e0bc1f66d315ee51dce37574a8732b36dbae
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    - 'Crawl-delay: 10'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  city.yale.edu:
+    robots_url: https://city.yale.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  comotion.uw.edu:
+    robots_url: https://comotion.uw.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 5f9249fba4922f6513d01ac30b3c8afc2621b9803d90e9a49cf2b24361bd2a72
+    directives:
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Disallow:'
+    - 'User-agent: AdsBot'
+    - 'Disallow: /'
+    - 'User-agent: CCBot'
+    - 'Disallow: /'
+    - 'User-agent: Google-Extended'
+    - 'Disallow: /'
+    - 'User-agent: GPTBot'
+    - 'Disallow: /'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  create-x.gatech.edu:
+    robots_url: https://create-x.gatech.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.avif'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /core/*.webp'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.avif'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Allow: /profiles/*.webp'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /search?'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/search?'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  creativedestructionlab.com:
+    robots_url: https://creativedestructionlab.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 0f423490451a483870af6ed434262a66cba635af09b31dd42b84c3071573df40
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 2
+    cumulative_requests: 5
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  cyclotronroad.lbl.gov:
+    robots_url: https://cyclotronroad.lbl.gov/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 37446e8fe693d0f10fb2a61f52441f1b6939226b22ce905b48a55b5e862dfd7b
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    - 'Crawl-delay: 10'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  deshpande.mit.edu:
+    robots_url: https://deshpande.mit.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: a7764d82279603340c858af3af1af654dd888caeccc0141a654786116faac51a
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    - 'Crawl-delay: 30'
+    - 'User-agent: Yandex'
+    - 'Disallow: /'
+    - 'User-agent: moget'
+    - 'Disallow: /'
+    - 'User-agent: ichiro'
+    - 'Disallow: /'
+    - 'User-agent: NaverBot'
+    - 'Disallow: /'
+    - 'User-agent: Yeti'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider-video'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider-image'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider+'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider+(+http://www.baidu.com/search/spider.htm)'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider/2.0;+http://www.baidu.com/search/spider.html'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider/2.0'
+    - 'Disallow: /'
+    - 'User-agent: +Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: +Baiduspider/2.0'
+    - 'Disallow: /'
+    - 'User-agent: +Baiduspider/2.0;++http://www.baidu.com/search/spider.html'
+    - 'Disallow: /'
+    - 'User-agent: Mozilla/5.0(compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)'
+    - 'Disallow: /'
+    - 'User-agent: sogou spider'
+    - 'Disallow: /'
+    - 'User-agent: sogou web spider'
+    - 'Disallow: /'
+    - 'User-agent: YoudaoBot'
+    - 'Disallow: /'
+    - 'User-agent: Sosospider'
+    - 'Disallow: /'
+    - 'User-agent: Sosospider/2.0'
+    - 'Disallow: /'
+    - 'User-agent: Sosospider+'
+    - 'Disallow: /'
+    - 'User-agent: YisouSpider'
+    - 'Disallow: /'
+    - 'User-agent: Googlebot-Image'
+    - 'Disallow: /wp-content/mu-plugins/'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 30
+    conservative_min_interval_seconds: 30.0
+  engine.xyz:
+    robots_url: https://engine.xyz/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 829f86fc8bc6b35c352af621c0527f6c57f3445e29026319ad414b2ccfa3aa3a
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /cpresources/'
+    - 'Disallow: /vendor/'
+    - 'Disallow: /.env'
+    - 'Disallow: /cache/'
+    - 'Disallow: /search'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  entrepreneur.nyu.edu:
+    robots_url: https://entrepreneur.nyu.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: f2c9cbf6b08590f0bb27bf6b3cad826fb5a70cc077d1712c5d87e308782e1276
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp/wp-admin/'
+    - 'Allow: /wp/wp-admin/admin-ajax.php'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  entrepreneurship.brown.edu:
+    robots_url: https://entrepreneurship.brown.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  entrepreneurship.mit.edu:
+    robots_url: https://entrepreneurship.mit.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 9311bab30d8b5d05f5fa5563a251b8c96b8470873bb77c62d3d17c146d7acab7
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  hax.co:
+    robots_url: https://hax.co/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: d2e5224cbefeb8d6e1ea9f2cdc8f8036a7941439c4ce15c537c419ea0ab79bc5
+    directives:
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 4
+    adapter_smoke_gets: 0
+    cumulative_requests: 4
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  illinois.edu:
+    robots_url: https://illinois.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 4a0ec8c3206c9fdcdfb91de579a2d24e173ed32768bb1b485a22d8705960db4d
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  innovationlabs.harvard.edu:
+    robots_url: https://innovationlabs.harvard.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: f2347b5170932cfadd632ec44bf3dc2abe13e78d55fe7968efcac3a51da58d57
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /'
+    - 'User-agent: Amazonbot'
+    - 'Disallow: /'
+    - 'User-agent: Applebot-Extended'
+    - 'Disallow: /'
+    - 'User-agent: Bytespider'
+    - 'Disallow: /'
+    - 'User-agent: CCBot'
+    - 'Disallow: /'
+    - 'User-agent: ClaudeBot'
+    - 'Disallow: /'
+    - 'User-agent: Diffbot'
+    - 'Disallow: /'
+    - 'User-agent: Google-Extended'
+    - 'Disallow: /'
+    - 'User-agent: GPTBot'
+    - 'Disallow: /'
+    - 'User-agent: omgili'
+    - 'Disallow: /'
+    - 'User-agent: anthropic-ai'
+    - 'Disallow: /'
+    - 'User-agent: Claude-Web'
+    - 'Disallow: /'
+    - 'User-agent: cohere-ai'
+    - 'Disallow: /'
+    - 'User-agent: MistralAI-Training'
+    - 'Disallow: /'
+    - 'User-agent: meta-externalagent'
+    - 'Disallow: /'
+    - 'User-agent: GoogleOther'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: PetalBot'
+    - 'Disallow: /'
+    - 'User-agent: AwarioSmartBot'
+    - 'User-agent: AwarioRssBot'
+    - 'Disallow: /'
+    - 'User-agent: Google-CloudVertexBot'
+    - 'Disallow: /'
+    - 'User-agent: QualifiedBot'
+    - 'Disallow: /'
+    - 'User-agent: Cotoyogi'
+    - 'Disallow: /'
+    - 'User-agent: ICC-Crawler'
+    - 'Disallow: /'
+    - 'User-agent: atlassian-bot'
+    - 'Disallow: /'
+    - 'User-agent: FishBot'
+    - 'Disallow: /'
+    - 'User-agent: BorderxBot'
+    - 'Disallow: /'
+    - 'User-agent: NavuBot'
+    - 'Disallow: /'
+    - 'User-agent: SemrushBot-SWA'
+    - 'Disallow: /'
+    - 'User-agent: WARDBot'
+    - 'Disallow: /'
+    - 'User-agent: magpie-crawler'
+    - 'Disallow: /'
+    - 'User-agent: KimiBot'
+    - 'Disallow: /'
+    - 'User-agent: CitibotSiteCrawler'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Disallow: /cpresources/'
+    - 'Disallow: /vendor/'
+    - 'Disallow: /.env'
+    - 'Disallow: /cache/'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  innovationpartnerships.umich.edu:
+    robots_url: https://innovationpartnerships.umich.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 5cf4a38b0871cb739c7177acd8b71032abb26b1faa773116ad9b6cafb61622ac
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  labtomarket.columbia.edu:
+    robots_url: https://labtomarket.columbia.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: e01e123ec0b8d04e46efc5964d6e4b6a3425519b7d0c64efbd0bb9a1fa0701c8
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.avif'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /core/*.webp'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.avif'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Allow: /profiles/*.webp'
+    - 'Disallow: /core/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /search?'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/search?'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  nano.illinois.edu:
+    robots_url: https://nano.illinois.edu/robots.txt
+    http_status: 404
+    interpretation: not_found_404
+    checked_on: '2026-11-11'
+    body_sha256: dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f
+    directives: []
+    evidence_complete: false
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  neo.com:
+    robots_url: https://neo.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 9cc21390d9c16a4b9b4214f021e5ca91f15b932ac7005e580a5f2c965fbde3f2
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /version-test/'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  otl.stanford.edu:
+    robots_url: https://otl.stanford.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 07fd812e196628176171dccd05b93c4e23943a517cb9d6b27848372ab367b9c9
+    directives:
+    - 'User-agent: *'
+    - 'Crawl-delay: 30'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'Disallow: /*/printable/print'
+    - 'Disallow: /sso/login'
+    - 'Disallow: /saml_login'
+    - 'Disallow: /saml/login'
+    - 'Disallow: /saml/acs'
+    - 'Disallow: /search'
+    - 'User-agent: FemtosearchBot'
+    - 'Crawl-Delay: 120'
+    - 'Disallow: /'
+    - 'User-agent: SemrushBot'
+    - 'Crawl-Delay: 120'
+    - 'Disallow: /'
+    - 'Disallow: /honeypot-for-misbehaving-crawlers-do-not-enter/'
+    - 'Disallow: /honeypot-for-misbehaving-crawlers-do-not-enter'
+    - 'Disallow: /honeypot-for-misbehaving-crawlers-do-not-enter/index.html'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 30
+    conservative_min_interval_seconds: 120.0
+  pavacenter.jhu.edu:
+    robots_url: https://pavacenter.jhu.edu/robots.txt
+    http_status: 403
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: 190eb7dc9e73bc257a30028b1df373e0068e3de4ae3273a6c215553cad4458b0
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  pear.vc:
+    robots_url: https://pear.vc/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: bb3229e110ac44af22885bdda14a14927984bf627877d6ecf1da1292cd768707
+    directives:
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  quantum.princeton.edu:
+    robots_url: https://quantum.princeton.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 2850636f708d2dc4c50f97dd9aa3a265e90522f7e2b2e2a811637dbb33567fa9
+    directives:
+    - 'User-agent: SemrushBot'
+    - 'Disallow: /'
+    - 'User-agent: SiteAuditBot'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'Disallow: /*?page='
+    - 'Disallow: /*&page='
+    - 'Disallow: /search?keys='
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  rady.ucsd.edu:
+    robots_url: https://rady.ucsd.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: a5a3d64b71318d361c6849160459df4ad4bb7620a23761bb5bf724139c0673b1
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /'
+    - 'Disallow: /startmeup/'
+    - 'Disallow: /facstart/'
+    - 'Disallow: /_images/why/centers/brandes/RB_Desk_Photo.jpg'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  research.gatech.edu:
+    robots_url: https://research.gatech.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.avif'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /core/*.webp'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.avif'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Allow: /profiles/*.webp'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /search?'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/search?'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  researchpark.illinois.edu:
+    robots_url: https://researchpark.illinois.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 5efd9190740ac87d1683809b3e2033bcb5b86673c1b7acdf7bd3a516b7105dd6
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    - 'Crawl-delay: 10'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  resnick.caltech.edu:
+    robots_url: https://resnick.caltech.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 3b34fc110f601a646f1fb671ea201c95df6f9a9816a4168904c48e2d780374ae
+    directives:
+    - 'User-agent: SemrushBot'
+    - 'Disallow: /'
+    - 'User-agent: BLP_bbot'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Disallow: /events/event-calendar/minicalendar/*'
+    - 'Disallow: /map/landmark_ajax/*'
+    - 'Disallow: /map/milestone/*'
+    - 'Crawl-delay: 10'
+    - 'Allow: *'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  rocketfund.caltech.edu:
+    robots_url: https://rocketfund.caltech.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 415ea22b8e51e01c18b1ece05825f4c84f8805916a139b25d8cc087bb24b1d88
+    directives:
+    - 'User-agent: SemrushBot'
+    - 'Disallow: /'
+    - 'User-agent: BLP_bbot'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Disallow: /map/landmark_ajax/*'
+    - 'Disallow: /map/milestone/*'
+    - 'Crawl-delay: 10'
+    - 'Allow: *'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  sandbox.mit.edu:
+    robots_url: https://sandbox.mit.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 492ff646d4269442c47c504f1a9e2414c43cfaa79d063243dc320a9af6458c65
+    directives:
+    - 'User-agent: AI2Bot'
+    - 'User-agent: Ai2Bot-Dolma'
+    - 'User-agent: aiHitBot'
+    - 'User-agent: Amazonbot'
+    - 'User-agent: anthropic-ai'
+    - 'User-agent: Applebot-Extended'
+    - 'User-agent: Bytespider'
+    - 'User-agent: CCBot'
+    - 'User-agent: ClaudeBot'
+    - 'User-agent: cohere-ai'
+    - 'User-agent: cohere-training-data-crawler'
+    - 'User-agent: DuckAssistBot'
+    - 'User-agent: FacebookBot'
+    - 'User-agent: Google-Extended'
+    - 'User-agent: GoogleOther'
+    - 'User-agent: GoogleOther-Image'
+    - 'User-agent: GoogleOther-Video'
+    - 'User-agent: GPTBot'
+    - 'User-agent: img2dataset'
+    - 'User-agent: Meta-ExternalAgent'
+    - 'User-agent: MyCentralAIScraperBot'
+    - 'User-agent: omgili'
+    - 'User-agent: omgilibot'
+    - 'User-agent: Quora-Bot'
+    - 'User-agent: TikTokSpider'
+    - 'User-agent: YouBot'
+    - 'User-agent: AdsBot-Google'
+    - 'User-agent: AdsBot-Google-Mobile'
+    - 'User-agent: AdsBot-Google-Mobile-Apps'
+    - 'User-agent: *'
+    - 'Disallow: /config'
+    - 'Disallow: /search'
+    - 'Disallow: /account$'
+    - 'Disallow: /account/'
+    - 'Disallow: /commerce/digital-download/'
+    - 'Disallow: /api/'
+    - 'Allow: /api/ui-extensions/'
+    - 'Disallow: /static/'
+    - Disallow:/*?author=*
+    - Disallow:/*&author=*
+    - Disallow:/*?tag=*
+    - Disallow:/*&tag=*
+    - Disallow:/*?month=*
+    - Disallow:/*&month=*
+    - Disallow:/*?view=*
+    - Disallow:/*&view=*
+    - Disallow:/*?format=json
+    - Disallow:/*&format=json
+    - Disallow:/*?format=page-context
+    - Disallow:/*&format=page-context
+    - Disallow:/*?format=main-content
+    - Disallow:/*&format=main-content
+    - Disallow:/*?format=json-pretty
+    - Disallow:/*&format=json-pretty
+    - Disallow:/*?format=ical
+    - Disallow:/*&format=ical
+    - Disallow:/*?reversePaginate=*
+    - Disallow:/*&reversePaginate=*
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  skydeck.berkeley.edu:
+    robots_url: https://skydeck.berkeley.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: d4aecbd88e22582298c1b1952754ba238b4d63aa62145b9ab747708c2a380341
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/'
+    - 'Allow: /wp-admin/admin-ajax.php'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  sosv.com:
+    robots_url: https://sosv.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ce2259788f31b5860c65aed5ef00f09c8f3de1773d3d77cc0ffee3d360d176e3
+    directives:
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 4
+    adapter_smoke_gets: 0
+    cumulative_requests: 4
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  tech.cornell.edu:
+    robots_url: https://tech.cornell.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 3e6c5beb3cc7f5d45bbe26666dde6ca2fd34e437c1e608a187a3ff77bcb46439
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp/wp-admin/'
+    - 'Allow: /wp/wp-admin/admin-ajax.php'
+    - 'User-agent: *'
+    - 'Disallow: /wp-json/'
+    - 'Disallow: /?rest_route='
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  techventures.columbia.edu:
+    robots_url: https://techventures.columbia.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: e01e123ec0b8d04e46efc5964d6e4b6a3425519b7d0c64efbd0bb9a1fa0701c8
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.avif'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /core/*.webp'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.avif'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Allow: /profiles/*.webp'
+    - 'Disallow: /core/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /search?'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/search?'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  texasinnovationcenter.utexas.edu:
+    robots_url: https://texasinnovationcenter.utexas.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: f1a6b5e3f6e69a71c53516c4bce70e2414429d23dab6814239500999eb80907e
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /administrator/'
+    - 'Disallow: /api/'
+    - 'Disallow: /bin/'
+    - 'Disallow: /cache/'
+    - 'Disallow: /cli/'
+    - 'Disallow: /components/'
+    - 'Disallow: /includes/'
+    - 'Disallow: /installation/'
+    - 'Disallow: /language/'
+    - 'Disallow: /layouts/'
+    - 'Disallow: /libraries/'
+    - 'Disallow: /logs/'
+    - 'Disallow: /modules/'
+    - 'Disallow: /plugins/'
+    - 'Disallow: /tmp/'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  thielfellowship.org:
+    robots_url: https://thielfellowship.org/robots.txt
+    http_status: 404
+    interpretation: not_found_404
+    checked_on: '2026-11-11'
+    body_sha256: 8b1d38a56a5cb40330b46ae734b0752b74cd46acccfd22bedb2de702c99d9f10
+    directives: []
+    evidence_complete: false
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  tlo.mit.edu:
+    robots_url: https://tlo.mit.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: fba7b985216f3016d918fdecc4a68331dfd0c69051b8e698a00553c1807edef7
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  ucsd.edu:
+    robots_url: https://ucsd.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 7d51d1241178ee2f049d9250234f7d1fe24d2311fd18c0a97d4a080477e025f7
+    directives:
+    - 'user-agent: *'
+    - 'Disallow: /*?_=*ga='
+    - 'Disallow: /catalog/'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  venturelab.upenn.edu:
+    robots_url: https://venturelab.upenn.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: dc2f08337f914b83104b1cc09a2e273eec7d4003cc6fd7046411db9500c6056f
+    directives:
+    - 'User-agent: *'
+    - 'Crawl-delay: 10'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  venturewell.org:
+    robots_url: https://venturewell.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 1579442f027b3b23ef666be1b29c3ac7efd57322f54a338715ab1d728c1f251e
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 4
+    adapter_smoke_gets: 0
+    cumulative_requests: 4
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  viterbischool.usc.edu:
+    robots_url: https://viterbischool.usc.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: fd31730615ede08a055bbfe6e33427cf59f231be342090923fe7657ac615024e
+    directives:
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  web.startx.com:
+    robots_url: https://web.startx.com/robots.txt
+    http_status: 200
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.1517fund.com:
+    robots_url: https://www.1517fund.com/robots.txt
+    http_status: 200
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.anderson.ucla.edu:
+    robots_url: https://www.anderson.ucla.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: aa270a71da13ed870c9bcff3c8f0e3d6db2d43c230824f75076101e8f3d23263
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'User-agent: magpie-crawler'
+    - 'Disallow: /'
+    - 'User-agent: Applebot-Extended'
+    - 'Disallow: /'
+    - 'User-agent: Bytespider'
+    - 'Disallow: /'
+    - 'User-agent: CCBot'
+    - 'Disallow: /'
+    - 'User-agent: ClaudeBot'
+    - 'Disallow: /'
+    - 'User-agent: Diffbot'
+    - 'Disallow: /'
+    - 'User-agent: FacebookBot'
+    - 'Disallow: /'
+    - 'User-agent: Google-Extended'
+    - 'Disallow: /'
+    - 'User-agent: omgili'
+    - 'Disallow: /'
+    - 'User-agent: anthropic-ai'
+    - 'Disallow: /'
+    - 'User-agent: Claude-Web'
+    - 'Disallow: /'
+    - 'User-agent: cohere-ai'
+    - 'Disallow: /'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.broadinstitute.org:
+    robots_url: https://www.broadinstitute.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 5c4c4c6519c9a7fbbee1ddf256c0c20205c7c0f3bbc8fa4ad31fbb3490a98c98
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /bibcite/'
+    - 'Disallow: /broad-tags/'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'User-agent: BLEXBot'
+    - 'Disallow: /'
+    - 'User-agent: claudebot'
+    - 'Disallow: /'
+    - 'User-agent: Scrapy'
+    - 'Disallow: /'
+    - 'User-agent: Scrapy/2.9.0 (+https://scrapy.org)'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: Soha-health-check'
+    - 'Disallow: /'
+    - 'User-agent: NetSPI'
+    - 'Disallow: /'
+    - 'User-agent: NetSPI ASM'
+    - 'Disallow: /'
+    - 'User-agent: SSTImap'
+    - 'Disallow: /'
+    - 'User-agent: Nessus'
+    - 'Disallow: /'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.cmu.edu:
+    robots_url: https://www.cmu.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ac2ad0495a0c6e6cbead5ad03023b87c913708783e518126067eb29d6b96f41d
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /cmufront/'
+    - 'Disallow: /myandrew'
+    - 'Disallow: /homepage/health/2009/fall/nobel-prize.shtml'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.columbia.edu:
+    robots_url: https://www.columbia.edu/robots.txt
+    http_status: 404
+    interpretation: not_found_404
+    checked_on: '2026-11-11'
+    body_sha256: 2f67079d11c3c5ba564115a1513ff5ae7b67fd4472b68b867b154ea1ddf25d7a
+    directives: []
+    evidence_complete: false
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.csail.mit.edu:
+    robots_url: https://www.csail.mit.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 4a8122add29878fa9964256d8797ba1bc5216ef66173015b713f4629f355ff6a
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'Disallow: /events?*'
+    - 'Disallow: /csail_videoarchive?*'
+    - 'Disallow: /api-proxy/'
+    - 'Disallow: /*newsArea='
+    - 'Disallow: /*researchFacets='
+    - 'Disallow: /*impactFacets='
+    - 'Disallow: /*roleFacets='
+    - 'Allow: /events'
+    - 'Allow: /research'
+    - 'Allow: /people'
+    - 'Allow: /news'
+    - 'Allow: /csail_videoarchive'
+    - 'Allow: /sitemap.xml'
+    - 'Crawl-delay: 2'
+    - 'User-agent: bingbot'
+    - 'User-agent: YandexBot'
+    - 'User-agent: AhrefsBot'
+    - 'User-agent: PetalBot'
+    - 'User-agent: DotBot'
+    - 'User-agent: GPTBot'
+    - 'Crawl-delay: 40'
+    - 'User-agent: MJ12bot'
+    - 'Disallow: /'
+    - 'User-agent: SemrushBot'
+    - 'Disallow: /'
+    - 'User-agent: YisouSpider'
+    - 'Disallow: /'
+    - 'User-agent: DataForSeoBot'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: ChatGPT-User'
+    - 'Disallow: /'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 2
+    conservative_min_interval_seconds: 40.0
+  www.gatech.edu:
+    robots_url: https://www.gatech.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: c6c6aa1e7e0ab943ea70430f756f7d633ed3087a1cbd2632ca425d16b256d3d0
+    directives:
+    - 'User-agent: Dubbotbot'
+    - 'Crawl-delay: 10'
+    - 'User-agent: *'
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.avif'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /core/*.webp'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.avif'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Allow: /profiles/*.webp'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.md'
+    - 'Disallow: /composer/Metapackage/README.txt'
+    - 'Disallow: /composer/Plugin/ProjectMessage/README.md'
+    - 'Disallow: /composer/Plugin/Scaffold/README.md'
+    - 'Disallow: /composer/Plugin/VendorHardening/README.txt'
+    - 'Disallow: /composer/Template/README.txt'
+    - 'Disallow: /modules/README.txt'
+    - 'Disallow: /sites/README.txt'
+    - 'Disallow: /themes/README.txt'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /search?'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/search?'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 10.0
+  www.grasp.upenn.edu:
+    robots_url: https://www.grasp.upenn.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 72d8c9b272e3a373b197aceea1298c630e16a6d10a6d369cad1a2ad86263fa77
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp-admin/*'
+    - 'Disallow: /wp-login.php'
+    - 'Disallow: /wp-includes/*'
+    - 'Disallow: /wp-content/*'
+    - 'Disallow: /trackback'
+    - 'Disallow: /feed'
+    - 'Disallow: */comments'
+    - 'Disallow: ?replytocom*'
+    - 'Disallow: */comments-page-*'
+    - 'Disallow: */trackback'
+    - 'Disallow: */feed'
+    - 'Disallow: */comments'
+    - 'Allow: /wp-content/cache/*'
+    - 'Allow: /wp-content/uploads/*'
+    - 'Allow: /wp-content/themes/*'
+    - 'Allow: /wp-content/plugins/*'
+    - 'Allow: /wp-includes/js/*'
+    - 'Allow: /wp-includes/css/*'
+    - 'Disallow: *post_type=tribe_events*'
+    - 'Disallow: *hide_subsequent_recurrences=*'
+    - 'Disallow: *tribe-bar-date=*'
+    - 'Disallow: *tribe-venue=*'
+    - 'Disallow: *eventDisplay=*'
+    - 'Disallow: *eventDate=*'
+    - 'Disallow: *paged=*'
+    - 'Disallow: *pagename=*'
+    - 'Disallow: *shortcode=*'
+    - 'Disallow: *ical=*'
+    - 'Disallow: *outlook-ical=*'
+    - 'Disallow: *related_series=*'
+    - 'Disallow: *tribe_geofence=*'
+    - 'Disallow: *tribe_organizer=*'
+    - 'Allow: /events/*'
+    - 'Allow: /event/*'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.kleinerperkins.com:
+    robots_url: https://www.kleinerperkins.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: a2211b620f45aadb17c3191122c4c5a2783a0d843d2012e1951acb250a4554fe
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.lbl.gov:
+    robots_url: https://www.lbl.gov/robots.txt
+    http_status: 403
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: 7d4ed2e3bbef13e48a09af1b99a7e5c389aca218d9abf7c20f24494aa06f2357
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.mercatus.org:
+    robots_url: https://www.mercatus.org/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 5484ce6c2bdff239bd458fd109416ff8dab1f94da47b846e10c86dc9d8a0fdf0
+    directives:
+    - 'User-agent: *'
+    - 'Crawl-delay: 10'
+    - 'Allow: /sitemap.xml$'
+    - 'Allow: /sitemap.xml?page='
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /cdn-cgi/'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'Disallow: /*/page=*'
+    - 'Disallow: /*&page='
+    - 'Disallow: /*?page='
+    - 'Disallow: /*%2C*'
+    - 'User-agent: AhrefsBot'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Allow: /'
+    - 'User-agent: GPTBot'
+    - 'User-agent: ChatGPT-User'
+    - 'User-agent: OAI-SearchBot'
+    - 'Allow: /sitemap.xml$'
+    - 'Allow: /sitemap.xml?page='
+    - 'Allow: /core/*.css$'
+    - 'Allow: /core/*.css?'
+    - 'Allow: /core/*.js$'
+    - 'Allow: /core/*.js?'
+    - 'Allow: /core/*.gif'
+    - 'Allow: /core/*.jpg'
+    - 'Allow: /core/*.jpeg'
+    - 'Allow: /core/*.png'
+    - 'Allow: /core/*.svg'
+    - 'Allow: /profiles/*.css$'
+    - 'Allow: /profiles/*.css?'
+    - 'Allow: /profiles/*.js$'
+    - 'Allow: /profiles/*.js?'
+    - 'Allow: /profiles/*.gif'
+    - 'Allow: /profiles/*.jpg'
+    - 'Allow: /profiles/*.jpeg'
+    - 'Allow: /profiles/*.png'
+    - 'Allow: /profiles/*.svg'
+    - 'Disallow: /cdn-cgi/'
+    - 'Disallow: /core/'
+    - 'Disallow: /profiles/'
+    - 'Disallow: /README.txt'
+    - 'Disallow: /web.config'
+    - 'Disallow: /admin/'
+    - 'Disallow: /comment/reply/'
+    - 'Disallow: /filter/tips'
+    - 'Disallow: /node/add/'
+    - 'Disallow: /search/'
+    - 'Disallow: /user/register'
+    - 'Disallow: /user/password'
+    - 'Disallow: /user/login'
+    - 'Disallow: /user/logout'
+    - 'Disallow: /media/oembed'
+    - 'Disallow: /*/media/oembed'
+    - 'Disallow: /index.php/admin/'
+    - 'Disallow: /index.php/comment/reply/'
+    - 'Disallow: /index.php/filter/tips'
+    - 'Disallow: /index.php/node/add/'
+    - 'Disallow: /index.php/search/'
+    - 'Disallow: /index.php/user/password'
+    - 'Disallow: /index.php/user/register'
+    - 'Disallow: /index.php/user/login'
+    - 'Disallow: /index.php/user/logout'
+    - 'Disallow: /index.php/media/oembed'
+    - 'Disallow: /index.php/*/media/oembed'
+    - 'Disallow: /*/page=*'
+    - 'Disallow: /*&page='
+    - 'Disallow: /*?page='
+    - 'Disallow: /*%2C*'
+    - 'User-agent: Bytespider'
+    - 'Disallow: /'
+    - 'User-agent: CCBot'
+    - 'Disallow: /'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: 10
+    conservative_min_interval_seconds: 10.0
+  www.nrec.ri.cmu.edu:
+    robots_url: https://www.nrec.ri.cmu.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 239b36d2b673437203d7fd963dbb718240aefff0bc970a91b86ab0b6fa6426b0
+    directives:
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.purdue.edu:
+    robots_url: https://www.purdue.edu/robots.txt
+    http_status: null
+    interpretation: unavailable
+    checked_on: '2026-11-11'
+    body_sha256: null
+    directives: []
+    evidence_complete: false
+    requests_used: 1
+    adapter_smoke_gets: 0
+    cumulative_requests: 1
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.stanford.edu:
+    robots_url: https://www.stanford.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ef32c8af1d2e0f97892a6a5f4624208b8a6f3c6d2feae5936d4a21bdab96b976
+    directives:
+    - 'User-Agent: *'
+    - 'Allow: /'
+    - 'Disallow: /global-components/'
+    - 'Disallow: /test/'
+    - 'Disallow: /editor/'
+    - 'Disallow: /search'
+    - 'Disallow: /storybook/'
+    - 'Disallow: /examples/'
+    - 'Disallow: /statuscake'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.ucla.edu:
+    robots_url: https://www.ucla.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: ec9f7babaf63ab2e55c6bf134a6b7fca4e1518c191fa67e1faa0fe06894ee157
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /admission/tuition-and-cost'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.washington.edu:
+    robots_url: https://www.washington.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 138bc1cd0cdf0733fefd5472d008e2d3e1eb295b56fc3d22772e5ffd96c9d6b7
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /?s=*'
+    - 'Disallow: /search/'
+    - 'Disallow: /graduation/?s=*'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  www.zfellows.com:
+    robots_url: https://www.zfellows.com/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 9232b19397fa39698f35bb1c8bcace09eaa696bcaa3d34ff49de3a254dcb69c3
+    directives:
+    - 'User-agent: *'
+    - 'Allow: /'
+    - 'User-agent: Amazonbot'
+    - 'Disallow: /'
+    - 'User-agent: Applebot-Extended'
+    - 'Disallow: /'
+    - 'User-agent: Bytespider'
+    - 'Disallow: /'
+    - 'User-agent: CCBot'
+    - 'Disallow: /'
+    - 'User-agent: ClaudeBot'
+    - 'Disallow: /'
+    - 'User-agent: Diffbot'
+    - 'Disallow: /'
+    - 'User-agent: Google-Extended'
+    - 'Disallow: /'
+    - 'User-agent: GPTBot'
+    - 'Disallow: /'
+    - 'User-agent: omgili'
+    - 'Disallow: /'
+    - 'User-agent: anthropic-ai'
+    - 'Disallow: /'
+    - 'User-agent: Claude-Web'
+    - 'Disallow: /'
+    - 'User-agent: cohere-ai'
+    - 'Disallow: /'
+    - 'User-agent: MistralAI-Training'
+    - 'Disallow: /'
+    - 'User-agent: meta-externalagent'
+    - 'Disallow: /'
+    - 'User-agent: GoogleOther'
+    - 'Disallow: /'
+    - 'User-agent: Baiduspider'
+    - 'Disallow: /'
+    - 'User-agent: PetalBot'
+    - 'Disallow: /'
+    - 'User-agent: AwarioSmartBot'
+    - 'User-agent: AwarioRssBot'
+    - 'Disallow: /'
+    - 'User-agent: Google-CloudVertexBot'
+    - 'Disallow: /'
+    - 'User-agent: QualifiedBot'
+    - 'Disallow: /'
+    - 'User-agent: Cotoyogi'
+    - 'Disallow: /'
+    - 'User-agent: ICC-Crawler'
+    - 'Disallow: /'
+    - 'User-agent: atlassian-bot'
+    - 'Disallow: /'
+    - 'User-agent: FishBot'
+    - 'Disallow: /'
+    - 'User-agent: BorderxBot'
+    - 'Disallow: /'
+    - 'User-agent: NavuBot'
+    - 'Disallow: /'
+    - 'User-agent: SemrushBot-SWA'
+    - 'Disallow: /'
+    - 'User-agent: WARDBot'
+    - 'Disallow: /'
+    - 'User-agent: magpie-crawler'
+    - 'Disallow: /'
+    - 'User-agent: KimiBot'
+    - 'Disallow: /'
+    - 'User-agent: CitibotSiteCrawler'
+    - 'Disallow: /'
+    - 'User-agent: *'
+    - 'Disallow:'
+    evidence_complete: true
+    requests_used: 2
+    adapter_smoke_gets: 0
+    cumulative_requests: 2
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+  wyss.harvard.edu:
+    robots_url: https://wyss.harvard.edu/robots.txt
+    http_status: 200
+    interpretation: published
+    checked_on: '2026-11-11'
+    body_sha256: 4aea10587ec69f90a783566ce06f927a9c7f06514079512437d590cf496ddb03
+    directives:
+    - 'User-agent: *'
+    - 'Disallow: /wp/wp-admin/'
+    - 'Allow: /wp/wp-admin/admin-ajax.php'
+    evidence_complete: true
+    requests_used: 3
+    adapter_smoke_gets: 0
+    cumulative_requests: 3
+    applicable_crawl_delay_seconds: null
+    conservative_min_interval_seconds: 3.05
+targets:
+- id: fellowship:8vc
+  kind: fellowship
+  name: 8VC Fellowship
+  url: https://8vc.com/fellowships
+  catalog_source_url: https://8vc.com/fellowships
+  host: 8vc.com
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - technical_oversized_body
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: program_definition
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: manual
+    body_sha256: ac1e67a363a9e3efbd4d8f558baeca03490c3b65a11d62fb72c7cee57ce181b7
+    bytes_read: 534107
+    server_text_chars: 51732
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Oversized response was not fully inspected; no collection is enabled.
+- id: fellowship:activate
+  kind: fellowship
+  name: Activate Fellowship
+  url: https://activate.org/activate-fellows
+  catalog_source_url: https://activate.org/apply
+  host: activate.org
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: f9e75916026be2595378a61a5e66e61e0c0cebd75f0d4569de1f9e48566c97ac
+    bytes_read: 52887
+    server_text_chars: 1356
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: fellowship:cyclotron_road
+  kind: fellowship
+  name: Cyclotron Road and Activate Berkeley
+  url: https://cyclotronroad.lbl.gov/fellows/
+  catalog_source_url: https://cyclotronroad.lbl.gov/engage/how-to-apply/
+  host: cyclotronroad.lbl.gov
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_unreachable
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: b697ebab8b19db2e690b2b2df7928a7c31ce80fbf2422dfbbc6a397d5d3e1f77
+    bytes_read: 45906
+    server_text_chars: 1136
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: https://www.lbl.gov/terms-and-conditions/copyright/
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_unreachable
+    notes: A policy URL was identified but could not be lawfully fetched in the bounded check (robots
+      unavailable on the policy host).
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: fellowship:kleiner_perkins
+  kind: fellowship
+  name: Kleiner Perkins Fellows
+  url: https://www.kleinerperkins.com/fellows/
+  catalog_source_url: https://www.kleinerperkins.com/fellows/
+  host: www.kleinerperkins.com
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 054bbe07aa4c8375d310c79131965d4fed0e139bfaa1be53d8cd4757ec6ee8ec
+    bytes_read: 61422
+    server_text_chars: 1832
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.kleinerperkins.com/terms-conditions/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Personal/internal non-commercial license; public or commercial copying requires written permission.
+    body_sha256: f584bbb50a3c0763cf91c7606d05c44ec2cdddbaeb37726d176c75c3c44efea9
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: fellowship:neo_scholars
+  kind: fellowship
+  name: Neo Scholars
+  url: https://neo.com/scholars
+  catalog_source_url: https://neo.com/scholars
+  host: neo.com
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - technical_javascript_only
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: manual
+    body_sha256: a8336f4aaa2fd4e0654464f152123ab306e7a9f3be47e4dfc0d086b0a9ecf7fe
+    bytes_read: 26190
+    server_text_chars: 12
+    flags:
+    - minimal_server_html_possible_javascript_only
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: fellowship:pear
+  kind: fellowship
+  name: Pear Fellows
+  url: https://pear.vc/pear-fellows-2022-cohort/
+  catalog_source_url: https://pear.vc/fellows/
+  host: pear.vc
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 56e4aa238d9079b37e5d437eda23e2d34723212b99e3b77aa6ec6d3f26729f9c
+    bytes_read: 155622
+    server_text_chars: 14042
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked cohort page is explicitly from 2022; it is not current fellowship status.
+- id: fellowship:thiel
+  kind: fellowship
+  name: Thiel Fellowship
+  url: https://thielfellowship.org/
+  catalog_source_url: https://thielfellowship.org/faq
+  host: thielfellowship.org
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: program_definition
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 2da751cdd6f05375a8d640824d3cfe55690cfb0d399cb98bb0a524b3b01a1ccd
+    bytes_read: 49065
+    server_text_chars: 2389
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Homepage is not proof of a complete or current fellows cohort.
+- id: fellowship:z_fellows
+  kind: fellowship
+  name: Z Fellows
+  url: https://www.zfellows.com/
+  catalog_source_url: https://www.zfellows.com/
+  host: www.zfellows.com
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: f29dec1b67992568ab64b3706ab21f616a865415e23e2f6db1dc12c68dd5ca77
+    bytes_read: 106167
+    server_text_chars: 6285
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:arc
+  kind: lab
+  name: Arc Institute
+  url: https://arcinstitute.org/programs/science-fellows
+  catalog_source_url: https://arcinstitute.org/model
+  host: arcinstitute.org
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: program_definition
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: cfe711b6ad94e24e79cc0659e9f15fd31162932bf4639f77ff12213cf130b48c
+    bytes_read: 35535
+    server_text_chars: 4167
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Science Fellows program information, not a verified current investigator roster.
+- id: lab:bair
+  kind: lab
+  name: Berkeley Artificial Intelligence Research
+  url: https://bair.berkeley.edu/people/faculty
+  catalog_source_url: https://bair.berkeley.edu/blog/
+  host: bair.berkeley.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: d69c2447ab18ef688a23d54cbcd0ad7d8843be21f0020d4437f6a62a59d6f598
+    bytes_read: 11157
+    server_text_chars: 497
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked list concerns faculty, not students or all lab members.
+- id: lab:biohub
+  kind: lab
+  name: Biohub research ecosystem
+  url: https://biohub.org/investigators/
+  catalog_source_url: https://biohub.org/
+  host: biohub.org
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_no_metadata_grant
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 9b898d9c7a4c3f24142cc00517ec0c284ea4e885c0f07bbe05b6945bc1f02568
+    bytes_read: 119262
+    server_text_chars: 2551
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://biohub.org/terms-of-use/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: no_metadata_grant_in_checked_terms
+    notes: The discovered policy page was fetched and reviewed; it grants no metadata-reuse permission
+      and states no automation ban. Unknown rights remain non-fetchable.
+    body_sha256: b63b6effeb47c142a07ff6e4b5b63b36b905dfe88b176157af63d7784f6f59e5
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:birck
+  kind: lab
+  name: Purdue Birck Nanotechnology Center
+  url: https://birck.research.purdue.edu/directory/
+  catalog_source_url: https://birck.research.purdue.edu/research/
+  host: birck.research.purdue.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_unreachable
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 2320f2c69e190fe6387917e4363b316cb23f257be42e7bd7d1c4619456fb4659
+    bytes_read: 145950
+    server_text_chars: 8965
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.purdue.edu/securepurdue/security-programs/copyright-policies/reporting-alleged-copyright-infringement.php
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_unreachable
+    notes: A policy URL was identified but could not be lawfully fetched in the bounded check (robots
+      unavailable on the policy host).
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:broad
+  kind: lab
+  name: Broad Institute biomedical ecosystem
+  url: https://www.broadinstitute.org/people
+  catalog_source_url: https://giving.broadinstitute.org/mission
+  host: www.broadinstitute.org
+  adapter: lab_pages
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - http_denied_no_retry
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 403
+    technical_access: held
+    body_sha256: 255ecb7daa4ee251d9bf473be02646196057cbed05486e7bbba4d2cb09109bc4
+    bytes_read: 380
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.broadinstitute.org/contact-us/terms-and-conditions
+    http_status: 403
+    reviewed_on: '2026-11-11'
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: ef8bd7e0743c522c31ad9eca5e84db0c1a6c0c4f5119af8d2e964ad4a942378a
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:csail
+  kind: lab
+  name: MIT CSAIL
+  url: https://www.csail.mit.edu/people
+  catalog_source_url: https://www.csail.mit.edu/research
+  host: www.csail.mit.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: fd4e6f466c99e95a201c47e091895fef22893e82ebbfb33d158b3aaaddae0183
+    bytes_read: 19984
+    server_text_chars: 479
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 2
+    min_interval_seconds: 40.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:grasp
+  kind: lab
+  name: Penn GRASP
+  url: https://www.grasp.upenn.edu/people/
+  catalog_source_url: https://www.grasp.upenn.edu/research/research-areas/
+  host: www.grasp.upenn.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: a44c57576d4ec9ef015cfd8da3affdd974a090699e29b0059c98bf5d3d8ac0fc
+    bytes_read: 135760
+    server_text_chars: 2275
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:irim
+  kind: lab
+  name: Georgia Tech Institute for Robotics and Intelligent Machines
+  url: https://research.gatech.edu/irim/faculty-list
+  catalog_source_url: https://robotics.gatech.edu/
+  host: research.gatech.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_privacy_only
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 940d009b35bc136c9381585af6e46e222fe523e2e1a9330d31262e23e4b12d39
+    bytes_read: 193383
+    server_text_chars: 12212
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.gatech.edu/privacy
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: privacy_policy_only
+    notes: Only a privacy policy was discovered and reviewed; it addresses personal-data processing, not
+      content reuse. No metadata grant.
+    body_sha256: 66b0f9aa8eb62876e52b5d207b4b8ca43a98f589e32d155ebe8967a237381bb4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked list concerns faculty, not students or all institute members.
+- id: lab:nano_illinois
+  kind: lab
+  name: Nano at Illinois
+  url: https://nano.illinois.edu/about/staff.html
+  catalog_source_url: https://nano.illinois.edu/
+  host: nano.illinois.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: staff_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: a8628388fb5c6475563426e4c23204963222248094b5a0fca48ad709e6ae2d38
+    bytes_read: 15581
+    server_text_chars: 1328
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Staff directory is not evidence of student, researcher or PI status.
+- id: lab:nrec
+  kind: lab
+  name: CMU National Robotics Engineering Center
+  url: https://www.nrec.ri.cmu.edu/about/leadership/
+  catalog_source_url: https://www.nrec.ri.cmu.edu/about/
+  host: www.nrec.ri.cmu.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: leadership_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: bf718e786adc6dcb5fe33e7b180ff0a53939e446bdcabd09682c694a737e3ffb
+    bytes_read: 81921
+    server_text_chars: 2960
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Leadership listing is not a full roster or evidence of student status.
+- id: lab:princeton_quantum
+  kind: lab
+  name: Princeton Quantum Initiative
+  url: https://quantum.princeton.edu/people
+  catalog_source_url: https://quantum.princeton.edu/
+  host: quantum.princeton.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - technical_connect_timeout
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: null
+    technical_access: manual
+    body_sha256: null
+    bytes_read: null
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:resnick
+  kind: lab
+  name: Caltech Resnick Sustainability Institute
+  url: https://resnick.caltech.edu/people
+  catalog_source_url: https://resnick.caltech.edu/
+  host: resnick.caltech.edu
+  adapter: lab_pages
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 785e743edfb01a12278c8b49b83df6945fe922c4c48af8b3e1fe51ea71b0157c
+    bytes_read: 273036
+    server_text_chars: 6411
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:sail
+  kind: lab
+  name: Stanford Artificial Intelligence Laboratory
+  url: https://ai.stanford.edu/people/
+  catalog_source_url: https://ai.stanford.edu/research-groups/
+  host: ai.stanford.edu
+  adapter: lab_pages
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - robots_unavailable_manual
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: null
+    technical_access: held
+    body_sha256: null
+    bytes_read: null
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: false
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: lab:wyss
+  kind: lab
+  name: Harvard Wyss Institute
+  url: https://wyss.harvard.edu/team/
+  catalog_source_url: https://wyss.harvard.edu/translation
+  host: wyss.harvard.edu
+  adapter: lab_pages
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: roster
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6b0302da2bcf32a9e3a2accf6d6ded51d7b4a974a8cd52aea8043826f3d055d3
+    bytes_read: 70354
+    server_text_chars: 6349
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://wyss.harvard.edu/terms-of-use/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Reproduction for any purpose requires express copyright-holder permission.
+    body_sha256: 3ae800f27f0baf54c9a797448db320c018d8e3ed96d267612cc760eb78696ee4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:1517_medici
+  kind: program
+  name: 1517 Medici Project
+  url: https://www.1517fund.com/medici
+  catalog_source_url: https://www.1517fund.com/medici
+  host: www.1517fund.com
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - robots_unavailable_manual
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: null
+    technical_access: held
+    body_sha256: null
+    bytes_read: null
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: false
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:bases
+  kind: program
+  name: BASES Challenge
+  url: https://bases.stanford.edu/challenge
+  catalog_source_url: https://bases.stanford.edu/challenge
+  host: bases.stanford.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 7c68c3666034367e732128f245b0c09df0873cedc1e455370dfd24b123383152
+    bytes_read: 24820
+    server_text_chars: 1382
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:brown_blab
+  kind: program
+  name: Brown B-Lab
+  url: https://entrepreneurship.brown.edu/build-your-venture/b-lab/2026
+  catalog_source_url: https://entrepreneurship.brown.edu/build-your-venture/b-lab
+  host: entrepreneurship.brown.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 5914e5950695f79c66eec93576dadf288c1e19a29768b977c97c3d664bdccc9d
+    bytes_read: 91125
+    server_text_chars: 7410
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:cdl
+  kind: program
+  name: Creative Destruction Lab
+  url: https://creativedestructionlab.com/blog/2025-26-graduate-companies/
+  catalog_source_url: https://creativedestructionlab.com/faq/
+  host: creativedestructionlab.com
+  adapter: program_cohorts
+  permission_status: allowed_metadata
+  automatic_fetch: true
+  hold_reasons: []
+  route:
+    type: rss
+    feed_url: https://creativedestructionlab.com/feed/
+    feed_checked_on: '2026-11-11'
+    feed_evidence: parsed_xml
+    feed_content_type: application/rss+xml
+    feed_body_sha256: 77cf70963fbc0fc4e00c8358eb7e1b448855cb5491034bbc995e7dbeed06fbe7
+    feed_entry_count: 12
+  preferred_storage_mode: weekly_diff
+  storage_mode: weekly_diff
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 714007454aa8bbe66695dc6177ac1995858afd9bb04666805f1e1355f89ddafb
+    bytes_read: 179179
+    server_text_chars: 11904
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: &id001
+      source: program_cohorts
+      identifier_kind: official_page
+      checked_at: '2026-11-11T22:52:12.385006+00:00'
+      mode: lookup
+      persistable: false
+      requests:
+      - at: '2026-11-11T22:52:09.548129+00:00'
+        path: /robots.txt
+        status: 200
+        bytes: 184
+      - at: '2026-11-11T22:52:12.375588+00:00'
+        path: /feed/
+        status: 200
+        bytes: 117866
+      feed_url: https://creativedestructionlab.com/feed/
+      feed_root: rss
+      doctype: false
+      feed_entry_count: 12
+      feed_body_sha256: null
+      route_hash_scope: historical_research_only_not_measured_by_smoke
+      facts: 10
+      max_fact_bytes: 696
+      facts_total_bytes: 5514
+      contact_pattern_hits: 0
+      database_writes: 0
+      redirects: 0
+      retries: 0
+      errors: 0
+      sends_directly_timed: false
+      timing_caveat: Send-to-send spacing was enforced by the runner; actual sends were not directly timed.
+        Response-completion timestamps do not prove the send interval.
+      evidence: outputs/macondo_sources_labs_programs_hubs.md
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: official_feed_no_restrictive_terms_found
+    notes: Official RSS feed verified on the same host with robots access for the declared user agent;
+      no restrictive terms discovered as of the check date. Server declared application/rss+xml; structural
+      parse was truncated at the 64 KiB evidence cap. The registered adapter lookup smoke on 2026-11-11
+      parsed RSS with 12 items. The route body hash remains historical research evidence, not a smoke
+      hash; equal response size does not prove equal content.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The permitted route is the CDL-wide RSS feed, not a cohort-specific list; relevance filtering is required.
+  - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+    source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before every
+    fetch, and stop if the feed or terms change.'
+- id: program:citris_foundry
+  kind: program
+  name: CITRIS Foundry
+  url: https://citrisfoundry.org/portfolio/
+  catalog_source_url: https://citrisfoundry.org/program/
+  host: citrisfoundry.org
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: b932e54ffcdeeb7b04ccbe1ce83a21dd10b7f514c995b15df7c92049d12a9cc9
+    bytes_read: 457514
+    server_text_chars: 3479
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:cmu_venturebridge
+  kind: program
+  name: CMU VentureBridge
+  url: https://www.cmu.edu/swartz-center-for-entrepreneurship/resources-funding-and-talent/venturebridge/venturebridge-2026-cohort-and-fellows-launch.html
+  catalog_source_url: https://www.cmu.edu/swartz-center-for-entrepreneurship/resources-funding-and-talent/venturebridge/venturebridge-2026-cohort-and-fellows-launch.html
+  host: www.cmu.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: f04488acd3d7ea9fded4833d05f9c2cf19e54364adec927ecb3127eee13307f5
+    bytes_read: 96773
+    server_text_chars: 12188
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:columbia_lab_to_market
+  kind: program
+  name: Columbia Lab-to-Market network
+  url: https://labtomarket.columbia.edu/companyportfolio
+  catalog_source_url: https://labtomarket.columbia.edu/all-accelerators
+  host: labtomarket.columbia.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_no_metadata_grant
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 7270345e658072b708c2aaef3b98cc03a31af8e15740340ac12da1b6488c1f08
+    bytes_read: 173997
+    server_text_chars: 39710
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.columbia.edu/content/copyright
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: no_metadata_grant_in_checked_terms
+    notes: The discovered policy page was fetched and reviewed; it grants no metadata-reuse permission
+      and states no automation ban. Unknown rights remain non-fetchable.
+    body_sha256: 315771d84cd2aa9d8cfe5c3dc926a10c553396367c6b6fedb5a8fbb73499e2b4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:cornell_runway
+  kind: program
+  name: Cornell Tech Runway Startup Postdocs
+  url: https://tech.cornell.edu/impact/runway/
+  catalog_source_url: https://tech.cornell.edu/programs/phd/startup-postdocs/runway-application/
+  host: tech.cornell.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: aef0daca5472a064588a25907a6f32141b8262a1e41b10c458049ca58bc151a7
+    bytes_read: 226495
+    server_text_chars: 8244
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://tech.cornell.edu/terms-conditions/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Redistribution or commercial use requires express written permission.
+    body_sha256: ff8b7d2e7b5d4fa08ccfe19de7fac6d1c162797f9fbcbf9cea4376bd708d4689
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:create_x
+  kind: program
+  name: Georgia Tech CREATE-X Startup Launch
+  url: https://create-x.gatech.edu/2025-demo-day
+  catalog_source_url: https://create-x.gatech.edu/launch/startup-launch
+  host: create-x.gatech.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: acf6d878e1b5d983ef6915e2c4fb491264c6c477802e963f96c7fa73bbfe4952
+    bytes_read: 491409
+    server_text_chars: 22114
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked demonstration page is from 2025; preserve that event date.
+- id: program:emergent_ventures
+  kind: program
+  name: Emergent Ventures
+  url: https://www.mercatus.org/emergent-ventures
+  catalog_source_url: https://www.mercatus.org/emergent-ventures
+  host: www.mercatus.org
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - http_denied_no_retry
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 403
+    technical_access: held
+    body_sha256: aace7a92026513794b842f73b9c463548099421b4963cb284cadb75c9004f6c9
+    bytes_read: 5681
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:engine_blueprint
+  kind: program
+  name: Blueprint by The Engine
+  url: https://engine.xyz/news/s2025-blueprint-showcase-review
+  catalog_source_url: https://engine.xyz/blueprint
+  host: engine.xyz
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 0bcfe6c994955aa0015b0c46486a251a54fe832c19d363846c3d3f73fcdfb237
+    bytes_read: 109097
+    server_text_chars: 10488
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked showcase is Spring 2025; not current program participation.
+- id: program:enterpriseworks
+  kind: program
+  name: Illinois EnterpriseWorks
+  url: https://researchpark.illinois.edu/tenant-directory/
+  catalog_source_url: https://researchpark.illinois.edu/locate-here/enterpriseworks-incubator-1/
+  host: researchpark.illinois.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_no_metadata_grant
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6c9d4ce5a319653e5c6ca10252ce1e1d27ad5ba35b511917a7bb0f83d573972d
+    bytes_read: 285415
+    server_text_chars: 10066
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: https://illinois.edu/copyright/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: no_metadata_grant_in_checked_terms
+    notes: The discovered policy page was fetched and reviewed; it grants no metadata-reuse permission
+      and states no automation ban. Unknown rights remain non-fetchable.
+    body_sha256: 657a7c6cde639c54508fb4b4f8f6f3f97600cab73e2b40c518fc5a87560baabe
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:harvard_student_ilab
+  kind: program
+  name: Harvard Student i-lab
+  url: https://innovationlabs.harvard.edu/ventures
+  catalog_source_url: https://innovationlabs.harvard.edu/labs/student-i-lab/apply
+  host: innovationlabs.harvard.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: c0991b86f91115ff75c97524f7b48cbbba6d0f4e0978f4874e2b6b0cda1ff15e
+    bytes_read: 254608
+    server_text_chars: 19754
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://innovationlabs.harvard.edu/terms-of-use
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Copying or deriving information from content requires express prior written authorization.
+    body_sha256: 0f9cd905f60cca2f1c4e1d55d50bf25fdb2089b5afdea2a1786ceb10d7be30b4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:hax
+  kind: program
+  name: HAX SOSV
+  url: https://hax.co/startups/
+  catalog_source_url: https://hax.co/program/
+  host: hax.co
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - operator_terms_restrictive
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 8ce8cca76f632a654bd9cf3058eaf36f69aec2b38ee2079d8f008be9ed900d2d
+    bytes_read: 203138
+    server_text_chars: 8933
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: https://sosv.com/terms-of-use/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: HAX is SOSV-operated; SOSV terms restrict reproduction, adaptation and exploitation of site
+      content.
+    body_sha256: 6c5439515b4aadde50d3f0d94e8ec1e42e8122374979fa2239208a3d91b0106a
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:michigan_foundry
+  kind: program
+  name: Accelerate Blue Foundry
+  url: https://innovationpartnerships.umich.edu/accelerate-blue-foundry/
+  catalog_source_url: https://innovationpartnerships.umich.edu/accelerate-blue-foundry/
+  host: innovationpartnerships.umich.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - http_denied_no_retry
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 403
+    technical_access: held
+    body_sha256: 48b52389a4218597c2923a74ab924a20519dab3b20930d4904d7a7b76879ac19
+    bytes_read: 5782
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:mit_delta_v
+  kind: program
+  name: MIT delta v
+  url: https://entrepreneurship.mit.edu/accelerator/past-teams/
+  catalog_source_url: https://entrepreneurship.mit.edu/accelerator/program/
+  host: entrepreneurship.mit.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 7a39cb95f79dfbf3507cb2d996a7b1f5311f21f7437d6250c40c5da59582f588
+    bytes_read: 149714
+    server_text_chars: 5329
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:mit_deshpande
+  kind: program
+  name: MIT Deshpande grants
+  url: https://deshpande.mit.edu/projects/
+  catalog_source_url: https://deshpande.mit.edu/grants/deshpande-grants/
+  host: deshpande.mit.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: eda3f432573e84dd783ae07fc5db69f9359c355f204f6df8568d12d1c0780e56
+    bytes_read: 389291
+    server_text_chars: 48038
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 30
+    min_interval_seconds: 30.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:mit_sandbox
+  kind: program
+  name: MIT Sandbox
+  url: https://sandbox.mit.edu/sandbox-zenith-teams
+  catalog_source_url: https://sandbox.mit.edu/programoverview
+  host: sandbox.mit.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6a7a63405b289df3fe56803df18c931293e9a02b4cab809be8d4e5903baeadba
+    bytes_read: 197076
+    server_text_chars: 49008
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:nyu_launchpad
+  kind: program
+  name: NYU Summer Launchpad
+  url: https://entrepreneur.nyu.edu/blog/2026/06/03/meet-the-2026-nyu-summer-launchpad-cohort/
+  catalog_source_url: https://entrepreneur.nyu.edu/resource/summer-launchpad/
+  host: entrepreneur.nyu.edu
+  adapter: program_cohorts
+  permission_status: allowed_metadata
+  automatic_fetch: true
+  hold_reasons: []
+  route:
+    type: rss
+    feed_url: https://entrepreneur.nyu.edu/blog/feed/
+    feed_checked_on: '2026-11-11'
+    feed_evidence: content_type_rss
+    feed_content_type: application/rss+xml
+    feed_body_sha256: e7e49a24d18620bebec682b4c1e60f4f5cfc612165fb7e45933b3c42199df391
+    feed_entry_count: null
+  preferred_storage_mode: weekly_diff
+  storage_mode: weekly_diff
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: ee6c53e3ede47c1678848ea59b44fe3ffc43217dff083ba302d4b1dde47b9e97
+    bytes_read: 145204
+    server_text_chars: 10989
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: official_feed_no_restrictive_terms_found
+    notes: Official RSS feed verified on the same host with robots access for the declared user agent;
+      no restrictive terms discovered as of the check date. Server declared application/rss+xml; structural
+      parse was truncated at the 64 KiB evidence cap.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The permitted route is the NYU Entrepreneurship blog-wide RSS feed; cohort identification needs per-item
+    role/date evidence.
+  - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+    source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before every
+    fetch, and stop if the feed or terms change.'
+- id: program:pagliuca_life_lab
+  kind: program
+  name: Pagliuca Harvard Life Lab
+  url: https://innovationlabs.harvard.edu/ventures
+  catalog_source_url: https://innovationlabs.harvard.edu/labs/pagliuca-harvard-life-lab
+  host: innovationlabs.harvard.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: c0991b86f91115ff75c97524f7b48cbbba6d0f4e0978f4874e2b6b0cda1ff15e
+    bytes_read: 254608
+    server_text_chars: 19754
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://innovationlabs.harvard.edu/terms-of-use
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Copying or deriving information from content requires express prior written authorization.
+    body_sha256: 0f9cd905f60cca2f1c4e1d55d50bf25fdb2089b5afdea2a1786ceb10d7be30b4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:pava_center
+  kind: program
+  name: Pava Marie LaPere Center
+  url: https://pavacenter.jhu.edu/ventures-projects/
+  catalog_source_url: https://pavacenter.jhu.edu/about/
+  host: pavacenter.jhu.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - robots_unavailable_manual
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: null
+    technical_access: held
+    body_sha256: null
+    bytes_read: null
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: false
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:pearx
+  kind: program
+  name: PearX
+  url: https://pear.vc/pearx/
+  catalog_source_url: https://pear.vc/pearx/
+  host: pear.vc
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 31ac59dd046a414b1c1390a46b37da57f005ee1b546aa7da1646b7b90e0bf361
+    bytes_read: 126384
+    server_text_chars: 7949
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:penn_vip_x
+  kind: program
+  name: Penn Venture Lab VIP-X
+  url: https://venturelab.upenn.edu/vip-alumni
+  catalog_source_url: https://venturelab.upenn.edu/VIP-X
+  host: venturelab.upenn.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 097cf119c547dfa9ec5b0e91d1dd516aac303adeb8eb1dbfc5e0aa277b87f794
+    bytes_read: 215108
+    server_text_chars: 28483
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Alumni listing is historical participation, not current enrollment or membership.
+- id: program:rocket_fund
+  kind: program
+  name: Caltech Rocket Fund
+  url: https://rocketfund.caltech.edu/our-awardees
+  catalog_source_url: https://rocketfund.caltech.edu/apply
+  host: rocketfund.caltech.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: cohort_list
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 8869fa675928664463a1193a82b3f5c65370d40214a22edaaf912ad456dd3491
+    bytes_read: 175158
+    server_text_chars: 1539
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 10
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:skydeck
+  kind: program
+  name: Berkeley SkyDeck
+  url: https://skydeck.berkeley.edu/portfolio/
+  catalog_source_url: https://skydeck.berkeley.edu/program/
+  host: skydeck.berkeley.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 5375e39b8a3e070e91319ec296ccdf2cd5e69c3f9c9b22c549ccf2f20e6321c3
+    bytes_read: 200876
+    server_text_chars: 2906
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:sosv_ny
+  kind: program
+  name: SOSV NY formerly IndieBio NY
+  url: https://sosv.com/portfolio/
+  catalog_source_url: https://sosv.com/locations/sosv-ny/
+  host: sosv.com
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6cf909ef2deed945220b7e185e89e7403bf0a049540f1b003ad86e64310b996e
+    bytes_read: 380860
+    server_text_chars: 18749
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: https://sosv.com/terms-of-use/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Reproduction, adaptation or exploitation of SOSV content requires authorization.
+    body_sha256: 6c5439515b4aadde50d3f0d94e8ec1e42e8122374979fa2239208a3d91b0106a
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:sosv_sf
+  kind: program
+  name: SOSV SF formerly IndieBio SF
+  url: https://sosv.com/portfolio/
+  catalog_source_url: https://sosv.com/locations/sosv-sf/
+  host: sosv.com
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6cf909ef2deed945220b7e185e89e7403bf0a049540f1b003ad86e64310b996e
+    bytes_read: 380860
+    server_text_chars: 18749
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: https://sosv.com/terms-of-use/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Reproduction, adaptation or exploitation of SOSV content requires authorization.
+    body_sha256: 6c5439515b4aadde50d3f0d94e8ec1e42e8122374979fa2239208a3d91b0106a
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:startx
+  kind: program
+  name: StartX
+  url: https://web.startx.com/community
+  catalog_source_url: https://web.startx.com/faqs
+  host: web.startx.com
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - robots_unavailable_manual
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: null
+    technical_access: held
+    body_sha256: null
+    bytes_read: null
+    server_text_chars: null
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: false
+    evidence_complete: false
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:texas_innovation_lab
+  kind: program
+  name: Texas Innovation Center Innovation Lab
+  url: https://texasinnovationcenter.utexas.edu/about/our-spaces/innovation-lab
+  catalog_source_url: https://texasinnovationcenter.utexas.edu/about/our-spaces/innovation-lab
+  host: texasinnovationcenter.utexas.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: resource_definition
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 7afeaf6e4e3a5c8c01a05e6a4e80fdfc040de7f4e4e6f689cef50b65140b9e97
+    bytes_read: 16635
+    server_text_chars: 1473
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Space description does not establish tenant, participant or founder membership.
+- id: program:tsai_city
+  kind: program
+  name: Yale Tsai CITY Accelerator
+  url: https://city.yale.edu/stories/2026/10/13/big-ideas-bold-ventures-meet-tsai-citys-fall-2026-vdp-cohorts
+  catalog_source_url: https://city.yale.edu/programs/vdp_accelerator
+  host: city.yale.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - official_feed_not_verified
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 64a39567457c28e1080e23a25e10fc86e1e2deb8414ac97f85a04118a863c961
+    bytes_read: 63087
+    server_text_chars: 6734
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: The candidate official feed URL returned non-feed HTML in the bounded check; no permitted automated
+      route was verified. No terms or reuse policy link was discovered in the checked page; absence of
+      a license is not a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:ucla_accelerator
+  kind: program
+  name: UCLA Anderson Venture Accelerator
+  url: https://www.anderson.ucla.edu/about/centers/price-center-for-entrepreneurship-and-innovation/anderson-venture-accelerator/our-companies
+  catalog_source_url: https://www.anderson.ucla.edu/about/centers/price-center-for-entrepreneurship-and-innovation/anderson-venture-accelerator/our-programs
+  host: www.anderson.ucla.edu
+  adapter: program_cohorts
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_privacy_only
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 425bb95a92686de55a2881da3ade8ca2c503878a174666c9a545b97976002b67
+    bytes_read: 518304
+    server_text_chars: 33259
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.ucla.edu/terms-of-use
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: privacy_policy_only
+    notes: Only a privacy policy was discovered and reviewed; it addresses personal-data processing, not
+      content reuse. No metadata grant.
+    body_sha256: 2c6b3f954e9a63a1fd6d2efbf5577841b92d07a88c6d3825085fd3f306c51699
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:ucsd_startr
+  kind: program
+  name: UC San Diego StartR ecosystem
+  url: https://rady.ucsd.edu/why/centers/sullivan/programs/accelerate.html
+  catalog_source_url: https://rady.ucsd.edu/why/centers/sullivan/programs/accelerate.html
+  host: rady.ucsd.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: program_definition
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 36358933ca0f37ca6e95016dfe5841d6ff3f5f3646964c83b51c26fe694a7f8b
+    bytes_read: 79429
+    server_text_chars: 8236
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://ucsd.edu/about/terms-of-use.html
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: 'UC San Diego terms: no material may be copied, reproduced or distributed without explicit
+      permission; single personal non-commercial copy only.'
+    body_sha256: da095d89de46da711de0067059117535ea0e5e7795bd5a2723500c63101b7a1a
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - Accelerator overview does not by itself establish participation.
+- id: program:usc_garage
+  kind: program
+  name: USC Viterbi Startup Garage
+  url: https://viterbischool.usc.edu/news/2024/03/the-usc-viterbi-startup-garage-fostering-the-next-wave-of-tech-innovators/
+  catalog_source_url: https://viterbischool.usc.edu/news/2024/03/the-usc-viterbi-startup-garage-fostering-the-next-wave-of-tech-innovators/
+  host: viterbischool.usc.edu
+  adapter: program_cohorts
+  permission_status: allowed_metadata
+  automatic_fetch: true
+  hold_reasons: []
+  route:
+    type: rss
+    feed_url: https://viterbischool.usc.edu/news/feed/
+    feed_checked_on: '2026-11-11'
+    feed_evidence: parsed_xml
+    feed_content_type: text/xml
+    feed_body_sha256: 75be3e5aa373da8df33bf8015ae92295d6b32234f0b6bc9e9c812d02e545c256
+    feed_entry_count: 24
+  preferred_storage_mode: on_demand
+  storage_mode: on_demand
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 6d16d90551faea6997e90a06d3e4095295c318f043fbe47bf0ae9daf84bed8dd
+    bytes_read: 230056
+    server_text_chars: 17434
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: official_feed_no_restrictive_terms_found
+    notes: Official RSS feed verified on the same host with robots access for the declared user agent;
+      no restrictive terms discovered as of the check date. Structural RSS parse succeeded.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - The checked announcement is from 2024; the permitted route is the school-wide Viterbi news feed, not
+    a Startup-Garage-specific list; relevance filtering is required.
+  - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+    source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before every
+    fetch, and stop if the feed or terms change.'
+- id: program:uw_comotion
+  kind: program
+  name: UW CoMotion Labs
+  url: https://comotion.uw.edu/startup_categories/startup-location/
+  catalog_source_url: https://comotion.uw.edu/startups-incubation/comotion-labs/
+  host: comotion.uw.edu
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 55bf6aca7452f124d3b365cb6179974e38129c88bb8a3fc227344fb016125991
+    bytes_read: 76010
+    server_text_chars: 1926
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 10.0
+  terms:
+    url: https://www.washington.edu/online/terms/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: 'University of Washington terms: contents may not be reproduced, distributed or used without
+      prior written permission except as allowed by law.'
+    body_sha256: a7cd23e25aa7b1f8b9670d3a17379ba475fbec60ab42fdedb40ea56749d63501
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: program:venturewell_eteam
+  kind: program
+  name: VentureWell E-Team
+  url: https://venturewell.org/summer-2026-e-teams/
+  catalog_source_url: https://venturewell.org/student-grants/e-team-program-frequently-asked-questions/
+  host: venturewell.org
+  adapter: program_cohorts
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: weekly_diff
+  storage_mode: link_only
+  page_type: news_announcement
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: d17b17fd7d3c3d23f8bd12198177ed9e14dc6007adc275440ee246339a91dd7f
+    bytes_read: 79568
+    server_text_chars: 19524
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://venturewell.org/terms-of-service/
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Terms expressly prohibit automated access and restrict copying/storage to personal non-commercial
+      use.
+    body_sha256: 2bd06fec489d3332471ae7888f169b35070bac16e497e64cfccffd7fae2d60a0
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+- id: tto:columbia
+  kind: tech_transfer
+  name: Columbia Technology Ventures
+  url: https://techventures.columbia.edu/about-ctv/columbia-start-ups
+  catalog_source_url: https://techventures.columbia.edu/about-ctv/columbia-start-ups
+  host: techventures.columbia.edu
+  adapter: tech_transfer
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_checked_no_metadata_grant
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 9ca9432bbbf975da012a08d489e07b669b1435df2fe22fb9d9447f993567c4b5
+    bytes_read: 165416
+    server_text_chars: 3408
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: https://www.columbia.edu/content/copyright
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: no_metadata_grant_in_checked_terms
+    notes: The discovered policy page was fetched and reviewed; it grants no metadata-reuse permission
+      and states no automation ban. Unknown rights remain non-fetchable.
+    body_sha256: 315771d84cd2aa9d8cfe5c3dc926a10c553396367c6b6fedb5a8fbb73499e2b4
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - A university startup citation is not evidence of a patent license, investment or founder role unless
+    explicitly stated.
+- id: tto:mit
+  kind: tech_transfer
+  name: MIT Technology Licensing Office
+  url: https://tlo.mit.edu/industry-entrepreneurs/startups
+  catalog_source_url: https://tlo.mit.edu/industry-entrepreneurs/startups
+  host: tlo.mit.edu
+  adapter: tech_transfer
+  permission_status: manual
+  automatic_fetch: false
+  hold_reasons:
+  - terms_not_found_in_checked_page
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 833f3fa1ae04972f0d3cd455b5eafb19de1eb3f506d78dcc2c066ef67e195155
+    bytes_read: 161764
+    server_text_chars: 5410
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: null
+    min_interval_seconds: 3.05
+  terms:
+    url: null
+    http_status: null
+    reviewed_on: null
+    rights_status: terms_not_found
+    notes: No terms or reuse policy link was discovered in the checked page; absence of a license is not
+      a published automation ban, but the adapter contract keeps unknown rights non-fetchable.
+    body_sha256: null
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - A university startup citation is not evidence of a patent license, investment or founder role unless
+    explicitly stated.
+- id: tto:stanford
+  kind: tech_transfer
+  name: Stanford Office of Technology Licensing
+  url: https://otl.stanford.edu/researchers/startups
+  catalog_source_url: https://otl.stanford.edu/researchers/startups
+  host: otl.stanford.edu
+  adapter: tech_transfer
+  permission_status: held
+  automatic_fetch: false
+  hold_reasons:
+  - restrictive_published_terms
+  route:
+    type: direct_html
+  preferred_storage_mode: on_demand
+  storage_mode: link_only
+  page_type: startup_directory
+  checked_on: '2026-11-11'
+  verification:
+    http_status: 200
+    technical_access: public_html
+    body_sha256: 4d328ed10148d3c4b969c5c91af4f300b4fe01e64b82e4c295b3849e9822b0fd
+    bytes_read: 84943
+    server_text_chars: 5839
+    flags: []
+    limitation: Technical reachability only; no person extraction, membership or directory-completeness
+      test.
+    adapter_smoke: null
+  robots:
+    user_agent: Macondo-public-metadata
+    allowed_for_production_user_agent: true
+    evidence_complete: true
+    applicable_crawl_delay_seconds: 30
+    min_interval_seconds: 120.0
+  terms:
+    url: https://www.stanford.edu/terms
+    http_status: 200
+    reviewed_on: '2026-11-11'
+    rights_status: restricted
+    notes: Downloads are personal/non-commercial only; copying, redistribution and commercial exploitation
+      restricted.
+    body_sha256: 61b007fa00c50d4ab9091c565b3957ea5d64929ae85887b95bba756c1ab72bcc
+  role_caveats:
+  - Definitions and page reachability never assert person identity, membership, current enrollment or
+    student status.
+  - Retain stated roles and event dates; an alumni, staff, award, grant or company listing is not a current
+    student-founder assertion.
+  - A university startup citation is not evidence of a patent license, investment or founder role unless
+    explicitly stated.
+handoff:
+  lab_pages_discovery: disabled_zero_permitted_lab_targets
+  lab_pages_detail: 0 of 14 lab targets have a permitted automated route. No official lab API or open-licensed
+    roster was found. The lab_pages adapter must remain disabled until an explicit license or official
+    API appears.
+  permitted_routes:
+  - target_id: program:cdl
+    adapter: program_cohorts
+    feed_url: https://creativedestructionlab.com/feed/
+    user_agent: Macondo-public-metadata
+    robots_allowed_for_production_user_agent: true
+    feed_evidence: parsed_xml
+    feed_content_type: application/rss+xml
+    feed_checked_on: '2026-11-11'
+    feed_entry_count: 12
+    adapter_smoke: *id001
+    terms_rights_status: official_feed_no_restrictive_terms_found
+    caveats:
+    - The permitted route is the CDL-wide RSS feed, not a cohort-specific list; relevance filtering is
+      required.
+    - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+      source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before
+      every fetch, and stop if the feed or terms change.'
+  - target_id: program:nyu_launchpad
+    adapter: program_cohorts
+    feed_url: https://entrepreneur.nyu.edu/blog/feed/
+    user_agent: Macondo-public-metadata
+    robots_allowed_for_production_user_agent: true
+    feed_evidence: content_type_rss
+    feed_content_type: application/rss+xml
+    feed_checked_on: '2026-11-11'
+    feed_entry_count: null
+    adapter_smoke: null
+    terms_rights_status: official_feed_no_restrictive_terms_found
+    caveats:
+    - The permitted route is the NYU Entrepreneurship blog-wide RSS feed; cohort identification needs
+      per-item role/date evidence.
+    - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+      source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before
+      every fetch, and stop if the feed or terms change.'
+  - target_id: program:usc_garage
+    adapter: program_cohorts
+    feed_url: https://viterbischool.usc.edu/news/feed/
+    user_agent: Macondo-public-metadata
+    robots_allowed_for_production_user_agent: true
+    feed_evidence: parsed_xml
+    feed_content_type: text/xml
+    feed_checked_on: '2026-11-11'
+    feed_entry_count: 24
+    adapter_smoke: null
+    terms_rights_status: official_feed_no_restrictive_terms_found
+    caveats:
+    - The checked announcement is from 2024; the permitted route is the school-wide Viterbi news feed,
+      not a Startup-Garage-specific list; relevance filtering is required.
+    - 'Official RSS route: store a feed content hash plus a bounded number of relevant linked facts with
+      source URLs and dates; never mirror the feed, never extract contacts, recheck live robots before
+      every fetch, and stop if the feed or terms change.'
+  timing_limitation: Initial one-time reads enforced >=3.05s spacing but did not guarantee every longer
+    published Crawl-delay. Later reads used the conservative maximum published delay. No page was refetched
+    merely to redo timing; exact historical compliance cannot be reconstructed. Production adapters must
+    honor the live applicable Crawl-delay.

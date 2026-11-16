@@ -1,4 +1,100 @@
-# Student Builder Discovery Platform
+# Stargate
+
+## Stargate: current chat-first workflow
+
+Stargate is a **people tracker and talent/research/resource directory**,
+not a company-only system. Factory chat is the main interface; company
+formation is an additional evidence lane. Medalists, nonfounders, researchers,
+labs, programs and useful resources remain in scope.
+
+Formerly Macondo. The canonical command is `python3 -m scrapers.stargate`;
+`scrapers.macondo`, existing `macondo_*` config/helper/docs paths and public
+database RPC names remain technical compatibility aliases. There is one local
+mission file, not duplicated state. The unchanged live public manifest still
+says Macondo and is labeled legacy; no database rebrand or migration occurred.
+
+**Current local policy, November 12, 2026:** research tools when you search,
+temporary evidence, a cited downloadable paper, and explicitly selected names
+in a separate export. No automatic refresh, startup catch-up or database
+recording. Existing data stays intact. The native weekly job was verified
+paused at 17:22:49.155 UTC; current native Factory status, not an old DB cache,
+is authoritative. The new local mission is **not installed in the database**;
+043/044 and expansion activation remain paused.
+
+Start with the [operating guide](docs/macondo.md),
+[durable new-chat startup](docs/macondo_startup.md),
+[source and refresh rules](docs/macondo_sources.md), and
+[curated catalog contract](docs/macondo_catalog.md).
+The Phase 2 research synthesis (owner-local optional: `outputs/macondo_phase2_research.md`) links the
+source, provider and ecosystem assessments. No Harmonic account, key or
+integration is needed.
+
+For an offline capability check, the assistant can run:
+
+```bash
+python3 -m scrapers.stargate status --offline --json
+python3 -m scrapers.stargate catalog --kind school --limit 30
+python3 -m scrapers.stargate research --query 'robotics researchers and their recent work'
+python3 -m scrapers.stargate research --export --input-file /ABS/BUNDLE.json --output-file /ABS/PAPER.md --names-file /ABS/SELECTED.csv
+```
+
+`research --query` only plans, offline and unexecuted. Factory chat checks
+current native tool schemas and official API support/permissions/free limits,
+retrieves permitted evidence and synthesizes the paper. `source_checked_at`
+is not a publication date. `research --export` renders validated local
+Markdown and selected-name CSV, without provider calls, a paid LLM or DB saves.
+Use the `pdf-document` skill when an actual PDF is requested.
+
+For a question that needs a supported public API, **explicit network opt-in**:
+
+```bash
+python3 -m scrapers.stargate research --fetch --source crossref --identifier-kind doi --identifier 10.1038/nphys1170 --max-requests 1 --output-file /ABS/NEW_EVIDENCE.json --json
+```
+
+The assistant runs this only for the requested research. Exactly one source;
+public query fields only, no DB linkage, store/journal or automatic recording.
+Partial budget flags retain gateway defaults. The single route inventory is
+`scrapers.research_sources.list_routes()`, not the old collector list.
+Eligible native routes return `requires_native_tools`, `executed: false`, zero HTTP
+and no evidence; chat must actually call the named tools. Temporary metadata
+is not yet a cited paper. Planning and export remain offline.
+See [current route evidence and blockers](docs/macondo_sources.md): several
+routes have actual Nov 12 proof, but this is **not all-source readiness**.
+Source holds, exact page permissions, the paused job and zero paid spend remain.
+
+**Current versus archive:** every new current external-research question
+requires actual source checks **this research run**, with UTC run start and
+an outcome for every selected source in `freshness_context`. Planning remains
+offline and unexecuted; explicit fetch or actual native calls execute research.
+No source calls for help/config/architecture, archive formatting or stored-count
+reads. Stored DB reads remain read-only, not a refresh or save.
+Unmarked old exports stay **archive/as-of**, original dates retained, never
+restamped current. Keep retrieval/publication/revision/activity/event clocks
+separate, unknown dates unknown and year precision intact. Old papers and
+medals remain valid; fetched now is not new activity/founding/membership.
+Native receipts are caller-reported, not machine-attested. No current evidence
+means disclose limitations, not invented findings. See the
+[current/archive contract](docs/macondo.md#current-research-and-archive-exports).
+Source-specific date filters have no global day TTL. Independent QA on
+November 16, 2026 (UTC) validated offline core/CLI behavior and selected live
+source reads; see the validation report (owner-local optional: `outputs/stargate_freshness_independent_validation_20261116.md`)
+for the exact scope and limits.
+
+**The legacy setup, full-scrape commands and source descriptions below are
+preserved as historical implementation reference, not current permission to
+run them.** Schedules and broad scrapes remain paused. Some old `dry-run`
+paths write; use the offline research planner instead. New accounts,
+paid calls, source holds, private-workflow permissions and deployments have
+separate gates. A generated Factory SQL plan is not a completed operation;
+the assistant must execute and verify it through the authorized connection.
+Local files/tests do not establish live migration or deployment status.
+
+**Verified November 11, 2026 UTC:** the database access changes and private
+chat workflow are live. The curated import saved 127 definitions, 10 rich
+sector maps, 29 companies and 30 dated company claims/memberships, with all
+21 original table counts and checksums preserved. See the operating guide's
+verified snapshot for evidence and backup limits. Web changes remain local;
+the web deployment and old caches were not updated.
 
 A Python-powered scraping platform that discovers, enriches, scores, and tracks top student builders (grad and undergrad) across multiple sources, with a web dashboard for prospecting.
 

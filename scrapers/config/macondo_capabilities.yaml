@@ -1,0 +1,276 @@
+schema_version: 2
+adapter_contract_version: 3
+reviewed_on: "2026-11-11"
+scope: Static capability and gap baseline, not live database coverage or permission to execute.
+actual_scope: Storage and adapter capabilities only, not verified row counts or freshness.
+mission:
+  directory_kinds: [people, research, labs, programs, competitions, companies]
+  company_required: false
+  missing_identifiers: unknown_not_negative_talent_evidence
+  definitions_prove_membership: false
+  preserve_reviewed_priority: true
+budget:
+  max_http_requests_per_run: 20
+  max_facts_per_run: 50
+  lookup_plan_max_items: 100
+  lookup_response_max_items: 30
+  default_bytes_per_run: 16384
+  cap_scope: Automatic baseline unchanged; explicit lookup caps apply only to ephemeral results.
+  max_selected_people_per_run: 20
+  cadence_source: maintenance_policy
+  startup_catchup_source: maintenance_policy
+  capacity_inputs: [maintenance_policy_cadence, target_freshness, due_eligible_jobs, http_requests_per_job, facts_per_job]
+  full_directory_guarantee: false
+  enables_automation: false
+  failed_requests_consume_budget: true
+  explicit_known_url_scope: exclusive
+  target_freshness_days: null
+  shortfall_code: budget_shortfall
+  target_freshness_gate: Read cadence from maintenance policy, declare a freshness target, and compare due eligible work with actual calls and facts per job before claiming sufficient capacity.
+resource_automation:
+  labs: {state: unconfigured, freshness: unknown}
+  programs: {state: unconfigured, freshness: unknown}
+  funding: {state: unconfigured, freshness: unknown}
+gap_states:
+  - unconfigured
+  - budget_shortfall
+  - no_identifier
+  - adapter_not_implemented
+  - permission_hold
+  - credential_required
+  - paid_option_not_authorized
+  - terms_or_cost_unknown
+  - stale_or_never_observed
+  - bounded_partial
+  - failed
+  - observed_empty
+access_requirements:
+  - public_api_no_new_credential
+  - existing_credential_only
+  - permission_required
+  - paid_not_authorized
+  - unknown_needs_review
+sources:
+  github:
+    adapter: enabled_bounded
+    access: public_api_no_new_credential
+    facts: [public_repository, public_release, public_organization_metadata]
+    identifiers: [known_repository, selected_existing_username, known_organization]
+    excludes: [profiles, contacts, private_repositories, name_search, inferred_employment]
+    terms: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service#h-api-terms
+  crossref:
+    adapter: enabled_bounded
+    access: public_api_no_new_credential
+    facts: [doi_metadata, publication_dates]
+    identifiers: [known_doi]
+    terms: https://www.crossref.org/documentation/retrieve-metadata/
+  europe_pmc:
+    adapter: enabled_bounded
+    access: public_api_no_new_credential
+    facts: [biomedical_publication_metadata, publication_dates, citations]
+    identifiers: [known_doi]
+    terms: https://europepmc.org/Copyright
+  hn:
+    adapter: enabled_bounded
+    access: public_api_no_new_credential
+    facts: [known_story_metadata, project_launch]
+    identifiers: [known_item_id]
+    terms: https://github.com/HackerNews/API
+  pypi:
+    adapter: enabled_bounded
+    access: public_api_no_new_credential
+    facts: [package_version, version_release_date]
+    identifiers: [known_package]
+    terms: https://policies.python.org/pypi.org/Terms-of-Service/
+  github_batch:
+    adapter: implemented_opt_in
+    access: existing_credential_only
+    facts: [software_summary]
+    identifiers: [known_repository, selected_existing_username]
+    gate: Opt-in only; existing token, public artifact scope, actual byte/request/GraphQL budgets; no profiles or contacts.
+    max_fact_bytes: 2048
+    max_people_per_query: 20
+    repos_per_person: 2
+    releases_per_repo: 1
+    terms: https://docs.github.com/en/graphql/overview/rate-limits-and-query-limits-for-the-graphql-api
+  official_pages:
+    adapter: manual_or_source_specific_only
+    access: unknown_needs_review
+    facts: [dated_rosters, program_cohorts, award_results, explicit_founder_claims]
+    cost: unknown_per_publisher
+    gate: Check each publisher's terms, reuse rights and person identity; a public page is not blanket automation permission.
+  program_cohorts:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [official_feed_state, official_feed_item]
+    targets: [program:cdl, program:nyu_launchpad, program:usc_garage]
+    max_fact_bytes: 1024
+    gate: Only the three validated official program RSS routes; live robots, conditional reads and local relevance terms required. No person membership, lab or technology-transfer route.
+  ror:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [institution_identifiers, organization_metadata]
+    identifiers: [known_ror_id, explicit_affiliation_string]
+    limits: {requests_per_5min_per_ip: 2000, min_interval_seconds: 0.5}
+    gate: A chosen institution match is not a person membership or enrollment claim.
+    max_fact_bytes: 1024
+    terms: https://ror.readme.io/docs/rest-api
+  openalex:
+    adapter: implemented_opt_in
+    access: existing_credential_only
+    identifiers: [known_author_id, known_doi, explicit_name_institution_query, explicit_topic_query]
+    facts: [scholar_profile, authorship_evidence, explicit_review_person_candidate]
+    candidate_only_routes: [name_institution, people_search, doi_without_expected_author]
+    excludes: [contacts, abstracts, raw_responses, automatic_name_identity_links]
+    max_fact_bytes: 1024
+    max_person_candidate_bytes: 2048
+    limits:
+      free_key_requests_per_second: 30
+      documented_free_daily_budget_usd: 1.0
+      singleton_estimated_usd: 0.0
+      list_filter_estimated_usd: 0.0001
+      search_estimated_usd: 0.001
+      default_run_cost_allowance_usd: 0.0
+    gate: Existing key only; explicit approved free-tier cost cap, lookup-first, no new account or paid spend.
+    terms: https://help.openalex.org/access/pricing/
+  huggingface:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [hub_author_summary, hub_artifact, hub_paper_artifacts, source_unavailable]
+    identifiers: [known_hub_username_or_org, explicit_repo, stored_arxiv_id]
+    max_fact_bytes: 1024
+    gate: Public metadata only; no model bodies, private or gated content; no automatic identity links.
+  nih_reporter:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [grant_award]
+    gate: Compact official award metadata; PI names stay fields, never identity claims.
+  nsf_awards:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [grant_award]
+    gate: Compact official award metadata; no inferred membership or PI identity links.
+  sbir_sttr:
+    adapter: implemented_access_hold
+    access: unknown_needs_review
+    facts: [grant_award]
+    gate: Live API returned 403; honor source backoff/access hold, no bulk CSV fallback.
+  imo_official:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [competition_result]
+    gate: Official dated results; robots, conditional GET, compact facts; no automatic identity linking.
+  ioi_stats:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [competition_result]
+    gate: Known stored person ID only; no name search or enrollment inference.
+  icpc_world_finals:
+    adapter: implemented_opt_in
+    access: public_api_no_new_credential
+    facts: [competition_result]
+    gate: Official result evidence only; team results never become person identity assertions.
+  academic_legacy:
+    adapter: paused_legacy
+    access: unknown_needs_review
+    facts: [topic_discovery, scholarly_author_identifiers, historical_affiliations]
+    cost: unknown_current_allowance_and_query_cost
+    gate: Existing arXiv, Semantic Scholar and OpenAlex collectors remain paused; provider terms, limits and allowance require separate review.
+  devpost:
+    adapter: permission_hold
+    access: permission_required
+    facts: [project_results]
+    terms: https://info.devpost.com/legal/devpost/terms-of-service
+  product_hunt:
+    adapter: permission_hold
+    access: permission_required
+    facts: [launch_results]
+    terms: https://api.producthunt.com/v2/docs
+  commercial_company_data:
+    adapter: not_implemented
+    access: paid_not_authorized
+    facts: [corporate_registry_aggregation]
+    gate: Not required for directory admission; no account, subscription or vendor integration authorized.
+matrix:
+  people:
+    actual:
+      stored: [profiles, reviewed_achievement_evidence, source_links, reviewed_priority]
+      refresh_sources: [github, crossref, europe_pmc, hn, pypi]
+      limit: Existing linked identifiers only; enabled routes do not establish fresh evidence.
+    desired:
+      - evidence: New public artifacts for selected existing identities
+        sources: [github_batch]
+        gap: bounded_partial
+      - evidence: Explicit dated enrollment, role and identity confirmation
+        sources: [official_pages]
+        gap: terms_or_cost_unknown
+    never_infer: [current_student_from_affiliation, identity_from_name_alone, talent_from_company_absence]
+  research:
+    actual:
+      stored: [papers, scholarly_identifiers, dated_research_signals]
+      refresh_sources: [crossref, europe_pmc]
+      opt_in_sources: [openalex, ror, huggingface]
+      limit: Baseline is known DOI-only; opt-in topic/author lookup remains bounded and review-only.
+    desired:
+      - evidence: New papers for known authors and broader research topics
+        sources: [openalex]
+        gap: bounded_partial
+      - evidence: Institution normalization
+        sources: [ror]
+        gap: bounded_partial
+    never_infer: [enrollment_from_citations, paper_rights_from_metadata_access]
+  labs:
+    actual:
+      stored: [lab_definitions, historical_publication_affiliations, reviewed_links]
+      refresh_sources: []
+      opt_in_sources: [ror, nih_reporter, nsf_awards]
+      limit: Definitions and historical affiliations are not verified current rosters.
+    desired:
+      - evidence: Explicit dated lab membership and current projects
+        sources: [official_pages]
+        gap: terms_or_cost_unknown
+      - evidence: Institution identifiers
+        sources: [ror]
+        gap: bounded_partial
+    never_infer: [membership_from_definition, current_membership_from_old_paper]
+  programs:
+    actual:
+      stored: [program_definitions, resource_links, reviewed_memberships]
+      refresh_sources: []
+      opt_in_sources: [program_cohorts, nih_reporter, nsf_awards]
+      limit: Catalog definitions are resources, not cohort intake or person membership.
+    desired:
+      - evidence: Dated cohorts, fellowships, grants and application windows
+        sources: [official_pages]
+        gap: terms_or_cost_unknown
+    never_infer: [participation_from_institution, company_from_program_participation]
+  competitions:
+    actual:
+      stored: [competition_definitions, imported_medal_evidence, reviewed_achievements]
+      refresh_sources: []
+      opt_in_sources: [imo_official, ioi_stats, icpc_world_finals]
+      limit: Historical imports remain valuable; specific official adapters do not provide complete competition coverage.
+    desired:
+      - evidence: New official results with explicit identity and event date
+        sources: [official_pages]
+        gap: terms_or_cost_unknown
+      - evidence: Additional project competition results
+        sources: [devpost]
+        gap: permission_hold
+    never_infer: [current_enrollment_from_medal, lower_talent_from_missing_github]
+  companies:
+    actual:
+      stored: [company_records, immutable_dated_claims, reviewed_memberships]
+      refresh_sources: [github, hn, pypi]
+      limit: Artifact and organization facts are additive context, not founder, employment or revenue proof.
+    desired:
+      - evidence: Explicit dated founder, incorporation and funding claims
+        sources: [official_pages]
+        gap: terms_or_cost_unknown
+      - evidence: Additional launch metadata
+        sources: [product_hunt]
+        gap: permission_hold
+      - evidence: Optional corporate registry aggregation
+        sources: [commercial_company_data]
+        gap: paid_option_not_authorized
+    never_infer: [founder_from_org_membership, customers_from_stars, talent_from_company_record]
